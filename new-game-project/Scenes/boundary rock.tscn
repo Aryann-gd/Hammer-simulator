@@ -1,0 +1,24 @@
+[gd_scene load_steps=2 format=3 uid="uid://bn4h8oy76c0ob"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mc6fj"]
+albedo_color = Color(0.3015472, 0.29978815, 0.263767, 1)
+
+[node name="rocks" type="Node3D"]
+
+[node name="CSGBox3D" type="CSGBox3D" parent="."]
+transform = Transform3D(0.4222861, 0, -0.9064626, 0, 1, 0, 0.9064626, 0, 0.4222861, 0, 0, -2.2354116)
+material_override = SubResource("StandardMaterial3D_mc6fj")
+use_collision = true
+size = Vector3(5, 4, 3)
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="."]
+transform = Transform3D(-0.10256681, 0, -0.99472606, 0, 1, 0, 0.99472606, 0, -0.10256681, 0.08866334, 0.09472656, 1.5167462)
+material_override = SubResource("StandardMaterial3D_mc6fj")
+use_collision = true
+size = Vector3(5, 4.189453, 4.867676)
+
+[node name="CSGBox3D3" type="CSGBox3D" parent="."]
+transform = Transform3D(-0.10256681, 0, -0.99472606, 0, 1, 0, 0.99472606, 0, -0.10256681, 0.1524671, 0.09472656, -7.5771174)
+material_override = SubResource("StandardMaterial3D_mc6fj")
+use_collision = true
+size = Vector3(6.2441406, 4.189453, 4.867676)
