@@ -1,54 +1,44 @@
 extends Node3D
 
 ## Manages the linear sequence of progression walls starting between the two rocks.
-## Coordinates progression, respawn loops, and automatic reset when returning to the lobby.
+## Supports dynamic inspector wall dimensions (width, height, thickness),
+## sequential wall unlocking, Win Trophy zone integration, and explicit reset triggers.
 
 signal all_walls_cleared
 
 @export var wall_scene: PackedScene = preload("res://Scenes/wall.tscn")
+@export var win_zone_scene: PackedScene = preload("res://Scenes/win_zone.tscn")
+
 @export var wall_count: int = 6
 @export var spacing: float = 7.5
 @export var start_offset: Vector3 = Vector3(22.5, 0.0, 4.0)
-@export var respawn_delay: float = 2.0
+
+@export_group("Wall Dimensions")
+@export var wall_width: float = 10.0:
+	set(val):
+		wall_width = val
+		_apply_wall_dimensions()
+
+@export var wall_height: float = 5.0:
+	set(val):
+		wall_height = val
+		_apply_wall_dimensions()
+
+@export var wall_thickness: float = 1.2:
+	set(val):
+		wall_thickness = val
+		_apply_wall_dimensions()
 
 var walls: Array[Node] = []
 var active_wall_index: int = 0
-var is_respawning: bool = false
-
-var player_node: Node3D = null
-var player_was_in_mining: bool = false
-const MINING_ENTRANCE_X: float = 20.0
-const LOBBY_EXIT_X: float = 17.5
+var win_zone_instance: Node3D = null
 
 
 func _ready() -> void:
 	spawn_wall_sequence()
 
 
-func _process(_delta: float) -> void:
-	# Track player position to auto-reset walls on exit
-	if not player_node:
-		player_node = get_tree().root.find_child("character", true, false)
-
-	if player_node:
-		var px = player_node.global_position.x
-		if px >= MINING_ENTRANCE_X:
-			player_was_in_mining = true
-		elif player_was_in_mining and px < LOBBY_EXIT_X:
-			player_was_in_mining = false
-			if active_wall_index > 0 or _has_broken_walls():
-				respawn_all_walls()
-				GlobalScript.request_floating_text("Exited Mining Area - Walls Reset!", player_node.global_position + Vector3(0, 2, 0), Color(0.4, 0.9, 1))
-
-
-func _has_broken_walls() -> bool:
-	for w in walls:
-		if is_instance_valid(w) and ("is_dead" in w and w.is_dead):
-			return true
-	return false
-
-
-## Creates the linear row of walls with escalating tiers starting between the two rocks
+## Creates the linear row of walls with escalating tiers and spawns the Win Zone trophy at the end
 func spawn_wall_sequence() -> void:
 	for w in walls:
 		if is_instance_valid(w):
@@ -60,6 +50,8 @@ func spawn_wall_sequence() -> void:
 		add_child(wall)
 		wall.position = start_offset + Vector3(i * spacing, 0, 0)
 		wall.setup_tier(i)
+		if wall.has_method("set_wall_dimensions"):
+			wall.set_wall_dimensions(wall_width, wall_height, wall_thickness)
 		wall.is_active = (i == 0)
 		wall.wall_broken.connect(_on_wall_broken)
 		walls.append(wall)
@@ -67,13 +59,33 @@ func spawn_wall_sequence() -> void:
 	active_wall_index = 0
 	_update_active_wall()
 
+	# Spawn or position the Win Zone at the end of the corridor
+	if win_zone_scene:
+		if not win_zone_instance or not is_instance_valid(win_zone_instance):
+			win_zone_instance = win_zone_scene.instantiate()
+			add_child(win_zone_instance)
+		var win_x = start_offset.x + (wall_count * spacing)
+		win_zone_instance.position = Vector3(win_x, start_offset.y, start_offset.z)
+
+
+func _apply_wall_dimensions() -> void:
+	for w in walls:
+		if is_instance_valid(w) and w.has_method("set_wall_dimensions"):
+			w.set_wall_dimensions(wall_width, wall_height, wall_thickness)
+
 
 func _on_wall_broken(broken_wall: Node) -> void:
 	var broken_idx = walls.find(broken_wall)
 	if broken_idx == active_wall_index:
 		active_wall_index += 1
 		if active_wall_index >= walls.size():
-			_trigger_all_cleared()
+			all_walls_cleared.emit()
+			# Walls do NOT auto-reset here. The player proceeds to the Win Zone or clicks Return to Lobby!
+			var player = get_tree().get_first_node_in_group("player")
+			if not player:
+				player = get_tree().root.find_child("character", true, false)
+			if player:
+				GlobalScript.request_floating_text("🎉 ALL WALLS BROKEN! Reach the Win Trophy! 🏆", player.global_position + Vector3(0, 2.8, 0), Color(1.0, 0.85, 0.1))
 		else:
 			_update_active_wall()
 
@@ -93,22 +105,7 @@ func get_active_wall() -> Node:
 	return null
 
 
-func _trigger_all_cleared() -> void:
-	if is_respawning:
-		return
-	is_respawning = true
-	all_walls_cleared.emit()
-
-	if player_node:
-		GlobalScript.request_floating_text("🎉 ALL WALLS CLEARED! Respawning...", player_node.global_position + Vector3(0, 2.5, 0), Color(1, 0.85, 0.1))
-
-	# Respawn after delay
-	await get_tree().create_timer(respawn_delay).timeout
-	respawn_all_walls()
-	is_respawning = false
-
-
-## Resets all walls for a new run
+## Resets all walls for a new run (called upon collecting Win Trophy or clicking Return to Lobby)
 func respawn_all_walls() -> void:
 	for i in range(walls.size()):
 		var w = walls[i]

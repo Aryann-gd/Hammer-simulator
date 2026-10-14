@@ -1,7 +1,8 @@
-[gd_scene load_steps=9 format=3 uid="uid://cih8g2p7ymwn2"]
+[gd_scene load_steps=10 format=3 uid="uid://cih8g2p7ymwn2"]
 
 [ext_resource type="Script" path="res://scripts/wall.gd" id="1_wall_script"]
-[ext_resource type="AudioStream" uid="uid://umcq1qn86j0w" path="res://assets/sounds/pickup.wav" id="2_pickup_snd"]
+[ext_resource type="AudioStream" uid="uid://cbreak12345" path="res://assets/sounds/break.wav" id="2_break_snd"]
+[ext_resource type="AudioStream" uid="uid://chit1234567" path="res://assets/sounds/hit.wav" id="3_hit_snd"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_wall"]
 size = Vector3(1.2, 5, 10)
@@ -17,23 +18,23 @@ material = SubResource("StandardMaterial3D_debris")
 size = Vector3(0.2, 0.2, 0.2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hp_bg"]
-albedo_color = Color(0.12, 0.12, 0.12, 1)
+albedo_color = Color(0.1, 0.1, 0.12, 1)
 roughness = 0.9
 
 [sub_resource type="BoxMesh" id="BoxMesh_hp_bg"]
 material = SubResource("StandardMaterial3D_hp_bg")
-size = Vector3(6.2, 0.5, 0.15)
+size = Vector3(4.2, 0.42, 0.08)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hp_fill"]
 albedo_color = Color(0.2, 0.85, 0.3, 1)
 roughness = 0.4
 emission_enabled = true
 emission = Color(0.2, 0.85, 0.3, 1)
-emission_energy_multiplier = 0.2
+emission_energy_multiplier = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_hp_fill"]
 material = SubResource("StandardMaterial3D_hp_fill")
-size = Vector3(6, 0.42, 0.2)
+size = Vector3(4.0, 0.36, 0.12)
 
 [node name="Wall" type="StaticBody3D" groups=["walls"]]
 script = ExtResource("1_wall_script")
@@ -47,7 +48,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 shape = SubResource("BoxShape3D_wall")
 
 [node name="HealthBarRoot" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.65, 1.8, 0)
 
 [node name="HPBgMesh" type="MeshInstance3D" parent="HealthBarRoot"]
 mesh = SubResource("BoxMesh_hp_bg")
@@ -56,13 +57,13 @@ mesh = SubResource("BoxMesh_hp_bg")
 mesh = SubResource("BoxMesh_hp_fill")
 
 [node name="HPLabel" type="Label3D" parent="HealthBarRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.06)
 billboard = 1
 no_depth_test = true
 text = "Wood Wall
-15 / 15 HP"
-font_size = 36
-outline_size = 10
+250 / 250 HP"
+font_size = 38
+outline_size = 12
 outline_modulate = Color(0, 0, 0, 0.95)
 
 [node name="BreakParticles" type="CPUParticles3D" parent="."]
@@ -82,6 +83,10 @@ initial_velocity_max = 8.0
 angular_velocity_min = -180.0
 angular_velocity_max = 180.0
 
+[node name="HitSound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_hit_snd")
+volume_db = 2.0
+
 [node name="BreakSound" type="AudioStreamPlayer3D" parent="."]
-stream = ExtResource("2_pickup_snd")
+stream = ExtResource("2_break_snd")
 volume_db = 4.0

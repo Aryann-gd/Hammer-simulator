@@ -1,15 +1,17 @@
 extends Node3D
 
 ## Physical Shop Trigger Area.
-## Detects player proximity, shows 3D interaction prompt, and opens the Shop UI.
+## Detects player proximity reliably via both distance and Area3D, shows 3D interaction prompt, and toggles the Shop UI.
 
 @export var shop_ui_path: NodePath
+@export var trigger_distance: float = 5.5
 
-@onready var area: Area3D = $Area3D
-@onready var prompt_label: Label3D = $PromptLabel
+@onready var area: Area3D = get_node_or_null("Area3D")
+@onready var prompt_label: Label3D = get_node_or_null("PromptLabel")
 
 var player_in_range: bool = false
 var shop_ui: CanvasLayer = null
+var player_cached: Node3D = null
 
 
 func _ready() -> void:
@@ -22,16 +24,48 @@ func _ready() -> void:
 
 	if prompt_label:
 		prompt_label.visible = false
+		prompt_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		prompt_label.no_depth_test = true
+
+
+func _process(_delta: float) -> void:
+	# Continuous distance fallback so E key always works even if Area3D collision is missed
+	if not player_cached or not is_instance_valid(player_cached):
+		var p = get_tree().get_first_node_in_group("player")
+		if not p:
+			p = get_tree().root.find_child("character", true, false)
+		if p and p is Node3D:
+			player_cached = p
+
+	if player_cached and is_instance_valid(player_cached):
+		var d = global_position.distance_to(player_cached.global_position)
+		if d <= trigger_distance:
+			if not player_in_range:
+				player_in_range = true
+				if prompt_label:
+					prompt_label.visible = true
+		elif d > trigger_distance + 1.5:
+			if player_in_range:
+				player_in_range = false
+				if prompt_label:
+					prompt_label.visible = false
+				if shop_ui and shop_ui.has_method("close_shop"):
+					shop_ui.close_shop()
 
 
 func _input(event: InputEvent) -> void:
-	if player_in_range:
-		if (event is InputEventKey and event.keycode == KEY_E and event.pressed) or (InputMap.has_action("interact") and event.is_action_pressed("interact")):
-			_open_shop()
+	if event is InputEventKey and (event.keycode == KEY_E or event.physical_keycode == KEY_E) and event.pressed and not event.echo:
+		if player_in_range:
+			_toggle_shop()
+			get_viewport().set_input_as_handled()
+	elif InputMap.has_action("interact") and event.is_action_pressed("interact"):
+		if player_in_range:
+			_toggle_shop()
+			get_viewport().set_input_as_handled()
 
 
-func _open_shop() -> void:
-	if not shop_ui:
+func _toggle_shop() -> void:
+	if not shop_ui or not is_instance_valid(shop_ui):
 		shop_ui = get_tree().root.find_child("ShopUI", true, false)
 
 	if shop_ui and shop_ui.has_method("toggle_shop"):
@@ -50,6 +84,6 @@ func _on_body_exited(body: Node) -> void:
 		player_in_range = false
 		if prompt_label:
 			prompt_label.visible = false
-		# Close shop if player walks away
 		if shop_ui and shop_ui.has_method("close_shop"):
 			shop_ui.close_shop()
+

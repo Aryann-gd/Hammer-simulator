@@ -9,8 +9,9 @@ extends CharacterBody3D
 @onready var walk_audio: AudioStreamPlayer3D = $walk
 @onready var camera_node: Node3D = $camera
 
+var swing_sound: AudioStreamPlayer3D = null
+
 const SPEED: float = 4.5
-const JUMP_VELOCITY: float = 5.0
 @export var ROTATION_SPEED: float = 8.0
 
 var on_treadmill: bool = false
@@ -21,9 +22,19 @@ var hammer_mesh: MeshInstance3D = null
 
 
 func _ready() -> void:
+	add_to_group("player")
+
 	if animPlayer:
 		animPlayer.play("idle")
 		animPlayer.animation_finished.connect(_on_animation_finished)
+
+	# Setup swing sound player
+	swing_sound = AudioStreamPlayer3D.new()
+	var swing_stream = load("res://assets/sounds/swing.wav")
+	if swing_stream:
+		swing_sound.stream = swing_stream
+		swing_sound.volume_db = 1.0
+		add_child(swing_sound)
 
 	# Locate hammer mesh
 	if has_node("Armature/Skeleton3D/mixamorig1_RightHand/handle"):
@@ -57,13 +68,9 @@ func _physics_process(delta: float) -> void:
 	if slash_cooldown_timer > 0.0:
 		slash_cooldown_timer -= delta
 
-	# Gravity
+	# Gravity (jump removed as requested)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
-
-	# Jump
-	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
 
 	# Movement (always allow movement so player can walk off treadmill at any time)
 	var move_dir: Vector3 = _get_camera_relative_direction()
@@ -147,6 +154,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif InputMap.has_action("slash") and event.is_action_pressed("slash"):
 		try_slash()
 
+	# E key shop toggle fallback
+	if event is InputEventKey and (event.keycode == KEY_E or event.physical_keycode == KEY_E) and event.pressed and not event.echo:
+		var shop_ui = get_tree().root.find_child("ShopUI", true, false)
+		if shop_ui:
+			var shop_trigger = get_tree().root.find_child("ShopTrigger", true, false)
+			var near_shop = false
+			if shop_trigger:
+				near_shop = global_position.distance_to(shop_trigger.global_position) < 7.0
+			if shop_ui.visible or near_shop:
+				shop_ui.toggle_shop()
+
 
 ## Attempt to perform a hammer swing slash
 func try_slash() -> void:
@@ -159,6 +177,10 @@ func try_slash() -> void:
 	slash_cooldown_timer = GlobalScript.slash_cooldown
 	animPlayer.stop()
 	animPlayer.play("slash")
+
+	# Play whoosh sound effect
+	if swing_sound:
+		swing_sound.play()
 
 	# Hit detection
 	perform_slash_impact()

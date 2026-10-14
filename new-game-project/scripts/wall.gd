@@ -1,7 +1,8 @@
 extends StaticBody3D
 
 ## Wall node representing a breakable barrier
-## Features an in-world 3D health bar, balanced economy tiers, particle debris, and sound.
+## Features an in-world 3D health bar at player eye-height, harder Roblox-style HP progression,
+## customizable dimensions, particle debris, and satisfying sound effects.
 
 signal wall_broken(wall_node: Node)
 signal wall_damaged(wall_node: Node, dmg: int)
@@ -15,18 +16,19 @@ signal wall_damaged(wall_node: Node, dmg: int)
 @onready var hp_fill_mesh: MeshInstance3D = $HealthBarRoot/HPFillMesh
 @onready var hp_label: Label3D = $HealthBarRoot/HPLabel
 @onready var break_particles: CPUParticles3D = $BreakParticles
+@onready var hit_sound: AudioStreamPlayer3D = get_node_or_null("HitSound")
 @onready var break_sound: AudioStreamPlayer3D = get_node_or_null("BreakSound")
 
-var max_hp: int = 15
-var current_hp: int = 15
-var coin_reward: int = 10
-var strength_reward: int = 5
+var max_hp: int = 250
+var current_hp: int = 250
+var coin_reward: int = 35
+var strength_reward: int = 20
 var tier_name: String = "Wood Wall"
 var base_color: Color = Color(0.55, 0.35, 0.18)
 
 var is_dead: bool = false
 var original_scale: Vector3 = Vector3.ONE
-const FULL_BAR_WIDTH: float = 6.0
+const FULL_BAR_WIDTH: float = 4.0
 
 var fill_material: StandardMaterial3D = null
 
@@ -38,56 +40,82 @@ func _ready() -> void:
 		fill_material = StandardMaterial3D.new()
 		fill_material.roughness = 0.3
 		fill_material.emission_enabled = true
-		fill_material.emission_energy_multiplier = 0.3
+		fill_material.emission_energy_multiplier = 0.4
 		hp_fill_mesh.material_override = fill_material
 	setup_tier(tier)
 
 
-## Configure wall stats and appearance according to tier
+## Allows WallManager to dynamically resize this wall
+func set_wall_dimensions(w: float, h: float, t: float) -> void:
+	if mesh_instance and mesh_instance.mesh is BoxMesh:
+		var bm = mesh_instance.mesh.duplicate() as BoxMesh
+		bm.size = Vector3(t, h, w)
+		mesh_instance.mesh = bm
+		mesh_instance.position = Vector3(0, h * 0.5, 0)
+
+	if collision_shape and collision_shape.shape is BoxShape3D:
+		var bs = collision_shape.shape.duplicate() as BoxShape3D
+		bs.size = Vector3(t + 0.2, h, w + 0.2)
+		collision_shape.shape = bs
+		collision_shape.position = Vector3(0, h * 0.5, 0)
+
+	if health_bar_root:
+		# Display on the front face (-X direction, facing approaching player) at eye level (~1.8m)
+		var eye_y = clamp(1.8, 0.6, h - 0.4)
+		health_bar_root.position = Vector3(-t * 0.5 - 0.05, eye_y, 0)
+		var bar_scale = clamp(w / 10.0, 0.4, 1.4)
+		health_bar_root.scale = Vector3(bar_scale, 1.0, 1.0)
+
+	if break_particles:
+		break_particles.position = Vector3(0, h * 0.5, 0)
+		break_particles.emission_box_extents = Vector3(t * 0.5, h * 0.45, w * 0.45)
+
+
+## Configure wall stats and appearance according to tier with authentic Roblox simulator scaling
 func setup_tier(new_tier: int) -> void:
 	tier = new_tier
 	match tier:
 		0:
 			tier_name = "Wood Wall"
-			max_hp = 15
-			coin_reward = 10
-			strength_reward = 5
+			max_hp = 250
+			coin_reward = 35
+			strength_reward = 20
 			base_color = Color(0.55, 0.35, 0.18)
 		1:
 			tier_name = "Stone Wall"
-			max_hp = 60
-			coin_reward = 40
-			strength_reward = 20
+			max_hp = 1800
+			coin_reward = 180
+			strength_reward = 90
 			base_color = Color(0.5, 0.5, 0.52)
 		2:
 			tier_name = "Iron Wall"
-			max_hp = 250
-			coin_reward = 150
-			strength_reward = 80
+			max_hp = 12000
+			coin_reward = 800
+			strength_reward = 400
 			base_color = Color(0.78, 0.78, 0.85)
 		3:
 			tier_name = "Diamond Wall"
-			max_hp = 1000
-			coin_reward = 600
-			strength_reward = 300
+			max_hp = 60000
+			coin_reward = 3500
+			strength_reward = 1800
 			base_color = Color(0.0, 0.85, 1.0)
 		4:
 			tier_name = "Gold Wall"
-			max_hp = 4000
-			coin_reward = 2500
-			strength_reward = 1200
+			max_hp = 300000
+			coin_reward = 18000
+			strength_reward = 9000
 			base_color = Color(1.0, 0.82, 0.0)
 		5:
 			tier_name = "Obsidian Wall"
-			max_hp = 15000
-			coin_reward = 10000
-			strength_reward = 5000
+			max_hp = 1500000
+			coin_reward = 100000
+			strength_reward = 50000
 			base_color = Color(0.25, 0.1, 0.35)
 		_:
 			tier_name = "Tier %d Wall" % tier
-			max_hp = 15000 * (tier - 4)
-			coin_reward = 10000 * (tier - 4)
-			strength_reward = 5000 * (tier - 4)
+			max_hp = 1500000 * (tier - 4)
+			coin_reward = 100000 * (tier - 4)
+			strength_reward = 50000 * (tier - 4)
 			base_color = Color(0.1, 0.1, 0.1)
 
 	current_hp = max_hp
@@ -137,7 +165,7 @@ func _update_health_bar() -> void:
 		# Color transition based on health
 		var bar_color = Color(0.2, 0.85, 0.3) # Green
 		if pct <= 0.25:
-			bar_color = Color(0.9, 0.2, 0.2) # Red
+			bar_color = Color(0.95, 0.2, 0.2) # Red
 		elif pct <= 0.5:
 			bar_color = Color(1.0, 0.65, 0.1) # Orange
 
@@ -146,7 +174,15 @@ func _update_health_bar() -> void:
 			fill_material.emission = bar_color
 
 	if hp_label:
-		hp_label.text = "%s\n%d / %d HP" % [tier_name, current_hp, max_hp]
+		hp_label.text = "%s\n%s / %s HP" % [tier_name, _format_hp(current_hp), _format_hp(max_hp)]
+
+
+func _format_hp(val: int) -> String:
+	if val >= 1000000:
+		return "%.1fM" % (float(val) / 1000000.0)
+	elif val >= 1000:
+		return "%.1fK" % (float(val) / 1000.0)
+	return str(val)
 
 
 ## Deals damage to the wall
@@ -157,6 +193,11 @@ func take_damage(dmg: int) -> void:
 	current_hp = max(0, current_hp - dmg)
 	_update_health_bar()
 	wall_damaged.emit(self, dmg)
+
+	# Play impact hit sound
+	if hit_sound:
+		hit_sound.pitch_scale = randf_range(0.92, 1.08)
+		hit_sound.play()
 
 	# Spawn floating damage number
 	_spawn_floating_text("-%d" % dmg, Color(1.0, 0.25, 0.25))
@@ -187,12 +228,12 @@ func break_wall() -> void:
 
 	# Play break sound effect
 	if break_sound:
+		break_sound.pitch_scale = randf_range(0.95, 1.05)
 		break_sound.play()
 
-	# Give rewards
+	# Give rewards (Coins & Strength). Wins are awarded when touching the Win Trophy at the end.
 	GlobalScript.add_strength(strength_reward)
 	GlobalScript.add_coins(coin_reward)
-	GlobalScript.add_win()
 
 	# Spawn reward floating text
 	_spawn_floating_text("+%d Coins!" % coin_reward, Color(1.0, 0.85, 0.1))
