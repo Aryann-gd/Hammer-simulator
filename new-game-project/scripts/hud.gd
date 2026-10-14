@@ -30,9 +30,12 @@ func _ready() -> void:
 	GlobalScript.coins_changed.connect(_on_coins_changed)
 	GlobalScript.wins_changed.connect(_on_wins_changed)
 	GlobalScript.rebirths_changed.connect(_on_rebirths_changed)
-	GlobalScript.stamina_changed.connect(_on_stamina_changed)
 	GlobalScript.hammer_changed.connect(_on_hammer_changed)
 	GlobalScript.treadmill_status_changed.connect(_on_treadmill_status_changed)
+
+	# Stamina removed
+	if has_node("StatsContainer/StaminaCard"):
+		get_node("StatsContainer/StaminaCard").visible = false
 
 	if rebirth_btn:
 		rebirth_btn.pressed.connect(_on_rebirth_button_pressed)
@@ -50,7 +53,6 @@ func refresh_all_stats() -> void:
 	_on_coins_changed(GlobalScript.coins)
 	_on_wins_changed(GlobalScript.wins)
 	_on_rebirths_changed(GlobalScript.rebirths)
-	_on_stamina_changed(GlobalScript.current_stamina, GlobalScript.max_stamina)
 	_on_hammer_changed(GlobalScript.hammer_tier)
 	_update_rebirth_button()
 

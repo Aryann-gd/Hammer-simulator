@@ -47,7 +47,7 @@ theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 18
-text = "⚡ Strength: 1"
+text = "⚡ Strength: 0"
 
 [node name="CoinsCard" type="PanelContainer" parent="StatsContainer"]
 layout_mode = 2
@@ -86,6 +86,7 @@ theme_override_font_sizes/font_size = 18
 text = "⭐ Rebirths: 0 (x1.0)"
 
 [node name="StaminaCard" type="PanelContainer" parent="StatsContainer"]
+visible = false
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 

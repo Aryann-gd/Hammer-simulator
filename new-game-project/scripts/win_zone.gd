@@ -1,18 +1,21 @@
 extends Node3D
 
 ## Win Zone Trophy Area
-## Placed at the end of the wall corridor.
-## When the player touches the zone, it awards a Win (+1 Win and +5,000 Coins),
+## Placed after each wall in the corridor.
+## When the player touches the zone, it awards Wins and Coins scaled to that wall tier,
 ## plays celebratory sounds/particles, teleports the player back to the lobby,
 ## and triggers a complete wall respawn.
 
-@export var win_coins_reward: int = 5000
+@export var tier_index: int = 0
+@export var wins_reward: int = 1
+@export var win_coins_reward: int = 50
 @export var lobby_teleport_pos: Vector3 = Vector3(0.0, 0.85, 0.0)
 
-@onready var area: Area3D = $Area3D
-@onready var trophy_model: Node3D = $TrophyModel
-@onready var win_sound: AudioStreamPlayer3D = $WinSound
-@onready var particles: CPUParticles3D = $CPUParticles3D
+@onready var area: Area3D = get_node_or_null("Area3D")
+@onready var trophy_model: Node3D = get_node_or_null("TrophyModel")
+@onready var label: Label3D = get_node_or_null("Label3D")
+@onready var win_sound: AudioStreamPlayer3D = get_node_or_null("WinSound")
+@onready var particles: CPUParticles3D = get_node_or_null("CPUParticles3D")
 
 var is_collecting: bool = false
 
@@ -20,6 +23,26 @@ var is_collecting: bool = false
 func _ready() -> void:
 	if area:
 		area.body_entered.connect(_on_body_entered)
+	_update_label()
+
+
+func setup(p_tier: int, p_wins: int, p_coins: int) -> void:
+	tier_index = p_tier
+	wins_reward = p_wins
+	win_coins_reward = p_coins
+	_update_label()
+
+
+func _update_label() -> void:
+	if not label:
+		label = get_node_or_null("Label3D")
+	if label:
+		label.text = "🏆 WIN ZONE #%d 🏆\n+%d Win%s & +%s Coins\nStep to Claim & Return" % [
+			tier_index + 1,
+			wins_reward,
+			"s" if wins_reward > 1 else "",
+			_format_number(win_coins_reward)
+		]
 
 
 func _process(delta: float) -> void:
@@ -44,12 +67,17 @@ func _collect_win(player: Node) -> void:
 		win_sound.play()
 
 	# Award stats
-	GlobalScript.add_win()
+	GlobalScript.add_win(wins_reward)
 	GlobalScript.add_coins(win_coins_reward)
 
 	# Floating celebratory announcement
+	var win_txt = "🏆 +%d WIN%s! (+%s Coins) 🏆" % [
+		wins_reward,
+		"S" if wins_reward > 1 else "",
+		_format_number(win_coins_reward)
+	]
 	GlobalScript.request_floating_text(
-		"🏆 +1 WIN! (+%d Coins!) 🏆" % win_coins_reward,
+		win_txt,
 		global_position + Vector3(0, 3.5, 0),
 		Color(1.0, 0.88, 0.1)
 	)
@@ -65,10 +93,18 @@ func _collect_win(player: Node) -> void:
 		player.global_position = lobby_teleport_pos
 		player.velocity = Vector3.ZERO
 
-	# Reset all walls now that player completed the corridor
+	# Reset all walls
 	var wall_mgr = get_tree().root.find_child("WallManager", true, false)
 	if wall_mgr and wall_mgr.has_method("respawn_all_walls"):
 		wall_mgr.respawn_all_walls()
 
 	await get_tree().create_timer(1.5).timeout
 	is_collecting = false
+
+
+func _format_number(n: int) -> String:
+	if n >= 1000000:
+		return "%.1fM" % (float(n) / 1000000.0)
+	elif n >= 1000:
+		return "%.1fK" % (float(n) / 1000.0)
+	return str(n)

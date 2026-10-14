@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://bwinzone12345"]
+[gd_scene load_steps=8 format=3 uid="uid://bwin0one12345"]
 
 [ext_resource type="Script" path="res://scripts/win_zone.gd" id="1_win_script"]
 [ext_resource type="AudioStream" uid="uid://cwin12345678" path="res://assets/sounds/win.wav" id="2_win_snd"]
@@ -12,7 +12,7 @@ emission = Color(1, 0.8, 0.1, 1)
 emission_energy_multiplier = 0.25
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_win_trigger"]
-size = Vector3(4, 4, 4)
+size = Vector3(2.5, 3.5, 3)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sparkle"]
 albedo_color = Color(1, 0.9, 0.3, 1)

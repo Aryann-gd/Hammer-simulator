@@ -8,9 +8,7 @@ signal strength_changed(new_val: int)
 signal coins_changed(new_val: int)
 signal wins_changed(new_val: int)
 signal rebirths_changed(new_val: int)
-signal stamina_changed(current: float, max_stamina: float)
 signal hammer_changed(tier: int)
-signal stamina_tier_changed(tier: int)
 signal treadmill_status_changed(active: bool, rate: int)
 signal floating_text_requested(text: String, world_pos: Vector3, color: Color)
 
@@ -27,28 +25,16 @@ const HAMMER_DATA = {
 	6: {"name": "Obsidian Hammer", "color": Color(0.35, 0.15, 0.55), "mult": 200.0, "cost": 80000}
 }
 
-const STAMINA_DATA = {
-	0: {"name": "Stamina Lv.1", "max": 15.0, "cooldown": 0.8, "cost": 0},
-	1: {"name": "Stamina Lv.2", "max": 30.0, "cooldown": 0.6, "cost": 75},
-	2: {"name": "Stamina Lv.3", "max": 60.0, "cooldown": 0.4, "cost": 350},
-	3: {"name": "Stamina Lv.4", "max": 100.0, "cooldown": 0.25, "cost": 1500},
-	4: {"name": "Stamina Lv.5", "max": 200.0, "cooldown": 0.15, "cost": 6000}
-}
-
 const REBIRTH_THRESHOLDS = [500, 2000, 8000, 25000, 75000, 200000]
 
 # --- Core Player Stats ---
-var strength: int = 1
+var strength: int = 0
 var coins: int = 0
 var wins: int = 0
 var rebirths: int = 0
 
 var hammer_tier: int = 0
-var stamina_tier: int = 0
-var current_stamina: float = 15.0
-var max_stamina: float = 15.0
-var slash_cooldown: float = 0.8
-var stamina_regen_rate: float = 3.0
+var slash_cooldown: float = 0.35
 
 # Treadmill Status
 var is_on_treadmill: bool = false
@@ -62,16 +48,9 @@ const AUTO_SAVE_INTERVAL: float = 30.0
 
 func _ready() -> void:
 	load_game()
-	_apply_stamina_tier(stamina_tier)
-	current_stamina = max_stamina
 
 
 func _process(delta: float) -> void:
-	# Stamina regeneration (fast & smooth)
-	if current_stamina < max_stamina:
-		current_stamina = min(max_stamina, current_stamina + stamina_regen_rate * delta)
-		stamina_changed.emit(current_stamina, max_stamina)
-
 	# Passive treadmill strength gain
 	if is_on_treadmill and treadmill_rate > 0:
 		treadmill_timer += delta
@@ -121,20 +100,16 @@ func add_coins(amount: int) -> void:
 	stats_updated.emit()
 
 
-## Record wall win
-func add_win() -> void:
-	wins += 1
+## Record wall win with arbitrary amount
+func add_win(amount: int = 1) -> void:
+	wins += max(1, amount)
 	wins_changed.emit(wins)
 	stats_updated.emit()
 
 
-## Spend stamina for slash. Returns true if successful.
-func consume_stamina(amount: float = 1.0) -> bool:
-	if current_stamina >= amount:
-		current_stamina -= amount
-		stamina_changed.emit(current_stamina, max_stamina)
-		return true
-	return false
+## Dummy stamina consumer for backward compatibility (stamina removed)
+func consume_stamina(_amount: float = 1.0) -> bool:
+	return true
 
 
 ## Sets treadmill state
@@ -161,31 +136,6 @@ func buy_hammer_upgrade(tier: int) -> bool:
 	return false
 
 
-## Upgrades stamina tier if player has enough coins
-func buy_stamina_upgrade(tier: int) -> bool:
-	if tier <= stamina_tier or not STAMINA_DATA.has(tier):
-		return false
-	var cost: int = STAMINA_DATA[tier]["cost"]
-	if coins >= cost:
-		coins -= cost
-		stamina_tier = tier
-		_apply_stamina_tier(tier)
-		coins_changed.emit(coins)
-		stamina_tier_changed.emit(stamina_tier)
-		stats_updated.emit()
-		save_game()
-		return true
-	return false
-
-
-func _apply_stamina_tier(tier: int) -> void:
-	var data = STAMINA_DATA[tier]
-	max_stamina = data["max"]
-	slash_cooldown = data["cooldown"]
-	current_stamina = max_stamina
-	stamina_changed.emit(current_stamina, max_stamina)
-
-
 ## Gets required strength for next rebirth
 func get_next_rebirth_cost() -> int:
 	if rebirths < REBIRTH_THRESHOLDS.size():
@@ -203,9 +153,8 @@ func perform_rebirth() -> bool:
 	if not can_rebirth():
 		return false
 	rebirths += 1
-	strength = 1
+	strength = 0
 	coins = 0
-	current_stamina = max_stamina
 	rebirths_changed.emit(rebirths)
 	strength_changed.emit(strength)
 	coins_changed.emit(coins)
@@ -222,7 +171,6 @@ func save_game() -> void:
 	config.set_value("player", "wins", wins)
 	config.set_value("player", "rebirths", rebirths)
 	config.set_value("upgrades", "hammer_tier", hammer_tier)
-	config.set_value("upgrades", "stamina_tier", stamina_tier)
 	var err = config.save(SAVE_PATH)
 	if err != OK:
 		push_warning("Failed to save game data: %d" % err)
@@ -234,11 +182,9 @@ func load_game() -> void:
 	var err = config.load(SAVE_PATH)
 	if err != OK:
 		return
-	strength = config.get_value("player", "strength", 1)
+	strength = config.get_value("player", "strength", 0)
 	coins = config.get_value("player", "coins", 0)
 	wins = config.get_value("player", "wins", 0)
 	rebirths = config.get_value("player", "rebirths", 0)
 	hammer_tier = config.get_value("upgrades", "hammer_tier", 0)
-	stamina_tier = config.get_value("upgrades", "stamina_tier", 0)
-	_apply_stamina_tier(stamina_tier)
 	stats_updated.emit()

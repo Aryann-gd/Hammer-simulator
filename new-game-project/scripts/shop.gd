@@ -1,31 +1,28 @@
 extends CanvasLayer
 
-## Shop UI script managing hammer and stamina upgrades, purchase validation,
+## Shop UI script managing hammer upgrades, purchase validation,
 ## dynamic item card rendering, and UI toggling.
 
 @onready var modal_panel: Control = $ModalControl
-@onready var tab_hammers_btn: Button = $ModalControl/Panel/Header/TabContainer/HammersTabBtn
-@onready var tab_stamina_btn: Button = $ModalControl/Panel/Header/TabContainer/StaminaTabBtn
-@onready var close_btn: Button = $ModalControl/Panel/Header/CloseBtn
-@onready var items_vbox: VBoxContainer = $ModalControl/Panel/ScrollContainer/ItemsVBox
-@onready var shop_coins_label: Label = $ModalControl/Panel/Header/ShopCoinsLabel
-
-var current_tab: String = "hammers" # "hammers" or "stamina"
+@onready var tab_hammers_btn: Button = get_node_or_null("ModalControl/Panel/Header/TabContainer/HammersTabBtn")
+@onready var tab_stamina_btn: Button = get_node_or_null("ModalControl/Panel/Header/TabContainer/StaminaTabBtn")
+@onready var close_btn: Button = get_node_or_null("ModalControl/Panel/Header/CloseBtn")
+@onready var items_vbox: VBoxContainer = get_node_or_null("ModalControl/Panel/ScrollContainer/ItemsVBox")
+@onready var shop_coins_label: Label = get_node_or_null("ModalControl/Panel/Header/ShopCoinsLabel")
 
 
 func _ready() -> void:
 	visible = false
 	if close_btn:
 		close_btn.pressed.connect(close_shop)
-	if tab_hammers_btn:
-		tab_hammers_btn.pressed.connect(func(): _switch_tab("hammers"))
+
+	# Stamina tab removed
 	if tab_stamina_btn:
-		tab_stamina_btn.pressed.connect(func(): _switch_tab("stamina"))
+		tab_stamina_btn.visible = false
 
 	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
 		GlobalScript.coins_changed.connect(_on_coins_changed)
 		GlobalScript.hammer_changed.connect(func(_tier): _refresh_items())
-		GlobalScript.stamina_tier_changed.connect(func(_tier): _refresh_items())
 
 
 func _input(event: InputEvent) -> void:
@@ -38,7 +35,7 @@ func _input(event: InputEvent) -> void:
 func open_shop() -> void:
 	visible = true
 	_update_coins()
-	_switch_tab(current_tab)
+	_refresh_items()
 
 
 func close_shop() -> void:
@@ -63,15 +60,6 @@ func _update_coins() -> void:
 		shop_coins_label.text = "💰 %d Coins" % GlobalScript.coins
 
 
-func _switch_tab(tab_name: String) -> void:
-	current_tab = tab_name
-	if tab_hammers_btn:
-		tab_hammers_btn.disabled = (tab_name == "hammers")
-	if tab_stamina_btn:
-		tab_stamina_btn.disabled = (tab_name == "stamina")
-	_refresh_items()
-
-
 func _refresh_items() -> void:
 	if not items_vbox:
 		return
@@ -80,10 +68,7 @@ func _refresh_items() -> void:
 	for child in items_vbox.get_children():
 		child.queue_free()
 
-	if current_tab == "hammers":
-		_populate_hammers()
-	else:
-		_populate_stamina()
+	_populate_hammers()
 
 
 func _populate_hammers() -> void:
@@ -100,24 +85,6 @@ func _populate_hammers() -> void:
 			t <= GlobalScript.hammer_tier,
 			t == GlobalScript.hammer_tier,
 			func(): _buy_hammer(t)
-		)
-		items_vbox.add_child(card)
-
-
-func _populate_stamina() -> void:
-	var tiers = GlobalScript.STAMINA_DATA.keys()
-	tiers.sort()
-
-	for t in tiers:
-		var data = GlobalScript.STAMINA_DATA[t]
-		var card = _create_shop_card(
-			data["name"],
-			"Max Stamina: %.0f | Cooldown: %.2fs" % [data["max"], data["cooldown"]],
-			data["cost"],
-			Color(0.2, 0.8, 0.3),
-			t <= GlobalScript.stamina_tier,
-			t == GlobalScript.stamina_tier,
-			func(): _buy_stamina(t)
 		)
 		items_vbox.add_child(card)
 
@@ -158,26 +125,23 @@ func _create_shop_card(item_name: String, desc: String, cost: int, color_badge: 
 	var desc_lbl = Label.new()
 	desc_lbl.text = desc
 	desc_lbl.add_theme_font_size_override("font_size", 13)
-	desc_lbl.add_theme_color_override("font_color", Color(0.8, 0.8, 0.85))
+	desc_lbl.add_theme_color_override("font_color", Color(0.75, 0.75, 0.8))
 	vbox.add_child(desc_lbl)
 
-	# Action Button
+	# Action button
 	var btn = Button.new()
-	btn.custom_minimum_size = Vector2(130, 42)
+	btn.custom_minimum_size = Vector2(110, 36)
 	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 	if is_equipped:
-		btn.text = "EQUIPPED"
+		btn.text = "Equipped"
 		btn.disabled = true
 	elif is_owned:
-		btn.text = "OWNED"
+		btn.text = "Owned"
 		btn.disabled = true
 	else:
-		btn.text = "%d Coins" % cost
-		var can_afford = GlobalScript.coins >= cost
-		btn.disabled = not can_afford
-		if can_afford:
-			btn.modulate = Color(1.0, 0.9, 0.2)
+		btn.text = "💰 %d" % cost
+		btn.disabled = (GlobalScript.coins < cost)
 		btn.pressed.connect(buy_action)
 
 	hbox.add_child(btn)
@@ -186,11 +150,5 @@ func _create_shop_card(item_name: String, desc: String, cost: int, color_badge: 
 
 func _buy_hammer(tier: int) -> void:
 	if GlobalScript.buy_hammer_upgrade(tier):
-		_refresh_items()
-		_update_coins()
-
-
-func _buy_stamina(tier: int) -> void:
-	if GlobalScript.buy_stamina_upgrade(tier):
 		_refresh_items()
 		_update_coins()

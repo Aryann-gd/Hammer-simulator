@@ -1,8 +1,8 @@
 extends Node3D
 
-## Manages the linear sequence of progression walls starting between the two rocks.
+## Manages the linear sequence of progression walls.
 ## Supports dynamic inspector wall dimensions (width, height, thickness),
-## sequential wall unlocking, Win Trophy zone integration, and explicit reset triggers.
+## sequential wall unlocking, a Win Trophy zone after EVERY wall, and explicit reset triggers.
 
 signal all_walls_cleared
 
@@ -29,23 +29,38 @@ signal all_walls_cleared
 		wall_thickness = val
 		_apply_wall_dimensions()
 
+const WIN_ZONE_REWARDS = [
+	{"wins": 1, "coins": 50},       # Zone 0 (After Wood Wall)
+	{"wins": 2, "coins": 180},      # Zone 1 (After Stone Wall)
+	{"wins": 4, "coins": 600},      # Zone 2 (After Iron Wall)
+	{"wins": 8, "coins": 2000},     # Zone 3 (After Diamond Wall)
+	{"wins": 15, "coins": 6000},    # Zone 4 (After Gold Wall)
+	{"wins": 30, "coins": 20000}    # Zone 5 (After Obsidian Wall)
+]
+
 var walls: Array[Node] = []
+var win_zones: Array[Node] = []
 var active_wall_index: int = 0
-var win_zone_instance: Node3D = null
 
 
 func _ready() -> void:
 	spawn_wall_sequence()
 
 
-## Creates the linear row of walls with escalating tiers and spawns the Win Zone trophy at the end
+## Creates walls with escalating tiers and spawns a Win Trophy zone after EVERY wall
 func spawn_wall_sequence() -> void:
 	for w in walls:
 		if is_instance_valid(w):
 			w.queue_free()
 	walls.clear()
 
+	for wz in win_zones:
+		if is_instance_valid(wz):
+			wz.queue_free()
+	win_zones.clear()
+
 	for i in range(wall_count):
+		# 1. Spawn Wall i
 		var wall = wall_scene.instantiate()
 		add_child(wall)
 		wall.position = start_offset + Vector3(i * spacing, 0, 0)
@@ -56,16 +71,20 @@ func spawn_wall_sequence() -> void:
 		wall.wall_broken.connect(_on_wall_broken)
 		walls.append(wall)
 
+		# 2. Spawn Win Zone Trophy after Wall i (placed halfway to the next wall)
+		if win_zone_scene:
+			var wz = win_zone_scene.instantiate()
+			add_child(wz)
+			var wz_pos = start_offset + Vector3((i + 0.5) * spacing, 0, 0)
+			wz.position = wz_pos
+
+			var reward_info = WIN_ZONE_REWARDS[min(i, WIN_ZONE_REWARDS.size() - 1)]
+			if wz.has_method("setup"):
+				wz.setup(i, reward_info["wins"], reward_info["coins"])
+			win_zones.append(wz)
+
 	active_wall_index = 0
 	_update_active_wall()
-
-	# Spawn or position the Win Zone at the end of the corridor
-	if win_zone_scene:
-		if not win_zone_instance or not is_instance_valid(win_zone_instance):
-			win_zone_instance = win_zone_scene.instantiate()
-			add_child(win_zone_instance)
-		var win_x = start_offset.x + (wall_count * spacing)
-		win_zone_instance.position = Vector3(win_x, start_offset.y, start_offset.z)
 
 
 func _apply_wall_dimensions() -> void:
@@ -80,12 +99,11 @@ func _on_wall_broken(broken_wall: Node) -> void:
 		active_wall_index += 1
 		if active_wall_index >= walls.size():
 			all_walls_cleared.emit()
-			# Walls do NOT auto-reset here. The player proceeds to the Win Zone or clicks Return to Lobby!
 			var player = get_tree().get_first_node_in_group("player")
 			if not player:
 				player = get_tree().root.find_child("character", true, false)
 			if player:
-				GlobalScript.request_floating_text("🎉 ALL WALLS BROKEN! Reach the Win Trophy! 🏆", player.global_position + Vector3(0, 2.8, 0), Color(1.0, 0.85, 0.1))
+				GlobalScript.request_floating_text("🎉 ALL WALLS BROKEN! Claim Final Win Zone! 🏆", player.global_position + Vector3(0, 2.8, 0), Color(1.0, 0.85, 0.1))
 		else:
 			_update_active_wall()
 
@@ -105,7 +123,7 @@ func get_active_wall() -> Node:
 	return null
 
 
-## Resets all walls for a new run (called upon collecting Win Trophy or clicking Return to Lobby)
+## Resets all walls for a new run (called upon collecting any Win Trophy or clicking Return to Lobby)
 func respawn_all_walls() -> void:
 	for i in range(walls.size()):
 		var w = walls[i]

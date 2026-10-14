@@ -170,8 +170,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func try_slash() -> void:
 	if slash_cooldown_timer > 0.0:
 		return
-	if not GlobalScript.consume_stamina(1.0):
-		return
 
 	is_slashing = true
 	slash_cooldown_timer = GlobalScript.slash_cooldown

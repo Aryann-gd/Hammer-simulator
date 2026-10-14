@@ -78,44 +78,44 @@ func setup_tier(new_tier: int) -> void:
 		0:
 			tier_name = "Wood Wall"
 			max_hp = 250
-			coin_reward = 35
-			strength_reward = 20
+			coin_reward = 15
+			strength_reward = 10
 			base_color = Color(0.55, 0.35, 0.18)
 		1:
 			tier_name = "Stone Wall"
 			max_hp = 1800
-			coin_reward = 180
-			strength_reward = 90
+			coin_reward = 60
+			strength_reward = 35
 			base_color = Color(0.5, 0.5, 0.52)
 		2:
 			tier_name = "Iron Wall"
 			max_hp = 12000
-			coin_reward = 800
-			strength_reward = 400
+			coin_reward = 250
+			strength_reward = 150
 			base_color = Color(0.78, 0.78, 0.85)
 		3:
 			tier_name = "Diamond Wall"
 			max_hp = 60000
-			coin_reward = 3500
-			strength_reward = 1800
+			coin_reward = 1000
+			strength_reward = 600
 			base_color = Color(0.0, 0.85, 1.0)
 		4:
 			tier_name = "Gold Wall"
 			max_hp = 300000
-			coin_reward = 18000
-			strength_reward = 9000
+			coin_reward = 4000
+			strength_reward = 2500
 			base_color = Color(1.0, 0.82, 0.0)
 		5:
 			tier_name = "Obsidian Wall"
 			max_hp = 1500000
-			coin_reward = 100000
-			strength_reward = 50000
+			coin_reward = 15000
+			strength_reward = 10000
 			base_color = Color(0.25, 0.1, 0.35)
 		_:
 			tier_name = "Tier %d Wall" % tier
 			max_hp = 1500000 * (tier - 4)
-			coin_reward = 100000 * (tier - 4)
-			strength_reward = 50000 * (tier - 4)
+			coin_reward = 15000 * (tier - 4)
+			strength_reward = 10000 * (tier - 4)
 			base_color = Color(0.1, 0.1, 0.1)
 
 	current_hp = max_hp

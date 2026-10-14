@@ -2,12 +2,12 @@
 
 [ext_resource type="PackedScene" uid="uid://bn4h8oy76c0ob" path="res://Scenes/boundary rock.tscn" id="1_nvaej"]
 [ext_resource type="PackedScene" uid="uid://xcde8jxahln0" path="res://Scenes/character.tscn" id="2_y0s6v"]
-[ext_resource type="Script" path="res://scripts/wall_manager.gd" id="5_wall_mgr"]
-[ext_resource type="Script" path="res://scripts/shop_trigger.gd" id="7_shop_trig"]
+[ext_resource type="Script" uid="uid://dsutyxhh46dxa" path="res://scripts/wall_manager.gd" id="5_wall_mgr"]
+[ext_resource type="Script" uid="uid://cqt8h1toxs07g" path="res://scripts/shop_trigger.gd" id="7_shop_trig"]
 [ext_resource type="PackedScene" path="res://Scenes/hud.tscn" id="8_hud_scn"]
 [ext_resource type="PackedScene" path="res://Scenes/shop_ui.tscn" id="9_shop_ui_scn"]
 [ext_resource type="PackedScene" uid="uid://da2vx2keaoiis" path="res://Scenes/normal_treadmill.tscn" id="10_treadmill_scn"]
-[ext_resource type="AudioStream" uid="uid://cambient123" path="res://assets/sounds/relaxing_ambient.wav" id="11_ambient_snd"]
+[ext_resource type="AudioStream" uid="uid://ckttj3tyoyj8w" path="res://assets/sounds/relaxing_ambient.wav" id="11_ambient_snd"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_y0s6v"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -45,7 +45,7 @@ transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545
 shadow_enabled = true
 
 [node name="base" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, 4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.76761, 0, 4)
 material_override = SubResource("StandardMaterial3D_evvge")
 use_collision = true
 size = Vector3(160, 1, 40)
@@ -82,41 +82,12 @@ transform = Transform3D(-4.371139e-08, 0, 1, -0.047123864, 0.9988891, -2.0598505
 [node name="rocks6" parent="rocks" instance=ExtResource("1_nvaej")]
 transform = Transform3D(-0.9997897, 0, 0.020506049, 0, 1.715, 0, -0.020506049, 0, -0.9997897, -22.776413, 3.6262803, -13.178059)
 
-[node name="rocks_canyon_n1" parent="rocks" instance=ExtResource("1_nvaej")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 2.309, 11.5)
-
-[node name="rocks_canyon_n2" parent="rocks" instance=ExtResource("1_nvaej")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 2.309, 11.5)
-
-[node name="rocks_canyon_n3" parent="rocks" instance=ExtResource("1_nvaej")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61, 2.309, 11.5)
-
-[node name="rocks_canyon_n4" parent="rocks" instance=ExtResource("1_nvaej")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 2.309, 11.5)
-
-[node name="rocks_canyon_s1" parent="rocks" instance=ExtResource("1_nvaej")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 2.309, -3.15)
-
-[node name="rocks_canyon_s2" parent="rocks" instance=ExtResource("1_nvaej")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 2.309, -3.15)
-
-[node name="rocks_canyon_s3" parent="rocks" instance=ExtResource("1_nvaej")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61, 2.309, -3.15)
-
-[node name="rocks_canyon_s4" parent="rocks" instance=ExtResource("1_nvaej")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 2.309, -3.15)
-
 [node name="character" parent="." instance=ExtResource("2_y0s6v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8316003, 0)
 
 [node name="WallManager" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 2.7)
 script = ExtResource("5_wall_mgr")
-start_offset = Vector3(22.5, 0, 4)
-spacing = 7.5
-wall_width = 10.0
-wall_height = 5.0
-wall_thickness = 1.2
 
 [node name="treadmill_1x" parent="." instance=ExtResource("10_treadmill_scn")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.51, 6)
@@ -164,8 +135,6 @@ no_depth_test = true
 text = "🛒 UPGRADE SHOP
 Press [E] to Open"
 font_size = 40
-outline_size = 12
-outline_modulate = Color(0, 0, 0, 1)
 
 [node name="BackgroundMusic" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("11_ambient_snd")
