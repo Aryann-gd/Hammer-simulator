@@ -1,7 +1,7 @@
 [gd_scene load_steps=8 format=4 uid="uid://da2vx2keaoiis"]
 
 [ext_resource type="Texture2D" uid="uid://bvgpkkicq14y2" path="res://assets/models/treadmill_-_household_props_challenge_-_day_20/textures/lambert1_baseColor.png" id="1_04dqv"]
-[ext_resource type="Script" uid="uid://s7wn7b5mk8nd" path="res://scripts/normal_treadmill.gd" id="1_8ch1y"]
+[ext_resource type="Script" path="res://scripts/treadmill.gd" id="1_8ch1y"]
 [ext_resource type="Texture2D" uid="uid://drjfkh6mysvbm" path="res://assets/models/treadmill_-_household_props_challenge_-_day_20/textures/lambert1_metallicRoughness.png" id="2_8ch1y"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s6iei"]
@@ -67,4 +67,12 @@ skeleton = NodePath("")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24682617, 0.5255432, 0.04095459)
 shape = SubResource("BoxShape3D_e225p")
 
-[connection signal="body_entered" from="Area3D" to="." method="_on_area_3d_body_entered"]
+[node name="StatusLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 2.0, 0)
+billboard = 1
+no_depth_test = true
+text = "🏃 1x Treadmill
+(+1 Str/s)"
+font_size = 36
+outline_size = 10
+outline_modulate = Color(0, 0, 0, 0.9)

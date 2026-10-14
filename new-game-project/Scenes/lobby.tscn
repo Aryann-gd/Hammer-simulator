@@ -4,6 +4,12 @@
 [ext_resource type="PackedScene" uid="uid://xcde8jxahln0" path="res://Scenes/character.tscn" id="2_y0s6v"]
 [ext_resource type="Texture2D" uid="uid://bvgpkkicq14y2" path="res://assets/models/treadmill_-_household_props_challenge_-_day_20/textures/lambert1_baseColor.png" id="3_avk8s"]
 [ext_resource type="Texture2D" uid="uid://drjfkh6mysvbm" path="res://assets/models/treadmill_-_household_props_challenge_-_day_20/textures/lambert1_metallicRoughness.png" id="4_ruji2"]
+[ext_resource type="Script" path="res://scripts/wall_manager.gd" id="5_wall_mgr"]
+[ext_resource type="Script" path="res://scripts/treadmill.gd" id="6_treadmill"]
+[ext_resource type="Script" path="res://scripts/shop_trigger.gd" id="7_shop_trig"]
+[ext_resource type="PackedScene" uid="uid://bwhd88p2y2xme" path="res://Scenes/hud.tscn" id="8_hud_scn"]
+[ext_resource type="PackedScene" uid="uid://c5q368v7g12m0" path="res://Scenes/shop_ui.tscn" id="9_shop_ui_scn"]
+[ext_resource type="PackedScene" uid="uid://da2vx2keaoiis" path="res://Scenes/normal_treadmill.tscn" id="10_treadmill_scn"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_y0s6v"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -75,6 +81,17 @@ shadow_mesh = SubResource("ArrayMesh_num5e")
 [sub_resource type="BoxShape3D" id="BoxShape3D_e225p"]
 size = Vector3(1.699707, 1.1517944, 0.6121826)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shop_wood"]
+albedo_color = Color(0.4, 0.25, 0.15, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shop_roof"]
+albedo_color = Color(0.85, 0.2, 0.2, 1)
+roughness = 0.5
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_shop_trigger"]
+size = Vector3(5, 3.5, 4.5)
+
 [node name="base" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -85,10 +102,10 @@ transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545
 shadow_enabled = true
 
 [node name="base" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8649902, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, 4)
 material_override = SubResource("StandardMaterial3D_evvge")
 use_collision = true
-size = Vector3(55.72998, 1, 30)
+size = Vector3(140, 1, 40)
 
 [node name="rocks" type="Node3D" parent="."]
 
@@ -122,35 +139,90 @@ transform = Transform3D(-4.371139e-08, 0, 1, -0.047123864, 0.9988891, -2.0598505
 [node name="rocks6" parent="rocks" instance=ExtResource("1_nvaej")]
 transform = Transform3D(-0.9997897, 0, 0.020506084, 0, 1, 0, -0.020506084, 0, -0.9997897, -22.776413, 2.3094182, -13.178059)
 
+[node name="rocks_canyon_n1" parent="rocks" instance=ExtResource("1_nvaej")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 2.309, 11.5)
+
+[node name="rocks_canyon_n2" parent="rocks" instance=ExtResource("1_nvaej")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 2.309, 11.5)
+
+[node name="rocks_canyon_n3" parent="rocks" instance=ExtResource("1_nvaej")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61, 2.309, 11.5)
+
+[node name="rocks_canyon_n4" parent="rocks" instance=ExtResource("1_nvaej")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 2.309, 11.5)
+
+[node name="rocks_canyon_s1" parent="rocks" instance=ExtResource("1_nvaej")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 2.309, -3.15)
+
+[node name="rocks_canyon_s2" parent="rocks" instance=ExtResource("1_nvaej")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 2.309, -3.15)
+
+[node name="rocks_canyon_s3" parent="rocks" instance=ExtResource("1_nvaej")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61, 2.309, -3.15)
+
+[node name="rocks_canyon_s4" parent="rocks" instance=ExtResource("1_nvaej")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 2.309, -3.15)
+
 [node name="character" parent="." instance=ExtResource("2_y0s6v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8316003, 0)
 
-[node name="mining_stone" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2119894, 3.4224055, 0)
-mesh = SubResource("BoxMesh_u1o2k")
+[node name="WallManager" type="Node3D" parent="."]
+script = ExtResource("5_wall_mgr")
+start_offset = Vector3(22.5, 0, 4)
+spacing = 7.5
 
-[node name="Area3D" type="Area3D" parent="mining_stone"]
-disable_mode = 1
+[node name="treadmill_1x" parent="." instance=ExtResource("10_treadmill_scn")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.51, 6)
+multiplier_tier = 3
+rebirth_requirement = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="mining_stone/Area3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.10627031, 0.08309293, 0.0760231)
-shape = SubResource("BoxShape3D_y0s6v")
+[node name="treadmill_2x" parent="." instance=ExtResource("10_treadmill_scn")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.5, 0.51, 6)
+multiplier_tier = 15
+rebirth_requirement = 3
+tier_color = Color(0.2, 0.6, 1, 1)
 
-[node name="normal treadmill" type="Node3D" parent="."]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.51, 4.952)
+[node name="treadmill_3x" parent="." instance=ExtResource("10_treadmill_scn")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7, 0.51, 6)
+multiplier_tier = 50
+rebirth_requirement = 6
+tier_color = Color(1, 0.82, 0.1, 1)
 
-[node name="pCylinder2_lambert1_0" type="MeshInstance3D" parent="normal treadmill"]
-transform = Transform3D(0.089393996, 0, 0, 0, 0.089393996, -1.9849454e-17, 0, 1.9849454e-17, 0.089393996, 0, 0, 0)
-mesh = SubResource("ArrayMesh_0r6bf")
-skeleton = NodePath("")
+[node name="ShopBooth" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -8)
 
-[node name="Area3D" type="Area3D" parent="normal treadmill"]
+[node name="ShopCounter" type="CSGBox3D" parent="ShopBooth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+use_collision = true
+size = Vector3(4, 1.5, 2)
+material_override = SubResource("StandardMaterial3D_shop_wood")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="normal treadmill/Area3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24682617, 0.5255432, 0.04095459)
-shape = SubResource("BoxShape3D_e225p")
+[node name="ShopRoof" type="CSGBox3D" parent="ShopBooth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+size = Vector3(4.5, 0.4, 2.8)
+material_override = SubResource("StandardMaterial3D_shop_roof")
 
-[connection signal="body_entered" from="mining_stone/Area3D" to="character" method="_on_area_3d_body_entered"]
-[connection signal="body_exited" from="mining_stone/Area3D" to="character" method="_on_area_3d_body_exited"]
-[connection signal="body_entered" from="normal treadmill/Area3D" to="character" method="treadmill_enter"]
-[connection signal="body_exited" from="normal treadmill/Area3D" to="character" method="treadmill_exit"]
+[node name="ShopTrigger" type="Node3D" parent="ShopBooth"]
+script = ExtResource("7_shop_trig")
+
+[node name="Area3D" type="Area3D" parent="ShopBooth/ShopTrigger"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ShopBooth/ShopTrigger/Area3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1.5)
+shape = SubResource("BoxShape3D_shop_trigger")
+
+[node name="PromptLabel" type="Label3D" parent="ShopBooth/ShopTrigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, 0)
+billboard = 1
+no_depth_test = true
+text = "🛒 UPGRADE SHOP
+Press [E]"
+font_size = 40
+outline_size = 12
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="HUD" parent="." instance=ExtResource("8_hud_scn")]
+
+[node name="ShopUI" parent="." instance=ExtResource("9_shop_ui_scn")]
+
+[connection signal="shop_toggle_requested" from="HUD" to="ShopUI" method="toggle_shop"]
