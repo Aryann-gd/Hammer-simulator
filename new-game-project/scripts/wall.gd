@@ -10,8 +10,9 @@ signal wall_damaged(wall_node: Node, dmg: int)
 
 @export var tier: int = 0:
 	set(val):
+		var changed = (tier != val)
 		tier = val
-		if is_node_ready():
+		if changed and is_node_ready():
 			setup_tier(tier)
 
 @export var is_active: bool = true
@@ -96,7 +97,8 @@ func set_wall_dimensions(w: float, h: float, t: float) -> void:
 
 ## Configure wall stats and appearance according to tier with authentic Roblox simulator scaling
 func setup_tier(new_tier: int) -> void:
-	tier = new_tier
+	if tier != new_tier:
+		tier = new_tier
 	match tier:
 		0:
 			tier_name = "Wood Wall"

@@ -1,0 +1,42 @@
+[gd_scene load_steps=6 format=3 uid="uid://bshopbooth123"]
+
+[ext_resource type="Script" path="res://scripts/shop_booth.gd" id="1_shop_booth"]
+[ext_resource type="PackedScene" uid="uid://du4xiqh1bhi3w" path="res://assets/models/shop.glb" id="2_shop_glb"]
+[ext_resource type="Script" path="res://scripts/shop_trigger.gd" id="3_shop_trig"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_counter"]
+size = Vector3(4.6, 1.4, 1.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trigger"]
+size = Vector3(5.2, 3.5, 3.2)
+
+[node name="ShopBooth" type="Node3D"]
+script = ExtResource("1_shop_booth")
+
+[node name="ShopModel" parent="." instance=ExtResource("2_shop_glb")]
+transform = Transform3D(0, 0, 0.5, 0, 0.5, 0, -0.5, 0, 0, 0, 0.17, 0)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+shape = SubResource("BoxShape3D_counter")
+
+[node name="ShopTrigger" type="Node3D" parent="."]
+script = ExtResource("3_shop_trig")
+
+[node name="Area3D" type="Area3D" parent="ShopTrigger"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ShopTrigger/Area3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1.2)
+shape = SubResource("BoxShape3D_trigger")
+
+[node name="PromptLabel" type="Label3D" parent="ShopTrigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0.2)
+billboard = 1
+no_depth_test = true
+text = "🛒 UPGRADE SHOP
+Press [E] to Open"
+font_size = 40
+outline_size = 12
+outline_modulate = Color(0, 0, 0, 0.95)

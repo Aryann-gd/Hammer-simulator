@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" uid="uid://jbxntac52mw5" path="res://assets/textures/shop_counter_albedo.png" id="1_tex"]
+
+[resource]
+resource_name = "M_ShopBase_Counter"
+albedo_texture = ExtResource("1_tex")
+roughness = 0.35
+metallic = 0.1

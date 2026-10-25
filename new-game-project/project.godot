@@ -13,10 +13,8 @@ config_version=5
 config/name="Hammer simulator"
 run/main_scene="uid://dwfdjy3sgblhl"
 config/features=PackedStringArray("4.5", "GL Compatibility")
-boot_splash/image="res://assets/loadingscreen.png"
-boot_splash/fullsize=true
-boot_splash/use_filter=true
 boot_splash/bg_color=Color(0.239, 0.769, 1, 1)
+boot_splash/image="res://assets/loadingscreen.png"
 config/icon="res://icon.svg"
 
 [autoload]
