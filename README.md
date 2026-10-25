@@ -52,8 +52,7 @@ robloxcopy/
 │   │   ├── Global_script.gd           # Project Autoload singleton (inherits game_stats.gd)
 │   │   ├── character.gd               # Player movement, camera-relative control, slash logic
 │   │   ├── camPivot.gd                # SpringArm3D orbit camera and gesture controls
-│   │   ├── wall.gd                    # Wall HP, damage response, 3D health bar, break effects
-│   │   ├── wall_manager.gd            # Spawns & tracks linear wall sequence, auto-resets
+│   │   ├── wall.gd                    # Autonomous wall HP, sequential unlocking, 3D health bar
 │   │   ├── treadmill.gd               # Passive strength gain, rebirth locks, belt UV animation
 │   │   ├── shop.gd                    # Upgrade shop purchase validation & card rendering
 │   │   ├── shop_trigger.gd            # Proximity Area3D trigger & 3D prompt for shop booth
@@ -99,7 +98,7 @@ robloxcopy/
   * When stationary on a treadmill, the character plays the `"walk"` animation in place while training.
   * Players can walk or jump off the treadmill at any time without getting stuck.
 
-### 3. Wall Breaking System (`wall.gd`, `wall.tscn`, `wall_manager.gd`)
+### 3. Wall Breaking System (`wall.gd`, `wall.tscn`)
 * **Placement**: Walls spawn in a linear sequence starting directly between the two rock formations at `Vector3(22.5, 0.0, 4.0)` and extend along the rocky mining canyon ($+X$ axis).
 * **In-World 3D Health Bar**:
   * Health bars are mounted directly on the wall in 3D world space (not cluttering the player's 2D UI).

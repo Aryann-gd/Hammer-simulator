@@ -185,8 +185,7 @@ res://
 │ ├── game_stats.gd # Autoload: all player stats, save/load
 │ ├── player_controller.gd # Movement, camera, input
 │ ├── player_actions.gd # Slash logic, stamina, hammer swing trigger
-│ ├── wall.gd # Individual wall: HP, damage, break logic
-│ ├── wall_manager.gd # Spawns/manages wall sequence, tiers
+│ ├── wall.gd # Individual wall: HP, damage, break logic, progression
 │ ├── treadmill.gd # Passive strength gain, multiplier tiers
 │ ├── shop.gd # Shop UI, purchases, hammer/stamina upgrades
 │ ├── shop_trigger.gd # Area3D that opens shop when player is near

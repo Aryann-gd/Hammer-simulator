@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://p4byi15oimrp"
-path="res://.godot/imported/dirtpath.glb-83f0e58e631583f4bc292fb7850e1296.scn"
+uid="uid://85xu45xi4ych"
+path="res://.godot/imported/trainingRock.glb-043af3c9559b0001a7682fd9ad542d18.scn"
 
 [deps]
 
-source_file="res://assets/models/dirtpath.glb"
-dest_files=["res://.godot/imported/dirtpath.glb-83f0e58e631583f4bc292fb7850e1296.scn"]
+source_file="res://assets/models/trainingRock.glb"
+dest_files=["res://.godot/imported/trainingRock.glb-043af3c9559b0001a7682fd9ad542d18.scn"]
 
 [params]
 

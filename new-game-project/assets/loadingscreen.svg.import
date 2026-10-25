@@ -2,24 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c48kw0vjsgrg6"
-path.s3tc="res://.godot/imported/character_Ch17_1001_Diffuse.png-3ea2f602408767c66a07361e3c5fd3a4.s3tc.ctex"
+uid="uid://cahum83oj0ty6"
+path="res://.godot/imported/loadingscreen.svg-680a8d17241bc863577a507a95fb20fc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
-generator_parameters={
-"md5": "1b55c549d10be71746f9d6490dde5777"
+"vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/models/character_Ch17_1001_Diffuse.png"
-dest_files=["res://.godot/imported/character_Ch17_1001_Diffuse.png-3ea2f602408767c66a07361e3c5fd3a4.s3tc.ctex"]
+source_file="res://assets/loadingscreen.svg"
+dest_files=["res://.godot/imported/loadingscreen.svg-680a8d17241bc863577a507a95fb20fc.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -27,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -41,4 +37,7 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

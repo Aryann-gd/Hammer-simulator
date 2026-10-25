@@ -1,3 +1,4 @@
+@tool
 extends StaticBody3D
 
 ## Wall node representing a breakable barrier
@@ -7,7 +8,12 @@ extends StaticBody3D
 signal wall_broken(wall_node: Node)
 signal wall_damaged(wall_node: Node, dmg: int)
 
-@export var tier: int = 0
+@export var tier: int = 0:
+	set(val):
+		tier = val
+		if is_node_ready():
+			setup_tier(tier)
+
 @export var is_active: bool = true
 
 @onready var mesh_instance: MeshInstance3D = $MeshInstance3D
@@ -34,15 +40,32 @@ var fill_material: StandardMaterial3D = null
 
 
 func _ready() -> void:
-	add_to_group("walls")
-	original_scale = scale
+	if not hp_fill_mesh:
+		hp_fill_mesh = get_node_or_null("HealthBarRoot/HPFillMesh")
+	if not hp_label:
+		hp_label = get_node_or_null("HealthBarRoot/HPLabel")
+	if not mesh_instance:
+		mesh_instance = get_node_or_null("MeshInstance3D")
+	if not collision_shape:
+		collision_shape = get_node_or_null("CollisionShape3D")
+	if not health_bar_root:
+		health_bar_root = get_node_or_null("HealthBarRoot")
+
 	if hp_fill_mesh:
 		fill_material = StandardMaterial3D.new()
 		fill_material.roughness = 0.3
 		fill_material.emission_enabled = true
 		fill_material.emission_energy_multiplier = 0.4
 		hp_fill_mesh.material_override = fill_material
+
+	if Engine.is_editor_hint():
+		setup_tier(tier)
+		return
+
+	add_to_group("walls")
+	original_scale = scale
 	setup_tier(tier)
+	is_active = (tier == 0)
 
 
 ## Allows WallManager to dynamically resize this wall
@@ -121,7 +144,8 @@ func setup_tier(new_tier: int) -> void:
 	current_hp = max_hp
 	is_dead = false
 	visible = true
-	scale = original_scale
+	if not Engine.is_editor_hint():
+		scale = original_scale
 	if collision_shape:
 		collision_shape.disabled = false
 	if health_bar_root:
@@ -132,6 +156,8 @@ func setup_tier(new_tier: int) -> void:
 
 
 func _update_material() -> void:
+	if not mesh_instance:
+		mesh_instance = get_node_or_null("MeshInstance3D")
 	if not mesh_instance:
 		return
 	var mat = StandardMaterial3D.new()
@@ -154,7 +180,12 @@ func _update_material() -> void:
 
 ## Update the 3D in-world health bar visual fill and text
 func _update_health_bar() -> void:
-	var pct = clamp(float(current_hp) / float(max_hp), 0.0, 1.0)
+	if not hp_label:
+		hp_label = get_node_or_null("HealthBarRoot/HPLabel")
+	if not hp_fill_mesh:
+		hp_fill_mesh = get_node_or_null("HealthBarRoot/HPFillMesh")
+
+	var pct = clamp(float(current_hp) / float(max(1, max_hp)), 0.0, 1.0)
 
 	if hp_fill_mesh:
 		hp_fill_mesh.scale.x = max(0.001, pct)
@@ -248,6 +279,30 @@ func _on_break_complete() -> void:
 	visible = false
 	wall_broken.emit(self)
 
+	# Sequential progression: unlock the next wall tier
+	var next_w = _find_next_wall()
+	if next_w:
+		next_w.is_active = true
+	else:
+		# All walls broken! Celebratory notification
+		var player = get_tree().get_first_node_in_group("player")
+		if not player:
+			player = get_tree().root.find_child("character", true, false)
+		if player:
+			GlobalScript.request_floating_text("🎉 ALL WALLS BROKEN! Claim Final Win Zone! 🏆", player.global_position + Vector3(0, 2.8, 0), Color(1.0, 0.85, 0.1))
+
+
+func _find_next_wall() -> Node:
+	var candidate: Node = null
+	var min_diff: int = 999999
+	for w in get_tree().get_nodes_in_group("walls"):
+		if is_instance_valid(w) and "tier" in w and w.tier > tier:
+			var diff = w.tier - tier
+			if diff < min_diff:
+				min_diff = diff
+				candidate = w
+	return candidate
+
 
 ## Spawns 3D floating text above wall
 func _spawn_floating_text(msg: String, col: Color) -> void:
@@ -262,7 +317,7 @@ func _spawn_floating_text(msg: String, col: Color) -> void:
 func respawn() -> void:
 	current_hp = max_hp
 	is_dead = false
-	is_active = true
+	is_active = (tier == 0)
 	visible = true
 	scale = original_scale
 	if collision_shape:

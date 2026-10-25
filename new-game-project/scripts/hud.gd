@@ -136,9 +136,7 @@ func _on_return_lobby_pressed() -> void:
 		player.velocity = Vector3.ZERO
 
 	# Regenerate all walls
-	var wall_mgr = get_tree().root.find_child("WallManager", true, false)
-	if wall_mgr and wall_mgr.has_method("respawn_all_walls"):
-		wall_mgr.respawn_all_walls()
+	GlobalScript.respawn_all_walls()
 
 
 func _format_number(n: int) -> String:

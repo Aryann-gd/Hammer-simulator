@@ -188,3 +188,10 @@ func load_game() -> void:
 	rebirths = config.get_value("player", "rebirths", 0)
 	hammer_tier = config.get_value("upgrades", "hammer_tier", 0)
 	stats_updated.emit()
+
+
+## Resets all progression walls for a new run (called on win trophy or return to lobby)
+func respawn_all_walls() -> void:
+	for w in get_tree().get_nodes_in_group("walls"):
+		if is_instance_valid(w) and w.has_method("respawn"):
+			w.respawn()

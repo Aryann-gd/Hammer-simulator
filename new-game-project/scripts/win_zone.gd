@@ -1,3 +1,4 @@
+@tool
 extends Node3D
 
 ## Win Zone Trophy Area
@@ -6,9 +7,21 @@ extends Node3D
 ## plays celebratory sounds/particles, teleports the player back to the lobby,
 ## and triggers a complete wall respawn.
 
-@export var tier_index: int = 0
-@export var wins_reward: int = 1
-@export var win_coins_reward: int = 50
+@export var tier_index: int = 0:
+	set(val):
+		tier_index = val
+		_update_label()
+
+@export var wins_reward: int = 1:
+	set(val):
+		wins_reward = val
+		_update_label()
+
+@export var win_coins_reward: int = 50:
+	set(val):
+		win_coins_reward = val
+		_update_label()
+
 @export var lobby_teleport_pos: Vector3 = Vector3(0.0, 0.85, 0.0)
 
 @onready var area: Area3D = get_node_or_null("Area3D")
@@ -21,9 +34,11 @@ var is_collecting: bool = false
 
 
 func _ready() -> void:
+	_update_label()
+	if Engine.is_editor_hint():
+		return
 	if area:
 		area.body_entered.connect(_on_body_entered)
-	_update_label()
 
 
 func setup(p_tier: int, p_wins: int, p_coins: int) -> void:
@@ -46,6 +61,8 @@ func _update_label() -> void:
 
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	# Gentle slow rotation & floating animation
 	if trophy_model:
 		trophy_model.rotate_y(1.5 * delta)
@@ -94,9 +111,7 @@ func _collect_win(player: Node) -> void:
 		player.velocity = Vector3.ZERO
 
 	# Reset all walls
-	var wall_mgr = get_tree().root.find_child("WallManager", true, false)
-	if wall_mgr and wall_mgr.has_method("respawn_all_walls"):
-		wall_mgr.respawn_all_walls()
+	GlobalScript.respawn_all_walls()
 
 	await get_tree().create_timer(1.5).timeout
 	is_collecting = false
