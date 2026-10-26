@@ -1,0 +1,76 @@
+{
+  "communities": {
+    "0": [
+      "new_game_project_assets_sounds_generate_sounds",
+      "new_game_project_assets_sounds_generate_sounds_create_wav",
+      "os",
+      "struct",
+      "wave"
+    ],
+    "1": [
+      "math",
+      "new_game_project_assets_sounds_generate_sounds_generate_ambient",
+      "new_game_project_assets_sounds_generate_sounds_generate_hit",
+      "new_game_project_assets_sounds_generate_sounds_generate_win"
+    ],
+    "2": [
+      "new_game_project_assets_sounds_generate_sounds_generate_break",
+      "new_game_project_assets_sounds_generate_sounds_generate_swing",
+      "random"
+    ]
+  },
+  "cohesion": {
+    "0": 0.6,
+    "1": 0.5,
+    "2": 0.6666666666666666
+  },
+  "gods": [
+    {
+      "id": "new_game_project_assets_sounds_generate_sounds_create_wav",
+      "label": "create_wav()",
+      "degree": 3
+    },
+    {
+      "id": "new_game_project_assets_sounds_generate_sounds_generate_swing",
+      "label": "generate_swing()",
+      "degree": 3
+    },
+    {
+      "id": "new_game_project_assets_sounds_generate_sounds_generate_hit",
+      "label": "generate_hit()",
+      "degree": 3
+    },
+    {
+      "id": "new_game_project_assets_sounds_generate_sounds_generate_break",
+      "label": "generate_break()",
+      "degree": 3
+    },
+    {
+      "id": "new_game_project_assets_sounds_generate_sounds_generate_win",
+      "label": "generate_win()",
+      "degree": 2
+    },
+    {
+      "id": "new_game_project_assets_sounds_generate_sounds_generate_ambient",
+      "label": "generate_ambient()",
+      "degree": 2
+    }
+  ],
+  "surprises": [
+    {
+      "source": "generate_swing()",
+      "target": "math",
+      "source_files": [
+        "new-game-project/assets/sounds/generate_sounds.py",
+        ""
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 2 \u2192 community 1"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

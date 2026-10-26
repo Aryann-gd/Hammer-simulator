@@ -1,8 +1,8 @@
 [gd_scene load_steps=10 format=3 uid="uid://cih8g2p7ymwn2"]
 
 [ext_resource type="Script" path="res://scripts/wall.gd" id="1_wall_script"]
-[ext_resource type="AudioStream" uid="uid://cbreak12345" path="res://assets/sounds/break.wav" id="2_break_snd"]
-[ext_resource type="AudioStream" uid="uid://chit1234567" path="res://assets/sounds/hit.wav" id="3_hit_snd"]
+[ext_resource type="AudioStream" path="res://assets/sounds/break.wav" id="2_break_snd"]
+[ext_resource type="AudioStream" path="res://assets/sounds/hit.wav" id="3_hit_snd"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_wall"]
 size = Vector3(1.2, 5, 10)
@@ -59,7 +59,10 @@ mesh = SubResource("BoxMesh_hp_fill")
 [node name="HPLabel" type="Label3D" parent="HealthBarRoot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.06)
 billboard = 1
-no_depth_test = true
+no_depth_test = false
+visibility_range_end = 22.0
+visibility_range_end_margin = 4.0
+visibility_range_fade_mode = 1
 text = "Wood Wall
 250 / 250 HP"
 font_size = 38

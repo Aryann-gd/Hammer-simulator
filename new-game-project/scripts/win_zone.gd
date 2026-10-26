@@ -34,6 +34,14 @@ var is_collecting: bool = false
 
 
 func _ready() -> void:
+	if label:
+		label.no_depth_test = false
+		label.visibility_range_end = 24.0
+		label.visibility_range_end_margin = 4.0
+		label.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		if "roblox_font" in GlobalScript and GlobalScript.roblox_font:
+			label.font = GlobalScript.roblox_font
+
 	_update_label()
 	if Engine.is_editor_hint():
 		return
@@ -52,6 +60,8 @@ func _update_label() -> void:
 	if not label:
 		label = get_node_or_null("Label3D")
 	if label:
+		if "roblox_font" in GlobalScript and GlobalScript.roblox_font:
+			label.font = GlobalScript.roblox_font
 		label.text = "🏆 WIN ZONE #%d 🏆\n+%d Win%s & +%s Coins\nStep to Claim & Return" % [
 			tier_index + 1,
 			wins_reward,

@@ -4,11 +4,10 @@ extends CharacterBody3D
 ## Handles WASD movement relative to camera, smooth rotation, hammer swing animations,
 ## slash stamina/cooldown logic, forward wall detection, dynamic hammer visuals, and audio.
 
-@onready var animPlayer: AnimationPlayer = $AnimationPlayer
-@onready var armature: Node3D = $Armature
-@onready var walk_audio: AudioStreamPlayer3D = $walk
-@onready var camera_node: Node3D = $camera
+@onready var walk_audio: AudioStreamPlayer3D = get_node_or_null("walk")
+@onready var camera_node: Node3D = get_node_or_null("camera")
 
+var animPlayer: AnimationPlayer = null
 var swing_sound: AudioStreamPlayer3D = null
 
 const SPEED: float = 4.5
@@ -18,15 +17,34 @@ var on_treadmill: bool = false
 var is_slashing: bool = false
 var slash_cooldown_timer: float = 0.0
 
+var hammer_socket: Node3D = null
+var current_hammer_node: Node3D = null
 var hammer_mesh: MeshInstance3D = null
+
+const HAMMER_MODELS = {
+	0: "res://assets/models/hammers/hammer_wood.glb",
+	1: "res://assets/models/hammers/hammer_iron.glb",
+	2: "res://assets/models/hammers/hammer_gold.glb",
+	3: "res://assets/models/hammers/hammer_diamond.glb",
+	4: "res://assets/models/hammers/hammer_ruby.glb",
+	5: "res://assets/models/hammers/hammer_emerald.glb",
+	6: "res://assets/models/hammers/hammer_obsidian.glb"
+}
 
 
 func _ready() -> void:
 	add_to_group("player")
 
+	# Find AnimationPlayer dynamically (works with both root and nested subscene)
+	if has_node("AnimationPlayer"):
+		animPlayer = get_node("AnimationPlayer")
+	else:
+		animPlayer = find_child("AnimationPlayer", true, false)
+
 	if animPlayer:
 		animPlayer.play("idle")
-		animPlayer.animation_finished.connect(_on_animation_finished)
+		if not animPlayer.animation_finished.is_connected(_on_animation_finished):
+			animPlayer.animation_finished.connect(_on_animation_finished)
 
 	# Setup swing sound player
 	swing_sound = AudioStreamPlayer3D.new()
@@ -36,8 +54,27 @@ func _ready() -> void:
 		swing_sound.volume_db = 1.0
 		add_child(swing_sound)
 
-	# Locate hammer mesh
-	if has_node("Armature/Skeleton3D/mixamorig1_RightHand/handle"):
+	# Locate HammerSocket (New modular system) or auto-create under Skeleton3D
+	hammer_socket = find_child("HammerSocket", true, false)
+	if not hammer_socket:
+		var skel: Skeleton3D = find_child("Skeleton3D", true, false)
+		if skel:
+			var bone_idx = skel.find_bone("RightHand")
+			if bone_idx == -1:
+				bone_idx = skel.find_bone("RightArm")
+			if bone_idx != -1:
+				var bone_att = BoneAttachment3D.new()
+				bone_att.name = "RightHandAttachment"
+				bone_att.bone_name = skel.get_bone_name(bone_idx)
+				skel.add_child(bone_att)
+
+				var socket = Marker3D.new()
+				socket.name = "HammerSocket"
+				socket.position = Vector3(0, 0, 0)
+				bone_att.add_child(socket)
+				hammer_socket = socket
+
+	if not hammer_socket and has_node("Armature/Skeleton3D/mixamorig1_RightHand/handle"):
 		hammer_mesh = get_node("Armature/Skeleton3D/mixamorig1_RightHand/handle")
 
 	# Connect GlobalScript signals
@@ -47,6 +84,21 @@ func _ready() -> void:
 
 
 func _on_hammer_tier_changed(tier: int) -> void:
+	# 1. New Modular Socket Architecture
+	if hammer_socket:
+		for child in hammer_socket.get_children():
+			child.queue_free()
+
+		var path = HAMMER_MODELS.get(tier, HAMMER_MODELS[0])
+		if ResourceLoader.exists(path):
+			var hammer_scene = load(path)
+			if hammer_scene:
+				var inst = hammer_scene.instantiate()
+				hammer_socket.add_child(inst)
+				current_hammer_node = inst
+		return
+
+	# 2. Legacy fallback for old character model
 	if not hammer_mesh:
 		return
 	var data = GlobalScript.HAMMER_DATA.get(tier, GlobalScript.HAMMER_DATA[0])
@@ -63,18 +115,25 @@ func _on_hammer_tier_changed(tier: int) -> void:
 	hammer_mesh.set_surface_override_material(1, mat)
 
 
+var current_training_rock: Node3D = null
+
+
 func _physics_process(delta: float) -> void:
 	# Cooldown timers
 	if slash_cooldown_timer > 0.0:
 		slash_cooldown_timer -= delta
 
-	# Gravity (jump removed as requested)
+	# Gravity
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	# Movement (always allow movement so player can walk off treadmill at any time)
+	# Movement
 	var move_dir: Vector3 = _get_camera_relative_direction()
 	if move_dir.length() > 0.05:
+		# If player walks while training on rock, interrupt hammering to move immediately
+		if is_slashing and on_treadmill:
+			is_slashing = false
+
 		velocity.x = move_dir.x * SPEED
 		velocity.z = move_dir.z * SPEED
 
@@ -84,6 +143,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, SPEED * 2.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, SPEED * 2.0 * delta)
+
+		# While training on rock and stationary, face the rock smoothly
+		if on_treadmill and is_instance_valid(current_training_rock):
+			var to_rock = current_training_rock.global_position - global_position
+			to_rock.y = 0.0
+			if to_rock.length() > 0.1:
+				var rock_yaw = atan2(to_rock.x, to_rock.z)
+				rotation.y = lerp_angle(rotation.y, rock_yaw, ROTATION_SPEED * delta)
 
 	move_and_slide()
 
@@ -121,20 +188,28 @@ func _get_camera_relative_direction() -> Vector3:
 
 
 func _update_animations() -> void:
+	# Active training on rock: continuous hammer swings!
+	if on_treadmill and velocity.length() <= 0.2:
+		if not is_slashing:
+			is_slashing = true
+			if animPlayer:
+				animPlayer.stop()
+				animPlayer.play("slash")
+			if swing_sound:
+				swing_sound.play()
+		_set_walking_sound(false)
+		return
+
 	if is_slashing:
 		# Let slash animation play through
 		return
 
-	if on_treadmill and velocity.length() <= 0.2:
-		if animPlayer.current_animation != "walk":
-			animPlayer.play("walk")
-		_set_walking_sound(true)
-	elif velocity.length() > 0.2:
-		if animPlayer.current_animation != "walk":
+	if velocity.length() > 0.2:
+		if animPlayer and animPlayer.current_animation != "walk":
 			animPlayer.play("walk")
 		_set_walking_sound(true)
 	else:
-		if animPlayer.current_animation != "idle":
+		if animPlayer and animPlayer.current_animation != "idle":
 			animPlayer.play("idle")
 		_set_walking_sound(false)
 
@@ -173,8 +248,9 @@ func try_slash() -> void:
 
 	is_slashing = true
 	slash_cooldown_timer = GlobalScript.slash_cooldown
-	animPlayer.stop()
-	animPlayer.play("slash")
+	if animPlayer:
+		animPlayer.stop()
+		animPlayer.play("slash")
 
 	# Play whoosh sound effect
 	if swing_sound:
@@ -221,16 +297,47 @@ func find_wall_in_front() -> Node:
 func _on_animation_finished(anim_name: StringName) -> void:
 	if anim_name == "slash":
 		is_slashing = false
+		# If still stationary on the training rock, loop the hammering strike!
+		if on_treadmill and velocity.length() <= 0.2:
+			is_slashing = true
+			if animPlayer:
+				animPlayer.stop()
+				animPlayer.play("slash")
+			if swing_sound:
+				swing_sound.play()
 
 
-# --- Area Detection Signals (Treadmill, Proximity) ---
+# --- Training Rock & Treadmill Detection Signals ---
+func start_training(rock: Node3D) -> void:
+	on_treadmill = true
+	current_training_rock = rock
+	if not is_slashing:
+		is_slashing = true
+		if animPlayer:
+			animPlayer.stop()
+			animPlayer.play("slash")
+		if swing_sound:
+			swing_sound.play()
+
+
+func stop_training(_rock: Node3D = null) -> void:
+	on_treadmill = false
+	current_training_rock = null
+	is_slashing = false
+	if animPlayer:
+		animPlayer.play("idle")
+
+
 func treadmill_enter(body: Node) -> void:
 	if body == self:
 		on_treadmill = true
-		GlobalScript.set_treadmill(true, 1)
 
 
 func treadmill_exit(body: Node) -> void:
 	if body == self:
 		on_treadmill = false
-		GlobalScript.set_treadmill(false, 0)
+		current_training_rock = null
+		is_slashing = false
+		if animPlayer:
+			animPlayer.play("idle")
+

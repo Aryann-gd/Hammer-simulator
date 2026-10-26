@@ -1,7 +1,6 @@
-[gd_scene load_steps=6 format=3 uid="uid://1e2dgkbw2q5"]
+[gd_scene load_steps=5 format=3 uid="uid://1e2dgkbw2q5"]
 
 [ext_resource type="Script" path="res://scripts/training_rock.gd" id="1_rock_script"]
-[ext_resource type="PackedScene" uid="uid://85xu45xi4ych" path="res://assets/models/trainingRock.glb" id="2_rock_glb"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_area"]
 height = 2.2
@@ -14,8 +13,8 @@ radius = 1.35
 [node name="TrainingRock" type="Node3D"]
 script = ExtResource("1_rock_script")
 
-[node name="TrainingRockModel" parent="." instance=ExtResource("2_rock_glb")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.66, 0.05, -0.37)
+[node name="TrainingRockModel" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Area3D" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
@@ -32,7 +31,10 @@ shape = SubResource("CylinderShape3D_rock")
 [node name="StatusLabel" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
 billboard = 1
-no_depth_test = true
+no_depth_test = false
+visibility_range_end = 22.0
+visibility_range_end_margin = 4.0
+visibility_range_fade_mode = 1
 text = "🪨 1x Training Rock
 (+3 Str/s)"
 font_size = 36

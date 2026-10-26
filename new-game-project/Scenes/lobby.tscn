@@ -1,12 +1,12 @@
 [gd_scene load_steps=15 format=3 uid="uid://dwfdjy3sgblhl"]
 
 [ext_resource type="PackedScene" uid="uid://bn4h8oy76c0ob" path="res://Scenes/boundary rock.tscn" id="1_nvaej"]
-[ext_resource type="PackedScene" uid="uid://xcde8jxahln0" path="res://Scenes/character.tscn" id="2_y0s6v"]
+[ext_resource type="PackedScene" path="res://Scenes/character.tscn" id="2_y0s6v"]
 [ext_resource type="PackedScene" uid="uid://bwhd88p2y2xme" path="res://Scenes/hud.tscn" id="8_hud_scn"]
 [ext_resource type="PackedScene" path="res://Scenes/shop_ui.tscn" id="9_shop_ui_scn"]
 [ext_resource type="AudioStream" uid="uid://ckttj3tyoyj8w" path="res://assets/sounds/relaxing_ambient.wav" id="11_ambient_snd"]
 [ext_resource type="PackedScene" uid="uid://cih8g2p7ymwn2" path="res://Scenes/wall.tscn" id="12_wall_scn"]
-[ext_resource type="PackedScene" uid="uid://bwin0one12345" path="res://Scenes/win_zone.tscn" id="13_win_zone_scn"]
+[ext_resource type="PackedScene" path="res://Scenes/win_zone.tscn" id="13_win_zone_scn"]
 [ext_resource type="PackedScene" uid="uid://c8rocktraining1" path="res://Scenes/training_rock.tscn" id="14_rock_scn"]
 [ext_resource type="PackedScene" uid="uid://bshopbooth123" path="res://Scenes/shop_booth.tscn" id="15_shop_booth_scn"]
 

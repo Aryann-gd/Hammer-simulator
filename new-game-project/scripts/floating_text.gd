@@ -8,7 +8,12 @@ func setup(text_to_show: String, start_pos: Vector3, text_color: Color = Color.W
 	global_position = start_pos + Vector3(randf_range(-0.3, 0.3), randf_range(0.2, 0.5), randf_range(-0.3, 0.3))
 	modulate = text_color
 	billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	no_depth_test = true
+	no_depth_test = false
+	visibility_range_end = 22.0
+	visibility_range_end_margin = 4.0
+	visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	if "roblox_font" in GlobalScript and GlobalScript.roblox_font:
+		font = GlobalScript.roblox_font
 	font_size = 48
 	outline_size = 12
 	outline_modulate = Color(0, 0, 0, 0.9)

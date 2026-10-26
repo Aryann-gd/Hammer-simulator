@@ -24,6 +24,16 @@ func _ready() -> void:
 		GlobalScript.coins_changed.connect(_on_coins_changed)
 		GlobalScript.hammer_changed.connect(func(_tier): _refresh_items())
 
+	# Apply authentic Roblox font to all Shop labels and buttons
+	var r_font = GlobalScript.roblox_font if "roblox_font" in GlobalScript and GlobalScript.roblox_font else null
+	if not r_font and ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
+		r_font = load("res://assets/fonts/LilitaOne-Regular.ttf")
+	if r_font:
+		for lbl in find_children("*", "Label", true, false):
+			lbl.add_theme_font_override("font", r_font)
+		for btn in find_children("*", "Button", true, false):
+			btn.add_theme_font_override("font", r_font)
+
 
 func _input(event: InputEvent) -> void:
 	if visible:

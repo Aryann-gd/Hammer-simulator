@@ -52,6 +52,14 @@ func _ready() -> void:
 	if not health_bar_root:
 		health_bar_root = get_node_or_null("HealthBarRoot")
 
+	if hp_label:
+		hp_label.no_depth_test = false
+		hp_label.visibility_range_end = 22.0
+		hp_label.visibility_range_end_margin = 4.0
+		hp_label.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		if "roblox_font" in GlobalScript and GlobalScript.roblox_font:
+			hp_label.font = GlobalScript.roblox_font
+
 	if hp_fill_mesh:
 		fill_material = StandardMaterial3D.new()
 		fill_material.roughness = 0.3

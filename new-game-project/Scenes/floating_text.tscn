@@ -1,11 +1,14 @@
-[gd_scene load_steps=2 format=3 uid="uid://b7vy5a7y1wexn"]
+[gd_scene load_steps=3 format=3 uid="uid://b7vy5a7y1wexn"]
 
 [ext_resource type="Script" path="res://scripts/floating_text.gd" id="1_float_txt"]
+[ext_resource type="FontFile" path="res://assets/fonts/LilitaOne-Regular.ttf" id="2_font"]
 
 [node name="FloatingText" type="Label3D"]
 billboard = 1
 no_depth_test = true
+font = ExtResource("2_font")
 text = "0"
 font_size = 48
-outline_size = 12
+outline_size = 14
+outline_modulate = Color(0, 0, 0, 0.95)
 script = ExtResource("1_float_txt")

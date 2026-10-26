@@ -25,7 +25,12 @@ func _ready() -> void:
 	if prompt_label:
 		prompt_label.visible = false
 		prompt_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		prompt_label.no_depth_test = true
+		prompt_label.no_depth_test = false
+		prompt_label.visibility_range_end = 18.0
+		prompt_label.visibility_range_end_margin = 3.0
+		prompt_label.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		if "roblox_font" in GlobalScript and GlobalScript.roblox_font:
+			prompt_label.font = GlobalScript.roblox_font
 
 
 func _process(_delta: float) -> void:

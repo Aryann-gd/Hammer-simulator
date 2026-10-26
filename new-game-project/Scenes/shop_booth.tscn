@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://bshopbooth123"]
+[gd_scene load_steps=5 format=3 uid="uid://bshopbooth123"]
 
 [ext_resource type="Script" path="res://scripts/shop_booth.gd" id="1_shop_booth"]
 [ext_resource type="PackedScene" uid="uid://du4xiqh1bhi3w" path="res://assets/models/shop.glb" id="2_shop_glb"]
@@ -34,7 +34,10 @@ shape = SubResource("BoxShape3D_trigger")
 [node name="PromptLabel" type="Label3D" parent="ShopTrigger"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0.2)
 billboard = 1
-no_depth_test = true
+no_depth_test = false
+visibility_range_end = 18.0
+visibility_range_end_margin = 3.0
+visibility_range_fade_mode = 1
 text = "🛒 UPGRADE SHOP
 Press [E] to Open"
 font_size = 40

@@ -1,0 +1,146 @@
+{
+  "new-game-project/assets/sounds/generate_sounds.py": {
+    "mtime": 1791991582.2520812,
+    "seen": 1793005024.106158,
+    "ast_hash": "dec9b451d2a939d75a061d8c48379821",
+    "semantic_hash": "dec9b451d2a939d75a061d8c48379821"
+  },
+  "new-game-project/assets/sounds/break.wav": {
+    "mtime": 1791991591.5904434,
+    "seen": 1793005024.106158,
+    "ast_hash": "4f954f67dd44530345276a518410654c",
+    "semantic_hash": "4f954f67dd44530345276a518410654c"
+  },
+  "new-game-project/assets/sounds/hit.wav": {
+    "mtime": 1791991591.4485328,
+    "seen": 1793005024.106158,
+    "ast_hash": "6357178881d267684d8d14f02787d112",
+    "semantic_hash": "6357178881d267684d8d14f02787d112"
+  },
+  "new-game-project/assets/sounds/pickup.wav": {
+    "mtime": 1785825155.5151675,
+    "seen": 1793005024.106158,
+    "ast_hash": "2632bfc9a1380b9a6cde27de6eae5cde",
+    "semantic_hash": "2632bfc9a1380b9a6cde27de6eae5cde"
+  },
+  "new-game-project/assets/sounds/relaxing_ambient.wav": {
+    "mtime": 1791991600.9882314,
+    "seen": 1793005024.106158,
+    "ast_hash": "9a31f4901fb7c39524b18f40a1b7143e",
+    "semantic_hash": "9a31f4901fb7c39524b18f40a1b7143e"
+  },
+  "new-game-project/assets/sounds/swing.wav": {
+    "mtime": 1791991591.30362,
+    "seen": 1793005024.106158,
+    "ast_hash": "5bed6f84bdb6db47fad48abd4bb6ee78",
+    "semantic_hash": "5bed6f84bdb6db47fad48abd4bb6ee78"
+  },
+  "new-game-project/assets/sounds/walking.wav": {
+    "mtime": 1785825151.9144502,
+    "seen": 1793005024.106158,
+    "ast_hash": "71a82632549f86fd11d1c35ac26d4eb6",
+    "semantic_hash": "71a82632549f86fd11d1c35ac26d4eb6"
+  },
+  "new-game-project/assets/sounds/win.wav": {
+    "mtime": 1791991593.4687536,
+    "seen": 1793005024.106158,
+    "ast_hash": "dcafc389380b044a4d33d0a0a8d074b6",
+    "semantic_hash": "dcafc389380b044a4d33d0a0a8d074b6"
+  },
+  "README.md": {
+    "mtime": 1792941099.0227423,
+    "seen": 1793007687.2095373,
+    "ast_hash": "374086f03064d8209a12e9924c83870f",
+    "semantic_hash": ""
+  },
+  "prd.md": {
+    "mtime": 1792941131.2575033,
+    "seen": 1793007687.2095373,
+    "ast_hash": "ffb37f2234d2f83bdb88dff6cac0d89c",
+    "semantic_hash": ""
+  },
+  "rule.md": {
+    "mtime": 1791986260.941075,
+    "seen": 1793007687.2095373,
+    "ast_hash": "05b5b80941ed4723c0a2e7a961b72067",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/icon.jpeg": {
+    "mtime": 1792937450.8533726,
+    "seen": 1793007687.2095373,
+    "ast_hash": "543f6991bce81cf3efa98824bdd9d9a4",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/icon.png": {
+    "mtime": 1792938865.8069396,
+    "seen": 1793007687.2095373,
+    "ast_hash": "181412d186d256e469f160ed12409411",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/icon.svg": {
+    "mtime": 1792938866.225919,
+    "seen": 1793007687.2095373,
+    "ast_hash": "4268a28f40aa7783f07e50b9da33243e",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/loadingscreen.jpeg": {
+    "mtime": 1792937445.4307964,
+    "seen": 1793007687.2095373,
+    "ast_hash": "ae3c424c834d836c494af5666ae291f7",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/loadingscreen.png": {
+    "mtime": 1792938866.981255,
+    "seen": 1793007687.2095373,
+    "ast_hash": "4e9397abb5957831abc04f8b6d12a2ae",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/loadingscreen.svg": {
+    "mtime": 1792938867.0262284,
+    "seen": 1793007687.2095373,
+    "ast_hash": "764062add10dd5da25ef28aae217f109",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/textures/shop_banner_albedo.png": {
+    "mtime": 1792943935.4709983,
+    "seen": 1793007687.2095373,
+    "ast_hash": "0522abc5de01edbca9d6cc03fdf05331",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/textures/shop_counter_albedo.png": {
+    "mtime": 1792943934.829583,
+    "seen": 1793007687.2095373,
+    "ast_hash": "8616334912cd41f49f4d0dede6b4a3b5",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/textures/shop_planks_albedo.png": {
+    "mtime": 1792943934.4265354,
+    "seen": 1793007687.2095373,
+    "ast_hash": "605b96260866e5541355f63a2bcbfe05",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/textures/shop_wood_albedo.png": {
+    "mtime": 1792943935.300392,
+    "seen": 1793007687.2095373,
+    "ast_hash": "fa71547bd496227b030dfb214ddbc47a",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/textures/training_rock_albedo.png": {
+    "mtime": 1792943933.8665473,
+    "seen": 1793007687.2095373,
+    "ast_hash": "4f428dbafce33caa12e9e98068fc8ee8",
+    "semantic_hash": ""
+  },
+  "new-game-project/icon.png": {
+    "mtime": 1792938866.191936,
+    "seen": 1793007687.2095373,
+    "ast_hash": "181412d186d256e469f160ed12409411",
+    "semantic_hash": ""
+  },
+  "new-game-project/icon.svg": {
+    "mtime": 1792938866.2339122,
+    "seen": 1793007687.2095373,
+    "ast_hash": "4268a28f40aa7783f07e50b9da33243e",
+    "semantic_hash": ""
+  }
+}
