@@ -1,17 +1,17 @@
 # Graph Report - robloxcopy  (2026-10-27)
 
 ## Corpus Check
-- 9 files · ~303,912 words
+- 9 files · ~303,835 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 141 file(s) not represented in the graph (top: .import 75, .gd 15, .uid 15)
+- Unclassified: 142 file(s) not represented in the graph (top: .import 75, .gd 15, .uid 15)
 
 ## Summary
-- 87 nodes · 109 edges · 9 communities (7 shown, 2 thin omitted)
+- 87 nodes · 108 edges · 9 communities (7 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `66d41fcf`
+- Built from commit: `db055802`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

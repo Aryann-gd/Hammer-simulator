@@ -17,9 +17,6 @@ extends CanvasLayer
 @onready var buy_3_btn: TextureButton = get_node_or_null("ModalControl/Panel/Content/CardPlus3/Margin/HBox/BuyBtn3")
 @onready var buy_3_label: Label = get_node_or_null("ModalControl/Panel/Content/CardPlus3/Margin/HBox/BuyBtn3/BtnLabel")
 
-const COST_PLUS_1 = 10
-const COST_PLUS_3 = 25
-
 var btn_green_norm = preload("res://assets/ui/btn_green.png")
 var btn_green_press = preload("res://assets/ui/btn_green_pressed.png")
 var btn_disabled = preload("res://assets/ui/btn_disabled.png")
@@ -79,26 +76,28 @@ func refresh_ui() -> void:
 		current_str_label.text = "Current Strength: ⚡ %s" % _format_number(GlobalScript.strength)
 
 	# +1 Button
-	var can_afford_1 = GlobalScript.coins >= COST_PLUS_1
+	var cost_1 = GlobalScript.get_strength_upgrade_cost(1)
+	var can_afford_1 = GlobalScript.coins >= cost_1
 	if buy_1_btn:
 		buy_1_btn.disabled = not can_afford_1
 		buy_1_btn.texture_normal = btn_green_norm if can_afford_1 else btn_disabled
 		buy_1_btn.texture_pressed = btn_green_press if can_afford_1 else btn_disabled
 	if buy_1_label:
-		buy_1_label.text = "💰 %d" % COST_PLUS_1
+		buy_1_label.text = "💰 %s" % _format_number(cost_1)
 
 	# +3 Button
-	var can_afford_3 = GlobalScript.coins >= COST_PLUS_3
+	var cost_3 = GlobalScript.get_strength_upgrade_cost(3)
+	var can_afford_3 = GlobalScript.coins >= cost_3
 	if buy_3_btn:
 		buy_3_btn.disabled = not can_afford_3
 		buy_3_btn.texture_normal = btn_green_norm if can_afford_3 else btn_disabled
 		buy_3_btn.texture_pressed = btn_green_press if can_afford_3 else btn_disabled
 	if buy_3_label:
-		buy_3_label.text = "💰 %d" % COST_PLUS_3
+		buy_3_label.text = "💰 %s" % _format_number(cost_3)
 
 
 func _on_buy_plus_1() -> void:
-	if GlobalScript.buy_strength_upgrade(1, COST_PLUS_1):
+	if GlobalScript.buy_strength_upgrade(1):
 		refresh_ui()
 		var player = get_tree().root.find_child("character", true, false)
 		if player and is_instance_valid(player):
@@ -106,7 +105,7 @@ func _on_buy_plus_1() -> void:
 
 
 func _on_buy_plus_3() -> void:
-	if GlobalScript.buy_strength_upgrade(3, COST_PLUS_3):
+	if GlobalScript.buy_strength_upgrade(3):
 		refresh_ui()
 		var player = get_tree().root.find_child("character", true, false)
 		if player and is_instance_valid(player):

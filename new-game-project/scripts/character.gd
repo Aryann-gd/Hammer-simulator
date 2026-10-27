@@ -380,19 +380,18 @@ func _setup_character_face() -> void:
 				face_sprite.name = "FaceSprite"
 				var face_tex: Texture2D = null
 				var face_path = "res://assets/textures/roblox_face_smirk.png"
-				if FileAccess.file_exists(face_path):
+				if ResourceLoader.exists(face_path):
+					face_tex = load(face_path)
+				if not face_tex and FileAccess.file_exists(face_path):
 					var img = Image.load_from_file(face_path)
 					if img:
 						face_tex = ImageTexture.create_from_image(img)
-				if not face_tex and ResourceLoader.exists(face_path):
-					face_tex = load(face_path)
 				if face_tex:
 					face_sprite.texture = face_tex
 
-				face_sprite.pixel_size = 0.00065
-				face_sprite.position = Vector3(0, 0.02, 0.228)
+				face_sprite.pixel_size = 0.0008
+				face_sprite.position = Vector3(0, 0.20, 0.228)
 				face_sprite.double_sided = false
 				face_sprite.shaded = true
 				face_sprite.alpha_cut = Sprite3D.ALPHA_CUT_DISCARD
 				head_att.add_child(face_sprite)
-

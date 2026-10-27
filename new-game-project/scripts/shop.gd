@@ -107,7 +107,7 @@ func _populate_hammers() -> void:
 			int(data["mult"]),
 			data["cost"],
 			data["color"],
-			t <= GlobalScript.hammer_tier,
+			GlobalScript.is_hammer_owned(t),
 			t == GlobalScript.hammer_tier
 		)
 		items_vbox.add_child(card)
@@ -237,9 +237,7 @@ func _create_shop_card(tier: int, item_name: String, rarity: String, mult: int, 
 		btn.texture_pressed = btn_green_press
 		btn_lbl.text = "Equip"
 		btn.pressed.connect(func():
-			GlobalScript.hammer_tier = tier
-			GlobalScript.hammer_changed.emit(tier)
-			GlobalScript.save_game()
+			GlobalScript.equip_hammer(tier)
 			_refresh_items()
 		)
 	else:

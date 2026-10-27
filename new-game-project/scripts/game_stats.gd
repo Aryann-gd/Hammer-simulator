@@ -34,6 +34,8 @@ var wins: int = 0
 var rebirths: int = 0
 
 var hammer_tier: int = 0
+var owned_hammers: Array = [0]
+var strength_purchases: int = 0
 var slash_cooldown: float = 0.35
 
 # Treadmill Status
@@ -120,13 +122,33 @@ func set_treadmill(active: bool, rate: int = 1) -> void:
 	treadmill_status_changed.emit(is_on_treadmill, treadmill_rate)
 
 
-## Upgrades hammer tier if player has enough coins
+## Checks if a hammer tier is owned
+func is_hammer_owned(tier: int) -> bool:
+	return tier == 0 or owned_hammers.has(tier)
+
+
+## Equips an already owned hammer without losing any other owned hammers
+func equip_hammer(tier: int) -> bool:
+	if is_hammer_owned(tier) and HAMMER_DATA.has(tier):
+		hammer_tier = tier
+		hammer_changed.emit(hammer_tier)
+		stats_updated.emit()
+		save_game()
+		return true
+	return false
+
+
+## Purchases hammer tier if player has enough coins, keeping it permanently owned
 func buy_hammer_upgrade(tier: int) -> bool:
-	if tier <= hammer_tier or not HAMMER_DATA.has(tier):
+	if not HAMMER_DATA.has(tier):
 		return false
+	if is_hammer_owned(tier):
+		return equip_hammer(tier)
 	var cost: int = HAMMER_DATA[tier]["cost"]
 	if coins >= cost:
 		coins -= cost
+		if not owned_hammers.has(tier):
+			owned_hammers.append(tier)
 		hammer_tier = tier
 		coins_changed.emit(coins)
 		hammer_changed.emit(hammer_tier)
@@ -136,11 +158,22 @@ func buy_hammer_upgrade(tier: int) -> bool:
 	return false
 
 
-## Buys permanent strength upgrade (+1 or +3) with money
-func buy_strength_upgrade(amount: int, cost: int) -> bool:
-	if coins >= cost and (amount == 1 or amount == 3):
+## Calculates dynamic strength upgrade cost that increases after each strength purchase
+func get_strength_upgrade_cost(amount: int) -> int:
+	var base = 10 if amount == 1 else 25
+	var inc = 3 if amount == 1 else 8
+	return base + (strength_purchases * inc)
+
+
+## Buys permanent strength upgrade (+1 or +3) with money, increasing cost after each purchase
+func buy_strength_upgrade(amount: int, custom_cost: int = -1) -> bool:
+	if amount != 1 and amount != 3:
+		return false
+	var cost = custom_cost if custom_cost > 0 else get_strength_upgrade_cost(amount)
+	if coins >= cost:
 		coins -= cost
 		strength += amount
+		strength_purchases += 1
 		coins_changed.emit(coins)
 		strength_changed.emit(strength)
 		stats_updated.emit()
@@ -168,6 +201,7 @@ func perform_rebirth() -> bool:
 	rebirths += 1
 	strength = 0
 	coins = 0
+	strength_purchases = 0
 	rebirths_changed.emit(rebirths)
 	strength_changed.emit(strength)
 	coins_changed.emit(coins)
@@ -184,6 +218,8 @@ func save_game() -> void:
 	config.set_value("player", "wins", wins)
 	config.set_value("player", "rebirths", rebirths)
 	config.set_value("upgrades", "hammer_tier", hammer_tier)
+	config.set_value("upgrades", "owned_hammers", owned_hammers)
+	config.set_value("upgrades", "strength_purchases", strength_purchases)
 	var err = config.save(SAVE_PATH)
 	if err != OK:
 		push_warning("Failed to save game data: %d" % err)
@@ -200,6 +236,21 @@ func load_game() -> void:
 	wins = config.get_value("player", "wins", 0)
 	rebirths = config.get_value("player", "rebirths", 0)
 	hammer_tier = config.get_value("upgrades", "hammer_tier", 0)
+
+	var loaded_hammers = config.get_value("upgrades", "owned_hammers", [0])
+	if loaded_hammers is Array:
+		owned_hammers = loaded_hammers
+	else:
+		owned_hammers = [0]
+	if not owned_hammers.has(0):
+		owned_hammers.append(0)
+	if not owned_hammers.has(hammer_tier):
+		owned_hammers.append(hammer_tier)
+	for i in range(hammer_tier + 1):
+		if not owned_hammers.has(i):
+			owned_hammers.append(i)
+
+	strength_purchases = config.get_value("upgrades", "strength_purchases", strength)
 	stats_updated.emit()
 
 

@@ -1,107 +1,80 @@
 import os
-import math
 from PIL import Image, ImageDraw
 
 TEX_DIR = r"d:\ONGOING PROJECTS\robloxcopy\new-game-project\assets\textures"
 os.makedirs(TEX_DIR, exist_ok=True)
 
 def generate_roblox_smirk_face():
-    scale = 4
-    size = 512 * scale
+    size = 1024
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(im)
 
-    # Face center is at (256 * scale, 256 * scale)
-    cx = 256 * scale
-    cy = 256 * scale
-
-    # Colors
-    black = (18, 18, 20, 255)
+    ink = (18, 18, 22, 255)
     white = (255, 255, 255, 255)
 
-    # 1. Eyebrows
-    # Left eyebrow: arched thick stroke above left eye
-    # Polygon / curve for left eyebrow
-    left_brow_pts = [
-        (135 * scale, 175 * scale),
-        (165 * scale, 155 * scale),
-        (205 * scale, 152 * scale),
-        (225 * scale, 168 * scale),
-        (220 * scale, 178 * scale),
-        (195 * scale, 165 * scale),
-        (160 * scale, 168 * scale),
-        (135 * scale, 182 * scale),
+    # Eyebrows
+    # Left brow: curved downward towards center
+    left_brow = [
+        (260, 375), (300, 330), (370, 315), (440, 335),
+        (435, 360), (380, 340), (315, 355), (265, 395)
     ]
-    draw.polygon(left_brow_pts, fill=black)
+    draw.polygon(left_brow, fill=ink)
 
-    # Right eyebrow: slightly more raised, confident smirk arch
-    right_brow_pts = [
-        (287 * scale, 168 * scale),
-        (307 * scale, 152 * scale),
-        (347 * scale, 155 * scale),
-        (377 * scale, 175 * scale),
-        (377 * scale, 182 * scale),
-        (352 * scale, 168 * scale),
-        (317 * scale, 165 * scale),
-        (292 * scale, 178 * scale),
+    # Right brow: curved downward towards center
+    right_brow = [
+        (570, 335), (640, 315), (710, 330), (750, 375),
+        (745, 395), (695, 355), (630, 340), (575, 360)
     ]
-    draw.polygon(right_brow_pts, fill=black)
+    draw.polygon(right_brow, fill=ink)
 
-    # 2. Eyes
-    # Classic Roblox stylized almond/oval eyes
-    # Left Eye
-    lx0, ly0 = 150 * scale, 188 * scale
-    lx1, ly1 = 215 * scale, 245 * scale
-    draw.ellipse([lx0, ly0, lx1, ly1], fill=black)
+    # Eyes:
+    # Left eye - arched upper curve with pupil touching the arch
+    draw.ellipse([275, 390, 425, 475], fill=white)
+    # Heavy upper eyelid
+    eyelid_l = [(265, 450), (285, 415), (320, 390), (375, 390), (415, 415), (435, 450)]
+    for i in range(len(eyelid_l)-1):
+        draw.line([eyelid_l[i], eyelid_l[i+1]], fill=ink, width=22)
+    # Pupil
+    draw.ellipse([305, 400, 395, 475], fill=ink)
+    # Highlight
+    draw.ellipse([345, 412, 375, 442], fill=white)
+    draw.ellipse([335, 445, 350, 460], fill=white)
 
-    # White highlight in left eye (upper right corner of pupil)
-    hx_l, hy_l = 188 * scale, 198 * scale
-    hr = 10 * scale
-    draw.ellipse([hx_l - hr, hy_l - hr, hx_l + hr, hy_l + hr], fill=white)
-    # Secondary tiny highlight
-    draw.ellipse([hx_l - 12*scale, hy_l + 16*scale, hx_l - 7*scale, hy_l + 21*scale], fill=white)
+    # Right eye
+    draw.ellipse([585, 390, 735, 475], fill=white)
+    # Heavy upper eyelid
+    eyelid_r = [(575, 450), (595, 415), (635, 390), (690, 390), (725, 415), (745, 450)]
+    for i in range(len(eyelid_r)-1):
+        draw.line([eyelid_r[i], eyelid_r[i+1]], fill=ink, width=22)
+    # Pupil
+    draw.ellipse([615, 400, 705, 475], fill=ink)
+    # Highlight
+    draw.ellipse([655, 412, 685, 442], fill=white)
+    draw.ellipse([645, 445, 660, 460], fill=white)
 
-    # Right Eye
-    rx0, ry0 = 297 * scale, 188 * scale
-    rx1, ry1 = 362 * scale, 245 * scale
-    draw.ellipse([rx0, ry0, rx1, ry1], fill=black)
-
-    # White highlight in right eye
-    hx_r, hy_r = 335 * scale, 198 * scale
-    draw.ellipse([hx_r - hr, hy_r - hr, hx_r + hr, hy_r + hr], fill=white)
-    # Secondary tiny highlight
-    draw.ellipse([hx_r - 12*scale, hy_r + 16*scale, hx_r - 7*scale, hy_r + 21*scale], fill=white)
-
-    # 3. Smirk Mouth
-    # Iconic Roblox smirk:
-    # Starts gently curving at (190, 310), dips slightly in middle, then curves UPWARD strongly to (325, 290)
-    # Ending in a cheek crease tick!
-    mouth_line = [
-        (175 * scale, 312 * scale),
-        (205 * scale, 312 * scale),
-        (235 * scale, 312 * scale),
-        (265 * scale, 310 * scale),
-        (290 * scale, 302 * scale),
-        (315 * scale, 290 * scale),
-        (330 * scale, 280 * scale),
+    # Mouth:
+    mouth = [
+        (280, 620), (340, 625), (410, 625), (480, 620),
+        (550, 605), (615, 575), (670, 535), (700, 495)
     ]
-    draw.line(mouth_line, fill=black, width=9 * scale, joint="round")
+    for i in range(len(mouth)-1):
+        draw.line([mouth[i], mouth[i+1]], fill=ink, width=22)
+    for p in mouth:
+        draw.ellipse([p[0]-11, p[1]-11, p[0]+11, p[1]+11], fill=ink)
 
-    # Corner smirk crease tick (rising upward from end of mouth)
-    crease = [
-        (326 * scale, 285 * scale),
-        (338 * scale, 268 * scale),
-    ]
-    draw.line(crease, fill=black, width=8 * scale, joint="round")
+    # Dimple ticks at corner of smirk:
+    draw.line([(735, 445), (752, 412)], fill=ink, width=18)
+    draw.ellipse([735-9, 445-9, 735+9, 445+9], fill=ink)
+    draw.ellipse([752-9, 412-9, 752+9, 412+9], fill=ink)
 
-    # Tiny lower lip shadow / accent dot under mouth
-    # draw.line([(248 * scale, 335 * scale), (268 * scale, 335 * scale)], fill=black, width=4 * scale)
+    draw.line([(715, 505), (730, 475)], fill=ink, width=16)
+    draw.ellipse([715-8, 505-8, 715+8, 505+8], fill=ink)
+    draw.ellipse([730-8, 475-8, 730+8, 475+8], fill=ink)
 
-    # Downsample with Lanczos for ultra crisp rendering
-    res = im.resize((512, 512), Image.Resampling.LANCZOS)
-    out_path = os.path.join(TEX_DIR, "roblox_face_smirk.png")
-    res.save(out_path)
-    print(f"Generated {out_path} successfully!")
+    final_im = im.resize((512, 512), Image.Resampling.LANCZOS)
+    target_path = os.path.join(TEX_DIR, "roblox_face_smirk.png")
+    final_im.save(target_path)
+    print("Saved to:", target_path)
 
 if __name__ == "__main__":
     generate_roblox_smirk_face()
