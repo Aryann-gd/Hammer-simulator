@@ -302,13 +302,25 @@ func try_slash() -> void:
 		return
 
 	is_slashing = true
-	slash_cooldown_timer = GlobalScript.slash_cooldown
+	# Steal a Brainrot style: bat swings are lightning-fast and responsive (0.3s)
+	slash_cooldown_timer = 0.3 if equipped_weapon == "bat" else GlobalScript.slash_cooldown
 	var anim_to_play = "bat_slash" if equipped_weapon == "bat" else "slash"
+	
+	if animPlayer:
+		animPlayer.stop()
 	_play_anim(anim_to_play)
 
-	# Play swing sound effect
+	# Dynamic pitch variation for snappy swing sound
 	if swing_sound:
+		swing_sound.pitch_scale = randf_range(1.08, 1.25) if equipped_weapon == "bat" else randf_range(0.9, 1.05)
 		swing_sound.play()
+
+	# Steal a Brainrot duel momentum: aggressive forward step/lunge on swing
+	var lunge_forward = -transform.basis.z.normalized()
+	if camera_node:
+		var cam_yaw = camera_node.global_rotation.y
+		lunge_forward = Vector3(sin(cam_yaw), 0, cos(cam_yaw)).normalized()
+	velocity += lunge_forward * (3.6 if equipped_weapon == "bat" else 1.8)
 
 	# Hit detection & impact
 	perform_slash_impact()
@@ -316,19 +328,19 @@ func try_slash() -> void:
 
 ## Attack target players or walls in front
 func perform_slash_impact() -> void:
-	# 1. Player attack check (specifically prioritized when swinging baseball bat)
+	# 1. Player attack check (specifically prioritized when swinging baseball bat in duels)
 	var target_player = find_player_in_front()
 	if target_player:
-		var dmg = max(20, GlobalScript.get_slash_damage())
+		var dmg = max(25, GlobalScript.get_slash_damage())
 		var hit_pos = target_player.global_position + Vector3(0, 1.2, 0)
 		var txt = "CRACK! 🏏 -%d HP" % dmg if equipped_weapon == "bat" else "SMASH! 🔨 -%d HP" % dmg
 		if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
-			GlobalScript.request_floating_text(txt, hit_pos, Color(1.0, 0.3, 0.3))
+			GlobalScript.request_floating_text(txt, hit_pos, Color(1.0, 0.25, 0.25))
 		if target_player.has_method("take_damage"):
 			target_player.take_damage(dmg)
 		if target_player is CharacterBody3D:
-			var knockback = (target_player.global_position - global_position).normalized() * 7.0
-			knockback.y = 2.5
+			var knockback = (target_player.global_position - global_position).normalized() * 9.5
+			knockback.y = 3.2
 			target_player.velocity += knockback
 
 	# 2. Wall break check
