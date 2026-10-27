@@ -5,15 +5,16 @@ extends Node3D
 @onready var character = $".."   # Reference to your CharacterBody3D
 
 # Zoom limits
-const MIN_ZOOM = -1
-const MAX_ZOOM = 5
+const MIN_ZOOM: float = 1.2
+const MAX_ZOOM: float = 8.5
+const ZOOM_STEP: float = 0.5
+var target_zoom: float = 3.5
 
 # Rotation limits
 const MIN_TILT = deg_to_rad(-45)
 const MAX_TILT = deg_to_rad(45)
 
 # Sensitivity
-const ZOOM_STEP = 0.0
 @export var ROTATION_SPEED = 0.01
 
 @onready var initial_rotation = springarm.rotation
@@ -29,6 +30,7 @@ var camera_yaw: float = 0.0
 func _ready():
 	springarm.rotation.z = clamp(springarm.rotation.z, 0.0, 0.0)
 	camera_yaw = global_rotation.y
+	target_zoom = springarm.spring_length
 
 
 func _input(event):
@@ -39,12 +41,17 @@ func _input(event):
 	if Input.is_action_just_pressed("unlock") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-	# Zoom always works (PC + Mobile)
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
-			springarm.spring_length = clamp(springarm.spring_length - ZOOM_STEP, MIN_ZOOM, MAX_ZOOM)
-		elif event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
-			springarm.spring_length = clamp(springarm.spring_length + ZOOM_STEP, MIN_ZOOM, MAX_ZOOM)
+	# Smooth Zoom (Mouse Wheel: Up = Zoom In, Down = Zoom Out)
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			target_zoom = clamp(target_zoom + ZOOM_STEP, MIN_ZOOM, MAX_ZOOM)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			target_zoom = clamp(target_zoom - ZOOM_STEP, MIN_ZOOM, MAX_ZOOM)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_O or event.keycode == KEY_BRACKETRIGHT:
+			target_zoom = clamp(target_zoom + ZOOM_STEP, MIN_ZOOM, MAX_ZOOM)
+		elif event.keycode == KEY_I or event.keycode == KEY_BRACKETLEFT:
+			target_zoom = clamp(target_zoom - ZOOM_STEP, MIN_ZOOM, MAX_ZOOM)
 
 	# Touch swipe start (Mobile rotation)
 	if event is InputEventScreenTouch and event.pressed:
@@ -78,7 +85,10 @@ func _input(event):
 		springarm.rotation = initial_rotation
 
 
-func _process(_delta):
+func _process(delta):
+	# Smoothly interpolate zoom
+	springarm.spring_length = lerp(springarm.spring_length, target_zoom, clamp(10.0 * delta, 0.0, 1.0))
+
 	# Keep the camera yaw independent from character rotation.
 	# Character button rotation can rotate the CharacterBody3D
 	# without forcing the camera to rotate.

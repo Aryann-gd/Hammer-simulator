@@ -10,7 +10,7 @@ extends CharacterBody3D
 var animPlayer: AnimationPlayer = null
 var swing_sound: AudioStreamPlayer3D = null
 
-const SPEED: float = 4.5
+var SPEED: float = 4.5
 @export var ROTATION_SPEED: float = 8.0
 
 var on_treadmill: bool = false
@@ -20,6 +20,9 @@ var slash_cooldown_timer: float = 0.0
 var hammer_socket: Node3D = null
 var current_hammer_node: Node3D = null
 var hammer_mesh: MeshInstance3D = null
+
+var equipped_weapon: String = "hammer" # "hammer" or "bat"
+const BAT_MODEL_PATH = "res://assets/models/weapons/baseball_bat.glb"
 
 const HAMMER_MODELS = {
 	0: "res://assets/models/hammers/hammer_wood.glb",
@@ -42,7 +45,7 @@ func _ready() -> void:
 		animPlayer = find_child("AnimationPlayer", true, false)
 
 	if animPlayer:
-		animPlayer.play("idle")
+		_play_anim("idle")
 		if not animPlayer.animation_finished.is_connected(_on_animation_finished):
 			animPlayer.animation_finished.connect(_on_animation_finished)
 
@@ -81,25 +84,42 @@ func _ready() -> void:
 	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
 		GlobalScript.hammer_changed.connect(_on_hammer_tier_changed)
 		_on_hammer_tier_changed(GlobalScript.hammer_tier)
+		SPEED = GlobalScript.get_walk_speed()
+		GlobalScript.speed_changed.connect(func(new_speed): SPEED = new_speed)
 
 	_setup_character_face()
 
 
+func equip_weapon(weapon_type: String) -> void:
+	equipped_weapon = weapon_type
+	_update_equipped_visual()
+	var weapon_name = "Baseball Bat 🏏" if weapon_type == "bat" else "Hammer 🔨"
+	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
+		GlobalScript.request_floating_text("Equipped: %s" % weapon_name, global_position + Vector3(0, 2.2, 0), Color(1.0, 0.9, 0.3))
 
-func _on_hammer_tier_changed(tier: int) -> void:
-	# 1. New Modular Socket Architecture
+
+func _update_equipped_visual() -> void:
 	if hammer_socket:
 		for child in hammer_socket.get_children():
 			child.queue_free()
 
-		var path = HAMMER_MODELS.get(tier, HAMMER_MODELS[0])
+		var path = ""
+		if equipped_weapon == "bat":
+			path = BAT_MODEL_PATH
+		else:
+			path = HAMMER_MODELS.get(GlobalScript.hammer_tier, HAMMER_MODELS[0])
+
 		if ResourceLoader.exists(path):
-			var hammer_scene = load(path)
-			if hammer_scene:
-				var inst = hammer_scene.instantiate()
+			var weapon_scene = load(path)
+			if weapon_scene:
+				var inst = weapon_scene.instantiate()
 				hammer_socket.add_child(inst)
 				current_hammer_node = inst
 		return
+
+
+func _on_hammer_tier_changed(tier: int) -> void:
+	_update_equipped_visual()
 
 	# 2. Legacy fallback for old character model
 	if not hammer_mesh:
@@ -225,7 +245,25 @@ func _set_walking_sound(play_snd: bool) -> void:
 			walk_audio.stop()
 
 
+func _play_anim(anim_name: String) -> void:
+	if not animPlayer:
+		return
+	if animPlayer.has_animation(anim_name):
+		animPlayer.play(anim_name)
+	elif animPlayer.has_animation(anim_name + "_RobloxArmature"):
+		animPlayer.play(anim_name + "_RobloxArmature")
+	elif animPlayer.has_animation(anim_name + "_Armature"):
+		animPlayer.play(anim_name + "_Armature")
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	# Weapon Switching: 1 for Hammer, 2 or B for Baseball Bat
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_1:
+			equip_weapon("hammer")
+		elif event.keycode == KEY_2 or event.keycode == KEY_B:
+			equip_weapon("bat")
+
 	# Slash input on Left Mouse Button or custom slash action
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		try_slash()
@@ -244,31 +282,71 @@ func _unhandled_input(event: InputEvent) -> void:
 				shop_ui.toggle_shop()
 
 
-## Attempt to perform a hammer swing slash
+## Attempt to perform an attack swing with current weapon
 func try_slash() -> void:
 	if slash_cooldown_timer > 0.0:
 		return
 
 	is_slashing = true
 	slash_cooldown_timer = GlobalScript.slash_cooldown
-	if animPlayer:
-		animPlayer.stop()
-		animPlayer.play("slash")
+	var anim_to_play = "bat_slash" if equipped_weapon == "bat" else "slash"
+	_play_anim(anim_to_play)
 
-	# Play whoosh sound effect
+	# Play swing sound effect
 	if swing_sound:
 		swing_sound.play()
 
-	# Hit detection
+	# Hit detection & impact
 	perform_slash_impact()
 
 
-## Find nearest active wall in front and apply damage
+## Attack target players or walls in front
 func perform_slash_impact() -> void:
+	# 1. Player attack check (specifically prioritized when swinging baseball bat)
+	var target_player = find_player_in_front()
+	if target_player:
+		var dmg = max(20, GlobalScript.get_slash_damage())
+		var hit_pos = target_player.global_position + Vector3(0, 1.2, 0)
+		var txt = "CRACK! 🏏 -%d HP" % dmg if equipped_weapon == "bat" else "SMASH! 🔨 -%d HP" % dmg
+		if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
+			GlobalScript.request_floating_text(txt, hit_pos, Color(1.0, 0.3, 0.3))
+		if target_player.has_method("take_damage"):
+			target_player.take_damage(dmg)
+		if target_player is CharacterBody3D:
+			var knockback = (target_player.global_position - global_position).normalized() * 7.0
+			knockback.y = 2.5
+			target_player.velocity += knockback
+
+	# 2. Wall break check
 	var target_wall = find_wall_in_front()
 	if target_wall and target_wall.has_method("take_damage"):
 		var dmg = GlobalScript.get_slash_damage()
 		target_wall.take_damage(dmg)
+
+
+## Finds other players/targets within reach in front of this player
+func find_player_in_front() -> Node:
+	var forward = -transform.basis.z.normalized()
+	if camera_node:
+		var cam_yaw = camera_node.global_rotation.y
+		forward = -Vector3(sin(cam_yaw), 0, cos(cam_yaw)).normalized()
+
+	var best_target: Node = null
+	var min_distance: float = 3.6
+
+	# Check player group and any dummy/combat targets
+	for node in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(node) or node == self or not node.is_inside_tree():
+			continue
+		var to_target = node.global_position - global_position
+		to_target.y = 0.0
+		var dist = to_target.length()
+		if dist <= min_distance:
+			if dist < 0.3 or forward.dot(to_target.normalized()) > 0.1:
+				min_distance = dist
+				best_target = node
+
+	return best_target
 
 
 ## Finds the nearest active wall within reach in front of the player
@@ -298,14 +376,13 @@ func find_wall_in_front() -> Node:
 
 
 func _on_animation_finished(anim_name: StringName) -> void:
-	if anim_name == "slash":
+	if "slash" in str(anim_name):
 		is_slashing = false
 		# If still stationary on the training rock, loop the hammering strike!
 		if on_treadmill and velocity.length() <= 0.2:
 			is_slashing = true
-			if animPlayer:
-				animPlayer.stop()
-				animPlayer.play("slash")
+			var anim_to_play = "bat_slash" if equipped_weapon == "bat" else "slash"
+			_play_anim(anim_to_play)
 			if swing_sound:
 				swing_sound.play()
 
@@ -316,9 +393,8 @@ func start_training(rock: Node3D) -> void:
 	current_training_rock = rock
 	if not is_slashing:
 		is_slashing = true
-		if animPlayer:
-			animPlayer.stop()
-			animPlayer.play("slash")
+		var anim_to_play = "bat_slash" if equipped_weapon == "bat" else "slash"
+		_play_anim(anim_to_play)
 		if swing_sound:
 			swing_sound.play()
 
@@ -328,7 +404,7 @@ func stop_training(_rock: Node3D = null) -> void:
 	current_training_rock = null
 	is_slashing = false
 	if animPlayer:
-		animPlayer.play("idle")
+		_play_anim("idle")
 
 
 func treadmill_enter(body: Node) -> void:
@@ -342,56 +418,10 @@ func treadmill_exit(body: Node) -> void:
 		current_training_rock = null
 		is_slashing = false
 		if animPlayer:
-			animPlayer.play("idle")
+			_play_anim("idle")
 
 
 func _setup_character_face() -> void:
-	var mesh_node: MeshInstance3D = find_child("RobloxMesh", true, false)
-	if not mesh_node:
-		mesh_node = find_child("MeshInstance3D", true, false)
-	if mesh_node:
-		# Primitive 1: Skin (Head & Hands) - match reference peach skin tone
-		var skin_mat = StandardMaterial3D.new()
-		skin_mat.albedo_color = Color(1.0, 0.82, 0.68)
-		skin_mat.roughness = 0.5
-		mesh_node.set_surface_override_material(1, skin_mat)
-
-		# Primitive 2: Placeholder 3D face primitive - make transparent
-		var transparent_mat = StandardMaterial3D.new()
-		transparent_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		transparent_mat.albedo_color = Color(0, 0, 0, 0)
-		mesh_node.set_surface_override_material(2, transparent_mat)
-
-	# Attach Face Sprite3D to Head bone so it moves naturally with all animations
-	var skel: Skeleton3D = find_child("Skeleton3D", true, false)
-	if skel:
-		var head_idx = skel.find_bone("Head")
-		if head_idx != -1:
-			var head_att = skel.find_child("HeadAttachment", true, false)
-			if not head_att:
-				head_att = BoneAttachment3D.new()
-				head_att.name = "HeadAttachment"
-				head_att.bone_name = skel.get_bone_name(head_idx)
-				skel.add_child(head_att)
-
-			var face_sprite = head_att.find_child("FaceSprite", true, false)
-			if not face_sprite:
-				face_sprite = Sprite3D.new()
-				face_sprite.name = "FaceSprite"
-				var face_tex: Texture2D = null
-				var face_path = "res://assets/textures/roblox_face_smirk.png"
-				if ResourceLoader.exists(face_path):
-					face_tex = load(face_path)
-				if not face_tex and FileAccess.file_exists(face_path):
-					var img = Image.load_from_file(face_path)
-					if img:
-						face_tex = ImageTexture.create_from_image(img)
-				if face_tex:
-					face_sprite.texture = face_tex
-
-				face_sprite.pixel_size = 0.0008
-				face_sprite.position = Vector3(0, 0.20, 0.228)
-				face_sprite.double_sided = false
-				face_sprite.shaded = true
-				face_sprite.alpha_cut = Sprite3D.ALPHA_CUT_DISCARD
-				head_att.add_child(face_sprite)
+	# The smirk face texture, skin tone, and materials are now implemented
+	# directly on roblox_character.glb via Blender without any runtime scripts needed.
+	pass

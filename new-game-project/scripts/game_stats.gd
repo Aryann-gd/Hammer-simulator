@@ -5,6 +5,7 @@ extends Node
 
 signal stats_updated
 signal strength_changed(new_val: int)
+signal speed_changed(new_speed: float)
 signal coins_changed(new_val: int)
 signal wins_changed(new_val: int)
 signal rebirths_changed(new_val: int)
@@ -36,6 +37,8 @@ var rebirths: int = 0
 var hammer_tier: int = 0
 var owned_hammers: Array = [0]
 var strength_purchases: int = 0
+var speed_purchases: int = 0
+const BASE_WALK_SPEED: float = 4.5
 var slash_cooldown: float = 0.35
 
 # Treadmill Status
@@ -182,6 +185,30 @@ func buy_strength_upgrade(amount: int, custom_cost: int = -1) -> bool:
 	return false
 
 
+## Calculates current player walk speed based on speed upgrades
+func get_walk_speed() -> float:
+	return BASE_WALK_SPEED + (float(speed_purchases) * 0.5)
+
+
+## Calculates dynamic speed upgrade cost that increases after each speed purchase
+func get_speed_upgrade_cost() -> int:
+	return 15 + (speed_purchases * 5)
+
+
+## Buys permanent speed upgrade (+0.5 Walk Speed) with money
+func buy_speed_upgrade() -> bool:
+	var cost = get_speed_upgrade_cost()
+	if coins >= cost:
+		coins -= cost
+		speed_purchases += 1
+		coins_changed.emit(coins)
+		speed_changed.emit(get_walk_speed())
+		stats_updated.emit()
+		save_game()
+		return true
+	return false
+
+
 ## Gets required strength for next rebirth
 func get_next_rebirth_cost() -> int:
 	if rebirths < REBIRTH_THRESHOLDS.size():
@@ -202,9 +229,11 @@ func perform_rebirth() -> bool:
 	strength = 0
 	coins = 0
 	strength_purchases = 0
+	speed_purchases = 0
 	rebirths_changed.emit(rebirths)
 	strength_changed.emit(strength)
 	coins_changed.emit(coins)
+	speed_changed.emit(get_walk_speed())
 	stats_updated.emit()
 	save_game()
 	return true
@@ -220,6 +249,7 @@ func save_game() -> void:
 	config.set_value("upgrades", "hammer_tier", hammer_tier)
 	config.set_value("upgrades", "owned_hammers", owned_hammers)
 	config.set_value("upgrades", "strength_purchases", strength_purchases)
+	config.set_value("upgrades", "speed_purchases", speed_purchases)
 	var err = config.save(SAVE_PATH)
 	if err != OK:
 		push_warning("Failed to save game data: %d" % err)
@@ -251,6 +281,8 @@ func load_game() -> void:
 			owned_hammers.append(i)
 
 	strength_purchases = config.get_value("upgrades", "strength_purchases", strength)
+	speed_purchases = config.get_value("upgrades", "speed_purchases", 0)
+	speed_changed.emit(get_walk_speed())
 	stats_updated.emit()
 
 

@@ -35,7 +35,7 @@ grow_vertical = 2
 color = Color(0, 0, 0, 0.45)
 
 [node name="Panel" type="NinePatchRect" parent="ModalControl"]
-custom_minimum_size = Vector2(520, 360)
+custom_minimum_size = Vector2(520, 440)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -43,9 +43,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -260.0
-offset_top = -180.0
+offset_top = -220.0
 offset_right = 260.0
-offset_bottom = 180.0
+offset_bottom = 220.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_modal_tex")
@@ -365,6 +365,103 @@ text = "💰 25"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="CardSpeed" type="NinePatchRect" parent="ModalControl/Panel/Content"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+texture = ExtResource("7_card_bg")
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 16
+
+[node name="Margin" type="MarginContainer" parent="ModalControl/Panel/Content/CardSpeed"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="HBox" type="HBoxContainer" parent="ModalControl/Panel/Content/CardSpeed/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Tile" type="NinePatchRect" parent="ModalControl/Panel/Content/CardSpeed/Margin/HBox"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("8_tile_tex")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="SpeedIcon" type="TextureRect" parent="ModalControl/Panel/Content/CardSpeed/Margin/HBox/Tile"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_arrow_icon")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.2, 0.9, 1.0, 1)
+
+[node name="VBox" type="VBoxContainer" parent="ModalControl/Panel/Content/CardSpeed/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="ModalControl/Panel/Content/CardSpeed/Margin/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "+0.5 Walk Speed"
+
+[node name="Sub" type="Label" parent="ModalControl/Panel/Content/CardSpeed/Margin/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "+0.5 Permanent Movement Speed Boost"
+
+[node name="BuyBtnSpeed" type="TextureButton" parent="ModalControl/Panel/Content/CardSpeed/Margin/HBox"]
+custom_minimum_size = Vector2(104, 48)
+layout_mode = 2
+size_flags_vertical = 4
+texture_normal = ExtResource("10_green_btn")
+texture_pressed = ExtResource("11_green_btn_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BtnLabel" type="Label" parent="ModalControl/Panel/Content/CardSpeed/Margin/HBox/BuyBtnSpeed"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+text = "💰 15"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Footer" type="HBoxContainer" parent="ModalControl/Panel"]
 layout_mode = 1
 anchors_preset = 12
@@ -379,12 +476,12 @@ grow_horizontal = 2
 grow_vertical = 0
 alignment = 1
 
-[node name="CurrentStrLabel" type="Label" parent="ModalControl/Panel/Footer"]
+[node name="CurrentStatsLabel" type="Label" parent="ModalControl/Panel/Footer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.2, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
 theme_override_constants/shadow_offset_y = 1
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 16
-text = "Current Strength: ⚡ 0"
+theme_override_font_sizes/font_size = 15
+text = "Strength: ⚡ 0   |   Speed: 👟 4.5"
