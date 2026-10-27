@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://dwfdjy3sgblhl"]
+[gd_scene load_steps=17 format=3 uid="uid://dwfdjy3sgblhl"]
 
 [ext_resource type="PackedScene" uid="uid://bn4h8oy76c0ob" path="res://Scenes/boundary rock.tscn" id="1_nvaej"]
 [ext_resource type="PackedScene" path="res://Scenes/character.tscn" id="2_y0s6v"]
@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://Scenes/win_zone.tscn" id="13_win_zone_scn"]
 [ext_resource type="PackedScene" uid="uid://c8rocktraining1" path="res://Scenes/training_rock.tscn" id="14_rock_scn"]
 [ext_resource type="PackedScene" uid="uid://bshopbooth123" path="res://Scenes/shop_booth.tscn" id="15_shop_booth_scn"]
+[ext_resource type="PackedScene" uid="uid://c6rbui1234567" path="res://Scenes/rebirth_ui.tscn" id="16_rebirth_ui_scn"]
+[ext_resource type="PackedScene" uid="uid://c8upgui1234567" path="res://Scenes/upgrades_ui.tscn" id="17_upgrades_ui_scn"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_y0s6v"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -163,6 +165,10 @@ autoplay = true
 
 [node name="ShopUI" parent="." instance=ExtResource("9_shop_ui_scn")]
 
+[node name="RebirthUI" parent="." instance=ExtResource("16_rebirth_ui_scn")]
+
+[node name="UpgradesUI" parent="." instance=ExtResource("17_upgrades_ui_scn")]
+
 [node name="sideWall1" type="CSGBox3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.174835, 4.8833256, 12.695589)
 size = Vector3(100, 10, 1)
@@ -172,3 +178,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.174835, 4.8833256, -10.10
 size = Vector3(100, 10, 1)
 
 [connection signal="shop_toggle_requested" from="HUD" to="ShopUI" method="toggle_shop"]
+[connection signal="rebirth_toggle_requested" from="HUD" to="RebirthUI" method="toggle_rebirth"]
+[connection signal="upgrades_toggle_requested" from="HUD" to="UpgradesUI" method="toggle_upgrades"]
+
+

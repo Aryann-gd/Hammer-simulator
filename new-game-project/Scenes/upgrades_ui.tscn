@@ -1,0 +1,390 @@
+[gd_scene load_steps=10 format=3 uid="uid://bd3ti15jfvfic"]
+
+[ext_resource type="Script" path="res://scripts/upgrades_ui.gd" id="1_upg_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/modal_charcoal.png" id="2_modal_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/header_periwinkle.png" id="3_header_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_arrow_up.png" id="4_arrow_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_red_square.png" id="5_red_btn"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_red_square_pressed.png" id="6_red_btn_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/card_periwinkle.png" id="7_card_bg"]
+[ext_resource type="Texture2D" path="res://assets/ui/white_tile.png" id="8_tile_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_muscle.png" id="9_muscle_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_green.png" id="10_green_btn"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_green_pressed.png" id="11_green_btn_p"]
+
+[node name="UpgradesUI" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_upg_script")
+
+[node name="ModalControl" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="ModalControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="Panel" type="NinePatchRect" parent="ModalControl"]
+custom_minimum_size = Vector2(520, 360)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -180.0
+offset_right = 260.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_modal_tex")
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 20
+
+[node name="Header" type="NinePatchRect" parent="ModalControl/Panel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 72.0
+grow_horizontal = 2
+texture = ExtResource("3_header_tex")
+modulate = Color(0.55, 1.0, 0.15, 1)
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 16
+
+[node name="HBox" type="HBoxContainer" parent="ModalControl/Panel/Header"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 14.0
+offset_top = -20.0
+offset_right = 240.0
+offset_bottom = 20.0
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="ModalControl/Panel/Header/HBox"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_arrow_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="ModalControl/Panel/Header/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "Upgrades"
+
+[node name="CoinsLabel" type="Label" parent="ModalControl/Panel/Header"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_top = -14.0
+offset_right = -62.0
+offset_bottom = 14.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.486, 0.988, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "$0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="CloseBtn" type="TextureButton" parent="ModalControl/Panel/Header"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -52.0
+offset_top = -22.0
+offset_right = -8.0
+offset_bottom = 22.0
+grow_horizontal = 0
+grow_vertical = 2
+texture_normal = ExtResource("5_red_btn")
+texture_pressed = ExtResource("6_red_btn_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="CloseLabel" type="Label" parent="ModalControl/Panel/Header/CloseBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "✕"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Content" type="VBoxContainer" parent="ModalControl/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 80.0
+offset_right = -16.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="CardPlus1" type="NinePatchRect" parent="ModalControl/Panel/Content"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+texture = ExtResource("7_card_bg")
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 16
+
+[node name="Margin" type="MarginContainer" parent="ModalControl/Panel/Content/CardPlus1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="HBox" type="HBoxContainer" parent="ModalControl/Panel/Content/CardPlus1/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Tile" type="NinePatchRect" parent="ModalControl/Panel/Content/CardPlus1/Margin/HBox"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("8_tile_tex")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="MuscleIcon" type="TextureRect" parent="ModalControl/Panel/Content/CardPlus1/Margin/HBox/Tile"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_muscle_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBox" type="VBoxContainer" parent="ModalControl/Panel/Content/CardPlus1/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="ModalControl/Panel/Content/CardPlus1/Margin/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "+1 Strength"
+
+[node name="Sub" type="Label" parent="ModalControl/Panel/Content/CardPlus1/Margin/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "+1 Permanent Strength"
+
+[node name="BuyBtn1" type="TextureButton" parent="ModalControl/Panel/Content/CardPlus1/Margin/HBox"]
+custom_minimum_size = Vector2(104, 48)
+layout_mode = 2
+size_flags_vertical = 4
+texture_normal = ExtResource("10_green_btn")
+texture_pressed = ExtResource("11_green_btn_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BtnLabel" type="Label" parent="ModalControl/Panel/Content/CardPlus1/Margin/HBox/BuyBtn1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+text = "💰 10"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardPlus3" type="NinePatchRect" parent="ModalControl/Panel/Content"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+texture = ExtResource("7_card_bg")
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 16
+
+[node name="Margin" type="MarginContainer" parent="ModalControl/Panel/Content/CardPlus3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="HBox" type="HBoxContainer" parent="ModalControl/Panel/Content/CardPlus3/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Tile" type="NinePatchRect" parent="ModalControl/Panel/Content/CardPlus3/Margin/HBox"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("8_tile_tex")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="MuscleIcon" type="TextureRect" parent="ModalControl/Panel/Content/CardPlus3/Margin/HBox/Tile"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_muscle_icon")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(1, 0.85, 0.2, 1)
+
+[node name="VBox" type="VBoxContainer" parent="ModalControl/Panel/Content/CardPlus3/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="ModalControl/Panel/Content/CardPlus3/Margin/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "+3 Strength"
+
+[node name="Sub" type="Label" parent="ModalControl/Panel/Content/CardPlus3/Margin/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "+3 Permanent Strength (Value Pack!)"
+
+[node name="BuyBtn3" type="TextureButton" parent="ModalControl/Panel/Content/CardPlus3/Margin/HBox"]
+custom_minimum_size = Vector2(104, 48)
+layout_mode = 2
+size_flags_vertical = 4
+texture_normal = ExtResource("10_green_btn")
+texture_pressed = ExtResource("11_green_btn_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BtnLabel" type="Label" parent="ModalControl/Panel/Content/CardPlus3/Margin/HBox/BuyBtn3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+text = "💰 25"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Footer" type="HBoxContainer" parent="ModalControl/Panel"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -42.0
+offset_right = -20.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+alignment = 1
+
+[node name="CurrentStrLabel" type="Label" parent="ModalControl/Panel/Footer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.2, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+text = "Current Strength: ⚡ 0"

@@ -82,6 +82,9 @@ func _ready() -> void:
 		GlobalScript.hammer_changed.connect(_on_hammer_tier_changed)
 		_on_hammer_tier_changed(GlobalScript.hammer_tier)
 
+	_setup_character_face()
+
+
 
 func _on_hammer_tier_changed(tier: int) -> void:
 	# 1. New Modular Socket Architecture
@@ -340,4 +343,56 @@ func treadmill_exit(body: Node) -> void:
 		is_slashing = false
 		if animPlayer:
 			animPlayer.play("idle")
+
+
+func _setup_character_face() -> void:
+	var mesh_node: MeshInstance3D = find_child("RobloxMesh", true, false)
+	if not mesh_node:
+		mesh_node = find_child("MeshInstance3D", true, false)
+	if mesh_node:
+		# Primitive 1: Skin (Head & Hands) - match reference peach skin tone
+		var skin_mat = StandardMaterial3D.new()
+		skin_mat.albedo_color = Color(1.0, 0.82, 0.68)
+		skin_mat.roughness = 0.5
+		mesh_node.set_surface_override_material(1, skin_mat)
+
+		# Primitive 2: Placeholder 3D face primitive - make transparent
+		var transparent_mat = StandardMaterial3D.new()
+		transparent_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		transparent_mat.albedo_color = Color(0, 0, 0, 0)
+		mesh_node.set_surface_override_material(2, transparent_mat)
+
+	# Attach Face Sprite3D to Head bone so it moves naturally with all animations
+	var skel: Skeleton3D = find_child("Skeleton3D", true, false)
+	if skel:
+		var head_idx = skel.find_bone("Head")
+		if head_idx != -1:
+			var head_att = skel.find_child("HeadAttachment", true, false)
+			if not head_att:
+				head_att = BoneAttachment3D.new()
+				head_att.name = "HeadAttachment"
+				head_att.bone_name = skel.get_bone_name(head_idx)
+				skel.add_child(head_att)
+
+			var face_sprite = head_att.find_child("FaceSprite", true, false)
+			if not face_sprite:
+				face_sprite = Sprite3D.new()
+				face_sprite.name = "FaceSprite"
+				var face_tex: Texture2D = null
+				var face_path = "res://assets/textures/roblox_face_smirk.png"
+				if FileAccess.file_exists(face_path):
+					var img = Image.load_from_file(face_path)
+					if img:
+						face_tex = ImageTexture.create_from_image(img)
+				if not face_tex and ResourceLoader.exists(face_path):
+					face_tex = load(face_path)
+				if face_tex:
+					face_sprite.texture = face_tex
+
+				face_sprite.pixel_size = 0.00065
+				face_sprite.position = Vector3(0, 0.02, 0.228)
+				face_sprite.double_sided = false
+				face_sprite.shaded = true
+				face_sprite.alpha_cut = Sprite3D.ALPHA_CUT_DISCARD
+				head_att.add_child(face_sprite)
 

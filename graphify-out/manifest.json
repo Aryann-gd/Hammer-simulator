@@ -142,5 +142,377 @@
     "seen": 1793007687.2095373,
     "ast_hash": "4268a28f40aa7783f07e50b9da33243e",
     "semantic_hash": ""
+  },
+  "generate_stitch_ui_assets.py": {
+    "mtime": 1793089000.8128016,
+    "seen": 1793089779.98582,
+    "ast_hash": "4450b9c6f4e78eeeec1e457ff47b959c",
+    "semantic_hash": ""
+  },
+  "render_icons.py": {
+    "mtime": 1793089077.367413,
+    "seen": 1793089779.98582,
+    "ast_hash": "9df4e89c680ccc814094f8d295d3d664",
+    "semantic_hash": ""
+  },
+  "stitch_ui/design.md": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.98582,
+    "ast_hash": "27a9649903c46626dee763b280c31f58",
+    "semantic_hash": ""
+  },
+  "stitch_ui/hammer_smasher_simulator_hud_overlay_1/code.html": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.98582,
+    "ast_hash": "e3dbee898e804969c834137d51bcd93a",
+    "semantic_hash": ""
+  },
+  "stitch_ui/hammer_smasher_simulator_hud_overlay_2/code.html": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.98582,
+    "ast_hash": "d3f0caa3f39f417497294be145f9b1a7",
+    "semantic_hash": ""
+  },
+  "stitch_ui/rebirth_token_icon/code.html": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.98582,
+    "ast_hash": "0ca0b980cfb4bbc2bc46fc02fd904947",
+    "semantic_hash": ""
+  },
+  "stitch_ui/smash_pop_tactile/DESIGN.md": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.98582,
+    "ast_hash": "34578e748e547c0937e92ba457108482",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/banner_gold.png": {
+    "mtime": 1793089013.293751,
+    "seen": 1793089779.98582,
+    "ast_hash": "640776b209e3618af4d3e867e432db51",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/btn_disabled.png": {
+    "mtime": 1793089013.2707646,
+    "seen": 1793089779.98582,
+    "ast_hash": "b2d79b1d9288ae6702390143e176a924",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/btn_green.png": {
+    "mtime": 1793089013.0809338,
+    "seen": 1793089779.98582,
+    "ast_hash": "20802e44102041cb20f36a3ff570c4bf",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/btn_green_pressed.png": {
+    "mtime": 1793089013.0989287,
+    "seen": 1793089779.98582,
+    "ast_hash": "0fb0c763c4bf99bb7670165e5078fb0d",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/btn_lime_square.png": {
+    "mtime": 1793089013.1279068,
+    "seen": 1793089779.98582,
+    "ast_hash": "d61195b328699c862e7b409932eae128",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/btn_lime_square_pressed.png": {
+    "mtime": 1793089013.142898,
+    "seen": 1793089779.98582,
+    "ast_hash": "d9bc4068a997c868a0f1022498c7dfbc",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/btn_magenta_square.png": {
+    "mtime": 1793089013.2018068,
+    "seen": 1793089779.98582,
+    "ast_hash": "e6544c12dd11e1e55267a921cc72021b",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/btn_magenta_square_pressed.png": {
+    "mtime": 1793089013.2197962,
+    "seen": 1793089779.98582,
+    "ast_hash": "37f9b63c5cc0276a8fd34aa8094f93b4",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/btn_orange.png": {
+    "mtime": 1793089013.2557745,
+    "seen": 1793089779.98582,
+    "ast_hash": "be75aa80950f08f3e98e09b3285be084",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/btn_periwinkle_square.png": {
+    "mtime": 1793089013.1619189,
+    "seen": 1793089779.98582,
+    "ast_hash": "d4977084d526e6dc5c62188196aaf050",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/btn_periwinkle_square_pressed.png": {
+    "mtime": 1793089013.1808226,
+    "seen": 1793089779.98582,
+    "ast_hash": "2fcd1385b5b398ff3b9d0b58c7308691",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/btn_red_square.png": {
+    "mtime": 1793089013.2287905,
+    "seen": 1793089779.98582,
+    "ast_hash": "fe95d5ac1bba715f76e9b30bf976cabf",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/btn_red_square_pressed.png": {
+    "mtime": 1793089013.2397852,
+    "seen": 1793089779.98582,
+    "ast_hash": "8401d199ad99562c72c992dcc523fc73",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/card_periwinkle.png": {
+    "mtime": 1793089013.4346635,
+    "seen": 1793089779.98582,
+    "ast_hash": "26514c3237e65a21b6781cc3a1775a25",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/chip_bg.png": {
+    "mtime": 1793089013.813462,
+    "seen": 1793089779.98582,
+    "ast_hash": "a2d564f041f44e3b26b7abf322aa5f4a",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/header_magenta.png": {
+    "mtime": 1793089013.3796968,
+    "seen": 1793089779.98582,
+    "ast_hash": "31ee27d17365df77bfb6607ba20d563c",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/header_periwinkle.png": {
+    "mtime": 1793089013.3377225,
+    "seen": 1793089779.98582,
+    "ast_hash": "6b2768df8d8e0e2943262cdf467de393",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/hp_fill_red.png": {
+    "mtime": 1793089013.8494422,
+    "seen": 1793089779.98582,
+    "ast_hash": "b90e9f85c9d16a88c307d46fed6d1b86",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/hp_track.png": {
+    "mtime": 1793089013.833452,
+    "seen": 1793089779.98582,
+    "ast_hash": "202132c867d6e7aa1de973ba395cb74f",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_arrow_up.png": {
+    "mtime": 1793089089.7334075,
+    "seen": 1793089779.98582,
+    "ast_hash": "f81fb67843a93b40e08308a70e6dd437",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_arrow_up.svg": {
+    "mtime": 1793089013.894534,
+    "seen": 1793089779.98582,
+    "ast_hash": "4f0a9472f5670bd493093f2cc789b1e1",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_cash.png": {
+    "mtime": 1793089096.6817493,
+    "seen": 1793089779.98582,
+    "ast_hash": "b096f5820ba0788e237e0402d5efe18b",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_cash.svg": {
+    "mtime": 1793089013.8965333,
+    "seen": 1793089779.98582,
+    "ast_hash": "5d53d86f48671569a4c656579049681c",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_close.png": {
+    "mtime": 1793089096.722232,
+    "seen": 1793089779.98582,
+    "ast_hash": "2edef6eba5d358e52fdf07c15861930d",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_hammer.png": {
+    "mtime": 1793089089.7264104,
+    "seen": 1793089779.98582,
+    "ast_hash": "539ab445e94bf3b5f5b4a303f7706346",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_hammer.svg": {
+    "mtime": 1793089013.8935351,
+    "seen": 1793089779.98582,
+    "ast_hash": "1151df8d3c31215a15f76bffb3646c96",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_home.png": {
+    "mtime": 1793089096.7152393,
+    "seen": 1793089779.98582,
+    "ast_hash": "8658e3a9136a4c399afcc0f321001644",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_home.svg": {
+    "mtime": 1793089013.8995311,
+    "seen": 1793089779.98582,
+    "ast_hash": "7f1359d22b93b2febe1173c581f35af1",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_muscle.png": {
+    "mtime": 1793089096.705728,
+    "seen": 1793089779.9868212,
+    "ast_hash": "08dfeff6d4dbef0986286ffef89ea115",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_muscle.svg": {
+    "mtime": 1793089013.8975337,
+    "seen": 1793089779.9868212,
+    "ast_hash": "39821ccd3b963429b8007c4c12ccc723",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_trophy.png": {
+    "mtime": 1793089096.7097242,
+    "seen": 1793089779.9868212,
+    "ast_hash": "3d660c0ba07d5b862bbe87d5126ae9d1",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_trophy.svg": {
+    "mtime": 1793089013.898532,
+    "seen": 1793089779.9868212,
+    "ast_hash": "9905230b38567caa76674ead7a408061",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/level_fill_gold.png": {
+    "mtime": 1793089013.8905387,
+    "seen": 1793089779.9868212,
+    "ast_hash": "7809d19fa29eb3be6fbacb8aa82f955e",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/level_track.png": {
+    "mtime": 1793089013.8674297,
+    "seen": 1793089779.9868212,
+    "ast_hash": "d63fd869c39fc0a4a7ed361a1ed959ad",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/modal_charcoal.png": {
+    "mtime": 1793089013.7335124,
+    "seen": 1793089779.9868212,
+    "ast_hash": "f686407dcc74ae8e5721dfb6afce191b",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/rebirth_token_icon.png": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.9868212,
+    "ast_hash": "599003fdf2c586dc5febae77bd330da9",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/white_tile.png": {
+    "mtime": 1793089013.8214557,
+    "seen": 1793089779.9868212,
+    "ast_hash": "bdf08caa731b90ae77fd3c47b1823e78",
+    "semantic_hash": ""
+  },
+  "stitch_ui/0.webp": {
+    "mtime": 1793082331.804608,
+    "seen": 1793089779.9868212,
+    "ast_hash": "56d33b1b5894ce626fb2add6d0d7bdcd",
+    "semantic_hash": ""
+  },
+  "stitch_ui/1.webp": {
+    "mtime": 1793082267.6092372,
+    "seen": 1793089779.9868212,
+    "ast_hash": "fbecf1f39a7fab2b0b9aeda2e23dc749",
+    "semantic_hash": ""
+  },
+  "stitch_ui/2.webp": {
+    "mtime": 1793082290.6874585,
+    "seen": 1793089779.9868212,
+    "ast_hash": "a5514f0fe7e5d468e62468f0ca14cd89",
+    "semantic_hash": ""
+  },
+  "stitch_ui/3.webp": {
+    "mtime": 1793082302.9568584,
+    "seen": 1793089779.9868212,
+    "ast_hash": "7b96c35d62bb5a3bfb3918e674f0dec0",
+    "semantic_hash": ""
+  },
+  "stitch_ui/4.webp": {
+    "mtime": 1793082309.440581,
+    "seen": 1793089779.9868212,
+    "ast_hash": "f9ea20a66cfbd4a175a3443335ec2623",
+    "semantic_hash": ""
+  },
+  "stitch_ui/5.webp": {
+    "mtime": 1793082315.800637,
+    "seen": 1793089779.9868212,
+    "ast_hash": "7449fad1f5fe33bdba73a8ca16c0c351",
+    "semantic_hash": ""
+  },
+  "stitch_ui/hammer_smasher_simulator_hud_overlay_1/screen.png": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.9868212,
+    "ast_hash": "7dfe6cf3747c1044772a0a76f5a1d1f3",
+    "semantic_hash": ""
+  },
+  "stitch_ui/hammer_smasher_simulator_hud_overlay_2/screen.png": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.9868212,
+    "ast_hash": "d87d9ecde1ca85228dd1deb5e45c06b1",
+    "semantic_hash": ""
+  },
+  "stitch_ui/image.png_1/screen.png": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.9868212,
+    "ast_hash": "0557b7859fd0c39a781e8278943386d9",
+    "semantic_hash": ""
+  },
+  "stitch_ui/image.png_2/screen.png": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.9868212,
+    "ast_hash": "196a6dac39197660dcdf206139bf33fd",
+    "semantic_hash": ""
+  },
+  "stitch_ui/image.png_3/screen.png": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.9868212,
+    "ast_hash": "0557b7859fd0c39a781e8278943386d9",
+    "semantic_hash": ""
+  },
+  "stitch_ui/image.png_4/screen.png": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.9868212,
+    "ast_hash": "f98d6be33cb07150f192d33f7abe37f5",
+    "semantic_hash": ""
+  },
+  "stitch_ui/image.png_5/screen.png": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.9868212,
+    "ast_hash": "f98d6be33cb07150f192d33f7abe37f5",
+    "semantic_hash": ""
+  },
+  "stitch_ui/image.png_6/screen.png": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.9868212,
+    "ast_hash": "ca2b104b98a36e5caa20cb25c50619d4",
+    "semantic_hash": ""
+  },
+  "stitch_ui/rebirth_token_icon/screen.png": {
+    "mtime": 1793067586.0,
+    "seen": 1793089779.9868212,
+    "ast_hash": "599003fdf2c586dc5febae77bd330da9",
+    "semantic_hash": ""
+  },
+  "generate_face_texture.py": {
+    "mtime": 1793090482.2905037,
+    "seen": 1793091601.610738,
+    "ast_hash": "57c235b5485f6e933680cb0a7e9c1af0",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/textures/roblox_face_smirk.png": {
+    "mtime": 1793090493.4856348,
+    "seen": 1793091601.610738,
+    "ast_hash": "48bb7f50c8c6d1b420a3578b08bbe4f9",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/header_lime.png": {
+    "mtime": 1793090635.657832,
+    "seen": 1793091601.610738,
+    "ast_hash": "5939543196d3b18310820d2b6a750edd",
+    "semantic_hash": ""
   }
 }

@@ -3,6 +3,9 @@
   "1": "FEATURES TO IMPLEMENT",
   "2": "4. Balanced Economy Table",
   "3": "prd.md",
-  "4": "🔨 Hammer Simulator (Wall Breaking Simulator)",
-  "5": "rule.md"
+  "4": "generate_stitch_ui_assets.py",
+  "5": "rule.md",
+  "6": "DESIGN.md",
+  "7": "render_icons.py",
+  "8": "design.md"
 }

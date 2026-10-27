@@ -272,8 +272,7 @@ func break_wall() -> void:
 		break_sound.pitch_scale = randf_range(0.95, 1.05)
 		break_sound.play()
 
-	# Give rewards (Coins & Strength). Wins are awarded when touching the Win Trophy at the end.
-	GlobalScript.add_strength(strength_reward)
+	# Give rewards (Coins only). Player strength is only upgraded via money purchases in the Upgrades menu.
 	GlobalScript.add_coins(coin_reward)
 
 	# Spawn reward floating text

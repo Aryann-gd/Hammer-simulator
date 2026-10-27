@@ -9,9 +9,12 @@ var roblox_font: FontFile = null
 func _ready() -> void:
 	super._ready()
 
-	# Dynamically load authentic Roblox simulator font from binary data
-	if FileAccess.file_exists("res://assets/fonts/LilitaOne-Regular.ttf"):
-		var bytes = FileAccess.get_file_as_bytes("res://assets/fonts/LilitaOne-Regular.ttf")
+	# Dynamically load authentic Roblox / Google Stitch font from binary data
+	var font_path = "res://assets/fonts/Baloo2-VariableFont_wght.ttf"
+	if not FileAccess.file_exists(font_path):
+		font_path = "res://assets/fonts/LilitaOne-Regular.ttf"
+	if FileAccess.file_exists(font_path):
+		var bytes = FileAccess.get_file_as_bytes(font_path)
 		if bytes and bytes.size() > 0:
 			roblox_font = FontFile.new()
 			roblox_font.data = bytes

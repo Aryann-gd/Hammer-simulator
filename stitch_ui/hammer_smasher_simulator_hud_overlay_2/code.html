@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html lang="en" style=""><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Hammer Smasher Simulator - Rebirth Modal</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@800;900&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Baloo 2', cursive;
+      background-color: #0b0f19;
+    }
+    /* Stylized Outlines & Text Shadows */
+    .text-outlined-black {
+      text-shadow: 
+        -2px -2px 0 #000,  
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+         0px  3px 0 #000;
+    }
+    .text-outlined-black-sm {
+      text-shadow: 
+        -1.5px -1.5px 0 #000,  
+         1.5px -1.5px 0 #000,
+        -1.5px  1.5px 0 #000,
+         1.5px  1.5px 0 #000,
+         0px  2px 0 #000;
+    }
+    .text-outlined-black-xs {
+      text-shadow: 
+        -1px -1px 0 #000,  
+         1px -1px 0 #000,
+        -1px  1px 0 #000,
+         1px  1px 0 #000,
+         0px 1.5px 0 #000;
+    }
+    
+    /* Plastic Dot / Checker Texture Overlay */
+    .dot-texture {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1.5px, transparent 1.5px);
+      background-size: 8px 8px;
+    }
+    
+    /* Hard Shadows */
+    .hard-shadow-btn {
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.9);
+    }
+    .hard-shadow-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.9);
+      filter: brightness(0.95);
+    }
+    .hard-shadow-pill {
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.9);
+    }
+
+    /* Gradients */
+    .grad-gold {
+      background: linear-gradient(180deg, #FFD400 0%, #FFAA00 100%);
+    }
+    .grad-red {
+      background: linear-gradient(180deg, #FF2B2B 0%, #C40000 100%);
+    }
+    .grad-lime {
+      background: linear-gradient(180deg, #8AE000 0%, #4EB000 100%);
+    }
+    .grad-periwinkle {
+      background: linear-gradient(180deg, #D9DEFF 0%, #9FA8E8 100%);
+    }
+    .grad-magenta {
+      background: linear-gradient(180deg, #D24DFF 0%, #9B00E0 100%);
+    }
+    .grad-orange {
+      background: linear-gradient(180deg, #FFC400 0%, #FF8A00 100%);
+    }
+    .grad-btn-green {
+      background: linear-gradient(180deg, #3ED400 0%, #1EA000 100%);
+    }
+    .grad-charcoal {
+      background: linear-gradient(180deg, #3B3B3B 0%, #2A2A2A 100%);
+    }
+
+    /* 3D World Placeholder Backdrop */
+    .world-bg {
+      background: linear-gradient(180deg, #4da4ff 0%, #68baff 35%, #9fd356 36%, #4c962b 100%);
+      filter: blur(28px);
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen bg-slate-950 p-0 sm:p-4">
+<!-- 16:9 Landscape Frame (1280x720 base canvas) -->
+<div class="relative w-full max-w-[1280px] aspect-[16/9] max-h-[100vh] overflow-hidden rounded-none sm:rounded-2xl border-0 sm:border-4 border-black shadow-2xl bg-black">
+<!-- Heavily Blurred 3D World Background -->
+<div class="absolute inset-0 world-bg pointer-events-none"></div>
+<!-- 3D Brick-Red Wall Slab Center Placeholder (blurred behind HUD) -->
+<div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] bg-[#c43228] rounded-3xl opacity-75 blur-xl pointer-events-none"></div>
+<!-- In-Game 3D Particle/Sparks simulation (pure decorative Roblox simulator vibe) -->
+<div class="absolute inset-0 pointer-events-none opacity-40">
+<div class="absolute top-1/4 left-1/3 w-3 h-3 bg-yellow-300 rounded-full blur-[1px]"></div>
+<div class="absolute top-1/3 right-1/4 w-4 h-4 bg-orange-400 rounded-full blur-[1px]"></div>
+<div class="absolute bottom-1/3 left-1/4 w-3 h-3 bg-yellow-200 rounded-full blur-[1px]"></div>
+</div>
+<!-- HUD Overlay Root (with 24px Safe-Area Margin) -->
+<div class="absolute inset-0 p-6 flex flex-col justify-between pointer-events-none z-10">
+<!-- TOP-CENTER STACK: Zone identity + Wall health (12px gap) -->
+<div class="w-full flex flex-col items-center gap-3 pt-1 pointer-events-auto">
+<!-- 1) Zone Banner: GOLD gradient pill, 3px black border, 10px radius, hard shadow, padding 8px 20px, label "Zone 3: Brick District" -->
+<div class="relative grad-gold border-[3px] border-black rounded-[10px] hard-shadow-pill px-5 py-2 overflow-hidden flex items-center justify-center">
+<div class="absolute inset-0 dot-texture pointer-events-none opacity-40"></div>
+<span class="relative z-10 text-[20px] font-[800] leading-none text-white text-outlined-black tracking-wide">
+            Zone 3: Brick District
+          </span>
+</div>
+<!-- 2) Wall HP Bar: 360px wide, 30px tall. Track #1E1E1E, 3px black border, 8px radius. Fill 24% RED gradient with dot texture -->
+<div class="relative w-[360px] h-[30px] bg-[#1E1E1E] border-[3px] border-black rounded-[8px] overflow-hidden hard-shadow-pill">
+<!-- 24% Fill bar -->
+<div class="h-full w-[24%] grad-red relative border-r-2 border-black/40">
+<div class="absolute inset-0 dot-texture opacity-50"></div>
+</div>
+<!-- Label centered over the whole bar: "1.2M / 5.0M HP", Baloo 2 800 16px white with 2px black outline -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<span class="text-[16px] font-[800] leading-none text-white text-outlined-black-sm tracking-wide">
+              1.2M / 5.0M HP
+            </span>
+</div>
+</div>
+</div>
+<!-- BOTTOM HUD CONTAINER: Left Chips & Right Launchers -->
+<div class="w-full flex items-end justify-between pointer-events-none pb-1">
+<!-- BOTTOM-LEFT: Vertical stack, 8px gap, two chips -->
+<div class="flex flex-col gap-2 items-start pointer-events-auto">
+<!-- Chip 1: Rebirth token button/chip -->
+<div class="flex items-center gap-2.5 px-3 py-1.5 rounded-[8px] bg-black/45 backdrop-blur-sm min-h-[36px] cursor-pointer">
+<div class="w-[26px] h-[26px] shrink-0 drop-shadow-[0_1.5px_0_rgba(0,0,0,0.9)] flex items-center justify-center">
+<svg class="w-full h-full" fill="none" viewbox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="hudRedToken" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#FF5277"></stop>
+<stop offset="50%" stop-color="#E82455"></stop>
+<stop offset="100%" stop-color="#C71542"></stop>
+</lineargradient>
+<lineargradient id="hudCyanToken" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#FFFFFF"></stop>
+<stop offset="60%" stop-color="#C5F6FB"></stop>
+<stop offset="100%" stop-color="#72D7E8"></stop>
+</lineargradient>
+</defs>
+<circle cx="50" cy="50" fill="#111" r="44" stroke="#000" stroke-width="4"></circle>
+<path d="M 12,54 C 14,76 34,92 56,92 C 78,92 90,78 92,62 C 86,65 74,68 62,64 C 44,58 36,46 48,34 C 32,38 18,44 12,54 Z" fill="url(#hudCyanToken)" stroke="#000000" stroke-linejoin="round" stroke-width="3"></path>
+<path d="M 88,46 C 86,24 66,8 44,8 C 22,8 10,22 8,38 C 14,35 26,32 38,36 C 56,42 64,54 52,66 C 68,62 82,56 88,46 Z" fill="url(#hudRedToken)" stroke="#000000" stroke-linejoin="round" stroke-width="3"></path>
+<path d="M 86,30 L 94,44 L 78,42 Z" fill="#E82455" stroke="#000000" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M 14,70 L 6,56 L 22,58 Z" fill="#72D7E8" stroke="#000000" stroke-linejoin="round" stroke-width="2.5"></path>
+<circle cx="50" cy="50" fill="#0E1626" r="7" stroke="#000000" stroke-width="2.5"></circle>
+</svg>
+</div>
+<span class="text-[18px] font-[800] leading-none text-white text-outlined-black-sm">12</span>
+</div>
+<!-- Chip 2: Green cash stack icon, "$86.6B" in #7CFC00 outlined -->
+<div class="flex items-center gap-2.5 px-3 py-1.5 rounded-[8px] bg-black/45 backdrop-blur-sm min-h-[36px]">
+<svg class="w-[22px] h-[22px] shrink-0 drop-shadow-[0_1.5px_0_rgba(0,0,0,0.9)]" fill="none" viewbox="0 0 24 24">
+<rect fill="#2E8B57" height="10" rx="2" stroke="#000" stroke-width="1.5" transform="rotate(-6 5 4)" width="15" x="5" y="4"></rect>
+<rect fill="#3ED400" height="11" rx="2" stroke="#000" stroke-width="1.8" width="16" x="3" y="8"></rect>
+<circle cx="11" cy="13.5" fill="#28A745" r="3" stroke="#000" stroke-width="1.2"></circle>
+<text fill="#FFFFFF" font-family="'Baloo 2', sans-serif" font-size="6" font-weight="800" text-anchor="middle" x="11" y="15">$</text>
+</svg>
+<span class="text-[18px] font-[800] leading-none text-[#7CFC00] text-outlined-black-sm">$86.6B</span>
+</div>
+</div>
+<!-- BOTTOM-RIGHT: Horizontal row, 12px gap, launcher buttons -->
+<div class="flex items-center gap-3 pointer-events-auto">
+<!-- 1) Upgrades Button -->
+<button aria-label="Upgrades" class="relative w-[72px] h-[72px] grad-lime border-[3px] border-black rounded-[10px] hard-shadow-btn flex items-center justify-center overflow-visible active:translate-y-[2px] transition-transform cursor-pointer" type="button">
+<div class="absolute inset-0 dot-texture opacity-30 rounded-[7px] pointer-events-none"></div>
+<svg class="w-[40px] h-[40px] drop-shadow-[0_2px_0_rgba(0,0,0,0.8)] relative z-10" fill="none" viewbox="0 0 40 40">
+<path d="M20 5L33 19H25V33H15V19H7L20 5Z" fill="#1B6E00" stroke="#000" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M20 9L29 18H23V30H17V18H11L20 9Z" fill="#7CFC00"></path>
+</svg>
+</button>
+<!-- 2) Hammers Button -->
+<button aria-label="Hammers" class="relative w-[72px] h-[72px] grad-periwinkle border-[3px] border-black rounded-[10px] hard-shadow-btn flex items-center justify-center overflow-visible active:translate-y-[2px] transition-transform cursor-pointer" type="button">
+<div class="absolute inset-0 dot-texture opacity-30 rounded-[7px] pointer-events-none"></div>
+<svg class="w-[40px] h-[40px] drop-shadow-[0_2px_0_rgba(0,0,0,0.8)] relative z-10" fill="none" viewbox="0 0 40 40">
+<rect fill="#8D5524" height="5.5" rx="2.5" stroke="#000" stroke-width="2.2" transform="rotate(-45 7 27)" width="22" x="7" y="27"></rect>
+<rect fill="#545B77" height="12" rx="3" stroke="#000" stroke-width="2.5" transform="rotate(-45 18 7)" width="16" x="18" y="7"></rect>
+<rect fill="#8A93BA" height="9" rx="2" transform="rotate(-45 18 7)" width="13" x="19.5" y="8.5"></rect>
+<line stroke="#FFFFFF" stroke-linecap="round" stroke-width="1.8" x1="22" x2="28" y1="12" y2="18"></line>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<!-- CENTERED MODAL OVERLAY: REBIRTH 12 MODAL -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none z-50 p-4">
+<div class="pointer-events-auto relative w-[560px] max-w-[94%] grad-charcoal border-[4px] border-black rounded-[12px] p-[14px] flex flex-col gap-3 overflow-hidden shadow-2xl" style="box-shadow: 0 6px 0 rgba(0, 0, 0, 0.55);">
+<!-- 1. Header (60px tall strip, MAGENTA gradient with dot texture, 3px black border, 10px radius) -->
+<div class="relative h-[60px] grad-magenta border-[3px] border-black rounded-[10px] px-3 py-2 flex items-center justify-between shrink-0 overflow-hidden hard-shadow-pill">
+<div class="absolute inset-0 dot-texture opacity-35 pointer-events-none"></div>
+<!-- Left: Rebirth Icon + Title -->
+<div class="relative z-10 flex items-center gap-3">
+<!-- 36px Rebirth Token Badge -->
+<div class="w-[38px] h-[38px] shrink-0 drop-shadow-[0_2px_0_rgba(0,0,0,0.85)] flex items-center justify-center">
+<svg class="w-full h-full" fill="none" viewbox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="modalRedGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#FF5277"></stop>
+<stop offset="50%" stop-color="#E82455"></stop>
+<stop offset="100%" stop-color="#C71542"></stop>
+</lineargradient>
+<lineargradient id="modalCyanGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#FFFFFF"></stop>
+<stop offset="60%" stop-color="#C5F6FB"></stop>
+<stop offset="100%" stop-color="#72D7E8"></stop>
+</lineargradient>
+</defs>
+<circle cx="50" cy="50" fill="#111" r="44" stroke="#000" stroke-width="4"></circle>
+<path d="M 12,54 C 14,76 34,92 56,92 C 78,92 90,78 92,62 C 86,65 74,68 62,64 C 44,58 36,46 48,34 C 32,38 18,44 12,54 Z" fill="url(#modalCyanGrad)" stroke="#000000" stroke-linejoin="round" stroke-width="3.2"></path>
+<path d="M 88,46 C 86,24 66,8 44,8 C 22,8 10,22 8,38 C 14,35 26,32 38,36 C 56,42 64,54 52,66 C 68,62 82,56 88,46 Z" fill="url(#modalRedGrad)" stroke="#000000" stroke-linejoin="round" stroke-width="3.2"></path>
+<path d="M 86,30 L 94,44 L 78,42 Z" fill="#E82455" stroke="#000000" stroke-linejoin="round" stroke-width="2.8"></path>
+<path d="M 14,70 L 6,56 L 22,58 Z" fill="#72D7E8" stroke="#000000" stroke-linejoin="round" stroke-width="2.8"></path>
+<circle cx="50" cy="50" fill="#0E1626" r="7" stroke="#000000" stroke-width="2.5"></circle>
+</svg>
+</div>
+<!-- Title: Rebirth 12 -->
+<span class="text-[28px] font-[800] leading-none text-white tracking-wide text-outlined-black">
+              Rebirth 12
+            </span>
+</div>
+<!-- Right: Close Button (48x48px RED gradient square, 3px border, 8px radius, white X) -->
+<button aria-label="Close" class="relative z-10 w-[48px] h-[48px] grad-red border-[3px] border-black rounded-[8px] flex items-center justify-center cursor-pointer active:translate-y-[2px] transition-transform shrink-0 hard-shadow-btn" type="button">
+<span class="text-[26px] font-[800] leading-none text-white text-outlined-black-sm">X</span>
+</button>
+</div>
+<!-- 2. Modal Body Stack (gap 12px) -->
+<div class="relative flex flex-col gap-3">
+<!-- Row 1: Column Headers ("Before:" / "After:") -->
+<div class="grid grid-cols-[1fr_36px_1fr] items-center text-center px-1 font-['Nunito'] font-[900] text-[18px] text-white">
+<div class="text-outlined-black-sm text-center">Before:</div>
+<div></div>
+<div class="text-outlined-black-sm text-center">After:</div>
+</div>
+<!-- Comparison Grid -->
+<div class="flex flex-col gap-2.5">
+<!-- Row 1: Strength Comparison -->
+<div class="grid grid-cols-[1fr_36px_1fr] items-center gap-2">
+<!-- Left Pill: 7x Strength -->
+<div class="relative h-[48px] grad-orange border-[3px] border-black rounded-[8px] hard-shadow-pill flex items-center justify-center overflow-hidden">
+<div class="absolute inset-0 dot-texture opacity-25 pointer-events-none"></div>
+<!-- Flexed arm watermark -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" fill="none" viewbox="0 0 200 48">
+<path d="M70 34C80 26 95 12 115 15C130 17 138 28 145 35C135 44 110 40 95 38Z" fill="#B24700" stroke="#000" stroke-width="4.5"></path>
+<circle cx="108" cy="22" fill="#B24700" r="10" stroke="#000" stroke-width="4"></circle>
+</svg>
+<span class="relative z-10 text-[20px] font-[800] leading-none text-white text-outlined-black-sm tracking-wide">
+                  7x Strength
+                </span>
+</div>
+<!-- Middle: Play Triangle Arrow -->
+<div class="flex items-center justify-center">
+<svg class="w-[28px] h-[28px] drop-shadow-[0_2px_0_rgba(0,0,0,0.85)]" fill="none" viewbox="0 0 28 28">
+<path d="M7 4L23 14L7 24Z" fill="#FFFFFF" stroke="#000000" stroke-linejoin="round" stroke-width="3"></path>
+</svg>
+</div>
+<!-- Right Pill: 7.5x Strength -->
+<div class="relative h-[48px] grad-orange border-[3px] border-black rounded-[8px] hard-shadow-pill flex items-center justify-center overflow-hidden">
+<div class="absolute inset-0 dot-texture opacity-25 pointer-events-none"></div>
+<!-- Flexed arm watermark -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" fill="none" viewbox="0 0 200 48">
+<path d="M70 34C80 26 95 12 115 15C130 17 138 28 145 35C135 44 110 40 95 38Z" fill="#B24700" stroke="#000" stroke-width="4.5"></path>
+<circle cx="108" cy="22" fill="#B24700" r="10" stroke="#000" stroke-width="4"></circle>
+</svg>
+<span class="relative z-10 text-[20px] font-[800] leading-none text-white text-outlined-black-sm tracking-wide">
+                  7.5x Strength
+                </span>
+</div>
+</div>
+<!-- Row 2: Cash Comparison -->
+<div class="grid grid-cols-[1fr_36px_1fr] items-center gap-2">
+<!-- Left Pill: 3.4x Cash -->
+<div class="relative h-[48px] grad-btn-green border-[3px] border-black rounded-[8px] hard-shadow-pill flex items-center justify-center overflow-hidden">
+<div class="absolute inset-0 dot-texture opacity-25 pointer-events-none"></div>
+<!-- Cash stack watermark -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" fill="none" viewbox="0 0 200 48">
+<rect fill="#0A3900" height="28" rx="5" stroke="#000" stroke-width="4" width="50" x="75" y="10"></rect>
+<circle cx="100" cy="24" r="7" stroke="#000" stroke-width="3"></circle>
+</svg>
+<span class="relative z-10 text-[20px] font-[800] leading-none text-white text-outlined-black-sm tracking-wide">
+                  3.4x Cash
+                </span>
+</div>
+<!-- Middle: Play Triangle Arrow -->
+<div class="flex items-center justify-center">
+<svg class="w-[28px] h-[28px] drop-shadow-[0_2px_0_rgba(0,0,0,0.85)]" fill="none" viewbox="0 0 28 28">
+<path d="M7 4L23 14L7 24Z" fill="#FFFFFF" stroke="#000000" stroke-linejoin="round" stroke-width="3"></path>
+</svg>
+</div>
+<!-- Right Pill: 3.6x Cash -->
+<div class="relative h-[48px] grad-btn-green border-[3px] border-black rounded-[8px] hard-shadow-pill flex items-center justify-center overflow-hidden">
+<div class="absolute inset-0 dot-texture opacity-25 pointer-events-none"></div>
+<!-- Cash stack watermark -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" fill="none" viewbox="0 0 200 48">
+<rect fill="#0A3900" height="28" rx="5" stroke="#000" stroke-width="4" width="50" x="75" y="10"></rect>
+<circle cx="100" cy="24" r="7" stroke="#000" stroke-width="3"></circle>
+</svg>
+<span class="relative z-10 text-[20px] font-[800] leading-none text-white text-outlined-black-sm tracking-wide">
+                  3.6x Cash
+                </span>
+</div>
+</div>
+</div>
+<!-- Warning Text: *Rebirth Resets your Strength* -->
+<div class="text-center py-0.5">
+<span class="font-['Nunito'] font-[900] text-[16px] text-[#FF1A1A] tracking-wide text-outlined-black-xs drop-shadow-[0_2px_0_rgba(0,0,0,0.9)]">
+              *Rebirth Resets your Strength*
+            </span>
+</div>
+<!-- Progress Bar: Level 294/325 (42px tall track, fill #1E1E1E, 3px border, 10px radius) -->
+<div class="relative w-full h-[42px] bg-[#1E1E1E] border-[3px] border-black rounded-[10px] overflow-hidden hard-shadow-pill">
+<div class="absolute inset-0 dot-texture opacity-25 pointer-events-none"></div>
+<!-- 90% Gold Fill Bar (approx 294/325) -->
+<div class="h-full w-[90%] grad-gold border-r-2 border-black/40 relative rounded-r-[6px] overflow-hidden">
+<div class="absolute inset-0 dot-texture opacity-40"></div>
+</div>
+<!-- Centered label -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<span class="text-[20px] font-[800] leading-none text-white text-outlined-black-sm tracking-wide">
+                Level: 294/325
+              </span>
+</div>
+</div>
+<!-- Action Buttons Row: 56px tall, 12px gap -->
+<div class="grid grid-cols-2 gap-3 pt-0.5">
+<!-- Left: Rebirth Button -->
+<button class="w-full h-[56px] grad-btn-green border-[3px] border-black rounded-[8px] flex items-center justify-center cursor-pointer active:translate-y-[2px] transition-transform overflow-hidden relative hard-shadow-btn" type="button">
+<div class="absolute inset-0 dot-texture opacity-30 pointer-events-none"></div>
+<span class="relative z-10 text-[24px] font-[800] leading-none text-white text-outlined-black tracking-wide">
+                Rebirth
+              </span>
+</button>
+<!-- Right: SKIP? Button -->
+<button class="w-full h-[56px] grad-magenta border-[3px] border-black rounded-[8px] flex items-center justify-center cursor-pointer active:translate-y-[2px] transition-transform overflow-hidden relative hard-shadow-btn" type="button">
+<div class="absolute inset-0 dot-texture opacity-30 pointer-events-none"></div>
+<span class="relative z-10 text-[24px] font-[800] leading-none text-white text-outlined-black tracking-wide">
+                SKIP?
+              </span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body></html>

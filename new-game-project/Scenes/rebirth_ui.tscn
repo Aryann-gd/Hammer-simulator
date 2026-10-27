@@ -1,0 +1,377 @@
+[gd_scene load_steps=10 format=3 uid="uid://c6rbui1234567"]
+
+[ext_resource type="Script" path="res://scripts/rebirth_ui.gd" id="1_rebirth_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/modal_charcoal.png" id="2_modal_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/header_magenta.png" id="3_header_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/rebirth_token_icon.png" id="4_token_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_red_square.png" id="5_red_btn"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_red_square_pressed.png" id="6_red_btn_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_orange.png" id="7_orange_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_green.png" id="8_green_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_green_pressed.png" id="9_green_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/level_track.png" id="10_track_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/level_fill_gold.png" id="11_fill_tex"]
+
+[node name="RebirthUI" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_rebirth_script")
+
+[node name="ModalControl" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="ModalControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="Panel" type="NinePatchRect" parent="ModalControl"]
+custom_minimum_size = Vector2(520, 390)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -195.0
+offset_right = 260.0
+offset_bottom = 195.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_modal_tex")
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 20
+
+[node name="Header" type="NinePatchRect" parent="ModalControl/Panel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 72.0
+grow_horizontal = 2
+texture = ExtResource("3_header_tex")
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 16
+
+[node name="HBox" type="HBoxContainer" parent="ModalControl/Panel/Header"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 12.0
+offset_top = -20.0
+offset_right = 320.0
+offset_bottom = 20.0
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="TokenIcon" type="TextureRect" parent="ModalControl/Panel/Header/HBox"]
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_token_tex")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="ModalControl/Panel/Header/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "Rebirth 1"
+
+[node name="CloseBtn" type="TextureButton" parent="ModalControl/Panel/Header"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -52.0
+offset_top = -22.0
+offset_right = -8.0
+offset_bottom = 22.0
+grow_horizontal = 0
+grow_vertical = 2
+texture_normal = ExtResource("5_red_btn")
+texture_pressed = ExtResource("6_red_btn_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="CloseLabel" type="Label" parent="ModalControl/Panel/Header/CloseBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "✕"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Content" type="VBoxContainer" parent="ModalControl/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 82.0
+offset_right = -18.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="ColHeaders" type="HBoxContainer" parent="ModalControl/Panel/Content"]
+layout_mode = 2
+
+[node name="BeforeHeader" type="Label" parent="ModalControl/Panel/Content/ColHeaders"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "Before:"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="ModalControl/Panel/Content/ColHeaders"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+
+[node name="AfterHeader" type="Label" parent="ModalControl/Panel/Content/ColHeaders"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "After:"
+horizontal_alignment = 1
+
+[node name="Grid" type="VBoxContainer" parent="ModalControl/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StrRow" type="HBoxContainer" parent="ModalControl/Panel/Content/Grid"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StrBeforePill" type="NinePatchRect" parent="ModalControl/Panel/Content/Grid/StrRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("7_orange_tex")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 14
+
+[node name="StrBeforeLabel" type="Label" parent="ModalControl/Panel/Content/Grid/StrRow/StrBeforePill"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+text = "1.00x Strength"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Arrow1" type="Label" parent="ModalControl/Panel/Content/Grid/StrRow"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "▶"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StrAfterPill" type="NinePatchRect" parent="ModalControl/Panel/Content/Grid/StrRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("7_orange_tex")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 14
+
+[node name="StrAfterLabel" type="Label" parent="ModalControl/Panel/Content/Grid/StrRow/StrAfterPill"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+text = "1.25x Strength"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CashRow" type="HBoxContainer" parent="ModalControl/Panel/Content/Grid"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CashBeforePill" type="NinePatchRect" parent="ModalControl/Panel/Content/Grid/CashRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("8_green_tex")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 14
+
+[node name="CashBeforeLabel" type="Label" parent="ModalControl/Panel/Content/Grid/CashRow/CashBeforePill"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+text = "1.00x Cash"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Arrow2" type="Label" parent="ModalControl/Panel/Content/Grid/CashRow"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "▶"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CashAfterPill" type="NinePatchRect" parent="ModalControl/Panel/Content/Grid/CashRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("8_green_tex")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 14
+
+[node name="CashAfterLabel" type="Label" parent="ModalControl/Panel/Content/Grid/CashRow/CashAfterPill"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+text = "1.25x Cash"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WarningLabel" type="Label" parent="ModalControl/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.15, 0.15, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 15
+text = "*Rebirth Resets your Strength & Coins*"
+horizontal_alignment = 1
+
+[node name="ProgressBar" type="TextureProgressBar" parent="ModalControl/Panel/Content"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+value = 40.0
+nine_patch_stretch = true
+stretch_margin_left = 10
+stretch_margin_top = 10
+stretch_margin_right = 10
+stretch_margin_bottom = 10
+texture_under = ExtResource("10_track_tex")
+texture_progress = ExtResource("11_fill_tex")
+
+[node name="ProgressLabel" type="Label" parent="ModalControl/Panel/Content/ProgressBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_y = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+text = "Strength: 0 / 500"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="ModalControl/Panel/Content"]
+layout_mode = 2
+alignment = 1
+
+[node name="RebirthBtn" type="TextureButton" parent="ModalControl/Panel/Content/Actions"]
+custom_minimum_size = Vector2(220, 52)
+layout_mode = 2
+texture_normal = ExtResource("8_green_tex")
+texture_pressed = ExtResource("9_green_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BtnLabel" type="Label" parent="ModalControl/Panel/Content/Actions/RebirthBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "Rebirth"
+horizontal_alignment = 1
+vertical_alignment = 1

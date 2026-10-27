@@ -1,14 +1,35 @@
 extends CanvasLayer
 
-## Shop UI script managing hammer upgrades, purchase validation,
-## dynamic item card rendering, and UI toggling.
+## Hammers & Upgrades Shop UI
+## Matches Google Stitch Hammers Modal (HUD Overlay 1):
+## - Chunky charcoal modal with periwinkle header strip
+## - Periwinkle tactile item cards with white hammer icon tiles
+## - High-contrast green Equip / Buy buttons with hard offset shadows
 
-@onready var modal_panel: Control = $ModalControl
-@onready var tab_hammers_btn: Button = get_node_or_null("ModalControl/Panel/Header/TabContainer/HammersTabBtn")
-@onready var tab_stamina_btn: Button = get_node_or_null("ModalControl/Panel/Header/TabContainer/StaminaTabBtn")
-@onready var close_btn: Button = get_node_or_null("ModalControl/Panel/Header/CloseBtn")
+@onready var modal_control: Control = $ModalControl
+@onready var close_btn: TextureButton = get_node_or_null("ModalControl/Panel/Header/CloseBtn")
 @onready var items_vbox: VBoxContainer = get_node_or_null("ModalControl/Panel/ScrollContainer/ItemsVBox")
 @onready var shop_coins_label: Label = get_node_or_null("ModalControl/Panel/Header/ShopCoinsLabel")
+
+const RARITIES = {
+	0: "Common",
+	1: "Common",
+	2: "Rare",
+	3: "Rare",
+	4: "Epic",
+	5: "Legendary",
+	6: "Mythic"
+}
+
+var btn_green_norm = preload("res://assets/ui/btn_green.png")
+var btn_green_press = preload("res://assets/ui/btn_green_pressed.png")
+var btn_disabled = preload("res://assets/ui/btn_disabled.png")
+var card_bg = preload("res://assets/ui/card_periwinkle.png")
+var white_tile_tex = preload("res://assets/ui/white_tile.png")
+var hammer_icon_tex = preload("res://assets/ui/icon_hammer.png")
+var muscle_icon_tex = preload("res://assets/ui/icon_muscle.png")
+
+var ui_font: Font = null
 
 
 func _ready() -> void:
@@ -16,23 +37,16 @@ func _ready() -> void:
 	if close_btn:
 		close_btn.pressed.connect(close_shop)
 
-	# Stamina tab removed
-	if tab_stamina_btn:
-		tab_stamina_btn.visible = false
+	if ResourceLoader.exists("res://assets/fonts/Baloo2-VariableFont_wght.ttf"):
+		ui_font = load("res://assets/fonts/Baloo2-VariableFont_wght.ttf")
+	elif ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
+		ui_font = load("res://assets/fonts/LilitaOne-Regular.ttf")
 
 	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
 		GlobalScript.coins_changed.connect(_on_coins_changed)
 		GlobalScript.hammer_changed.connect(func(_tier): _refresh_items())
 
-	# Apply authentic Roblox font to all Shop labels and buttons
-	var r_font = GlobalScript.roblox_font if "roblox_font" in GlobalScript and GlobalScript.roblox_font else null
-	if not r_font and ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
-		r_font = load("res://assets/fonts/LilitaOne-Regular.ttf")
-	if r_font:
-		for lbl in find_children("*", "Label", true, false):
-			lbl.add_theme_font_override("font", r_font)
-		for btn in find_children("*", "Button", true, false):
-			btn.add_theme_font_override("font", r_font)
+	_apply_font()
 
 
 func _input(event: InputEvent) -> void:
@@ -67,14 +81,13 @@ func _on_coins_changed(_val: int) -> void:
 
 func _update_coins() -> void:
 	if shop_coins_label:
-		shop_coins_label.text = "💰 %d Coins" % GlobalScript.coins
+		shop_coins_label.text = "$%s" % _format_number(GlobalScript.coins)
 
 
 func _refresh_items() -> void:
 	if not items_vbox:
 		return
 
-	# Clear previous items
 	for child in items_vbox.get_children():
 		child.queue_free()
 
@@ -88,77 +101,180 @@ func _populate_hammers() -> void:
 	for t in tiers:
 		var data = GlobalScript.HAMMER_DATA[t]
 		var card = _create_shop_card(
+			t,
 			data["name"],
-			"Multiplier: x%.0f Damage" % data["mult"],
+			RARITIES.get(t, "Common"),
+			int(data["mult"]),
 			data["cost"],
 			data["color"],
 			t <= GlobalScript.hammer_tier,
-			t == GlobalScript.hammer_tier,
-			func(): _buy_hammer(t)
+			t == GlobalScript.hammer_tier
 		)
 		items_vbox.add_child(card)
 
 
-func _create_shop_card(item_name: String, desc: String, cost: int, color_badge: Color, is_owned: bool, is_equipped: bool, buy_action: Callable) -> Control:
-	var panel = PanelContainer.new()
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.18, 0.2, 0.25, 0.9)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	panel.add_theme_stylebox_override("panel", style)
+func _create_shop_card(tier: int, item_name: String, rarity: String, mult: int, cost: int, color_badge: Color, is_owned: bool, is_equipped: bool) -> Control:
+	# Card NinePatch container
+	var card = NinePatchRect.new()
+	card.custom_minimum_size = Vector2(0, 80)
+	card.texture = card_bg
+	card.patch_margin_left = 12
+	card.patch_margin_top = 12
+	card.patch_margin_right = 12
+	card.patch_margin_bottom = 16
+
+	var margin = MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 10)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 12)
+	card.add_child(margin)
 
 	var hbox = HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 14)
-	panel.add_child(hbox)
+	hbox.add_theme_constant_override("separation", 12)
+	margin.add_child(hbox)
 
-	# Color indicator chip
-	var chip = ColorRect.new()
-	chip.custom_minimum_size = Vector2(28, 28)
-	chip.color = color_badge
-	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hbox.add_child(chip)
+	# 1. White tile with hammer icon
+	var tile = NinePatchRect.new()
+	tile.custom_minimum_size = Vector2(56, 56)
+	tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tile.texture = white_tile_tex
+	tile.patch_margin_left = 8
+	tile.patch_margin_top = 8
+	tile.patch_margin_right = 8
+	tile.patch_margin_bottom = 8
+	hbox.add_child(tile)
 
-	# Text info
+	var icon = TextureRect.new()
+	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	icon.texture = hammer_icon_tex
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.modulate = color_badge
+	tile.add_child(icon)
+
+	# 2. Text info column
 	var vbox = VBoxContainer.new()
 	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	vbox.add_theme_constant_override("separation", 2)
 	hbox.add_child(vbox)
 
-	var title_lbl = Label.new()
-	title_lbl.text = item_name
-	title_lbl.add_theme_font_size_override("font_size", 17)
-	title_lbl.add_theme_color_override("font_color", Color(1, 1, 1))
-	vbox.add_child(title_lbl)
+	var name_lbl = Label.new()
+	name_lbl.text = item_name
+	name_lbl.add_theme_font_size_override("font_size", 17)
+	name_lbl.add_theme_color_override("font_color", Color(1, 1, 1))
+	name_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	name_lbl.add_theme_constant_override("outline_size", 5)
+	if ui_font:
+		name_lbl.add_theme_font_override("font", ui_font)
+	vbox.add_child(name_lbl)
 
-	var desc_lbl = Label.new()
-	desc_lbl.text = desc
-	desc_lbl.add_theme_font_size_override("font_size", 13)
-	desc_lbl.add_theme_color_override("font_color", Color(0.75, 0.75, 0.8))
-	vbox.add_child(desc_lbl)
+	var sub_hbox = HBoxContainer.new()
+	sub_hbox.add_theme_constant_override("separation", 8)
+	vbox.add_child(sub_hbox)
 
-	# Action button
-	var btn = Button.new()
-	btn.custom_minimum_size = Vector2(110, 36)
+	var rarity_lbl = Label.new()
+	rarity_lbl.text = rarity
+	rarity_lbl.add_theme_font_size_override("font_size", 12)
+	rarity_lbl.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
+	rarity_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	rarity_lbl.add_theme_constant_override("outline_size", 4)
+	if ui_font:
+		rarity_lbl.add_theme_font_override("font", ui_font)
+	sub_hbox.add_child(rarity_lbl)
+
+	var boost_box = HBoxContainer.new()
+	boost_box.add_theme_constant_override("separation", 3)
+	sub_hbox.add_child(boost_box)
+
+	var muscle_icon = TextureRect.new()
+	muscle_icon.custom_minimum_size = Vector2(16, 16)
+	muscle_icon.texture = muscle_icon_tex
+	muscle_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	muscle_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	boost_box.add_child(muscle_icon)
+
+	var boost_lbl = Label.new()
+	boost_lbl.text = "+%dx" % mult
+	boost_lbl.add_theme_font_size_override("font_size", 14)
+	boost_lbl.add_theme_color_override("font_color", Color(1, 1, 1))
+	boost_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	boost_lbl.add_theme_constant_override("outline_size", 4)
+	if ui_font:
+		boost_lbl.add_theme_font_override("font", ui_font)
+	boost_box.add_child(boost_lbl)
+
+	# 3. Action button (Equipped / Equip / Buy)
+	var btn = TextureButton.new()
+	btn.custom_minimum_size = Vector2(104, 48)
 	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	btn.ignore_texture_size = true
+	btn.stretch_mode = TextureButton.STRETCH_SCALE
+
+	var btn_lbl = Label.new()
+	btn_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	btn_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	btn_lbl.add_theme_color_override("font_color", Color(1, 1, 1))
+	btn_lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	btn_lbl.add_theme_constant_override("shadow_offset_y", 2)
+	btn_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	btn_lbl.add_theme_constant_override("outline_size", 5)
+	btn_lbl.add_theme_font_size_override("font_size", 16)
+	if ui_font:
+		btn_lbl.add_theme_font_override("font", ui_font)
+	btn.add_child(btn_lbl)
 
 	if is_equipped:
-		btn.text = "Equipped"
+		btn.texture_normal = btn_disabled
 		btn.disabled = true
+		btn_lbl.text = "Equipped"
 	elif is_owned:
-		btn.text = "Owned"
-		btn.disabled = true
+		btn.texture_normal = btn_green_norm
+		btn.texture_pressed = btn_green_press
+		btn_lbl.text = "Equip"
+		btn.pressed.connect(func():
+			GlobalScript.hammer_tier = tier
+			GlobalScript.hammer_changed.emit(tier)
+			GlobalScript.save_game()
+			_refresh_items()
+		)
 	else:
-		btn.text = "💰 %d" % cost
-		btn.disabled = (GlobalScript.coins < cost)
-		btn.pressed.connect(buy_action)
+		var can_afford = GlobalScript.coins >= cost
+		if can_afford:
+			btn.texture_normal = btn_green_norm
+			btn.texture_pressed = btn_green_press
+			btn.disabled = false
+		else:
+			btn.texture_normal = btn_disabled
+			btn.disabled = true
+		btn_lbl.text = "💰 %s" % _format_number(cost)
+		btn.pressed.connect(func(): _buy_hammer(tier))
 
 	hbox.add_child(btn)
-	return panel
+	return card
 
 
 func _buy_hammer(tier: int) -> void:
 	if GlobalScript.buy_hammer_upgrade(tier):
 		_refresh_items()
 		_update_coins()
+
+
+func _apply_font() -> void:
+	if ui_font:
+		for lbl in find_children("*", "Label", true, false):
+			lbl.add_theme_font_override("font", ui_font)
+
+
+func _format_number(n: int) -> String:
+	if n >= 1000000000:
+		return "%.1fB" % (float(n) / 1000000000.0)
+	elif n >= 1000000:
+		return "%.1fM" % (float(n) / 1000000.0)
+	elif n >= 1000:
+		return "%.1fK" % (float(n) / 1000.0)
+	return str(n)

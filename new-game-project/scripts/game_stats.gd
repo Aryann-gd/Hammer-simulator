@@ -51,13 +51,13 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	# Passive treadmill strength gain
+	# Passive treadmill training (passive strength gain removed per rule: strength only upgrades via money purchases)
 	if is_on_treadmill and treadmill_rate > 0:
 		treadmill_timer += delta
 		if treadmill_timer >= 1.0:
 			treadmill_timer -= 1.0
-			var gain = int(treadmill_rate * get_rebirth_multiplier())
-			add_strength(gain)
+			var coin_gain = int(treadmill_rate * get_rebirth_multiplier())
+			add_coins(coin_gain)
 
 	# Auto-save check
 	auto_save_timer += delta
@@ -130,6 +130,19 @@ func buy_hammer_upgrade(tier: int) -> bool:
 		hammer_tier = tier
 		coins_changed.emit(coins)
 		hammer_changed.emit(hammer_tier)
+		stats_updated.emit()
+		save_game()
+		return true
+	return false
+
+
+## Buys permanent strength upgrade (+1 or +3) with money
+func buy_strength_upgrade(amount: int, cost: int) -> bool:
+	if coins >= cost and (amount == 1 or amount == 3):
+		coins -= cost
+		strength += amount
+		coins_changed.emit(coins)
+		strength_changed.emit(strength)
 		stats_updated.emit()
 		save_game()
 		return true

@@ -1,203 +1,498 @@
-[gd_scene load_steps=6 format=3 uid="uid://bwhd88p2y2xme"]
+[gd_scene load_steps=19 format=3 uid="uid://bwhd88p2y2xme"]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud_script"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.12, 0.14, 0.18, 0.85)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 14.0
-content_margin_top = 8.0
-content_margin_right = 14.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stamina_bg"]
-bg_color = Color(0.05, 0.15, 0.05, 0.8)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stamina_fill"]
-bg_color = Color(0.2, 0.85, 0.3, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[ext_resource type="Texture2D" path="res://assets/ui/banner_gold.png" id="2_banner_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/hp_track.png" id="3_hp_track"]
+[ext_resource type="Texture2D" path="res://assets/ui/hp_fill_red.png" id="4_hp_fill"]
+[ext_resource type="Texture2D" path="res://assets/ui/chip_bg.png" id="5_chip_bg"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_muscle.png" id="6_muscle_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/rebirth_token_icon.png" id="7_rebirth_token"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_cash.png" id="8_cash_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_trophy.png" id="9_trophy_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_hammer.png" id="10_hammer_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_orange.png" id="11_treadmill_bg"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_lime_square.png" id="12_lime_btn"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_lime_square_pressed.png" id="13_lime_btn_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_arrow_up.png" id="14_arrow_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_periwinkle_square.png" id="15_peri_btn"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_periwinkle_square_pressed.png" id="16_peri_btn_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_magenta_square.png" id="17_mag_btn"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_magenta_square_pressed.png" id="18_mag_btn_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_red_square.png" id="19_red_btn"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_red_square_pressed.png" id="20_red_btn_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_home.png" id="21_home_icon"]
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud_script")
 
-[node name="StatsContainer" type="VBoxContainer" parent="."]
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 260.0
-offset_bottom = 320.0
+[node name="SafeMargin" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="TopCenter" type="VBoxContainer" parent="SafeMargin"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="ZoneBanner" type="NinePatchRect" parent="SafeMargin/TopCenter"]
+custom_minimum_size = Vector2(260, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("2_banner_tex")
+patch_margin_left = 12
+patch_margin_top = 10
+patch_margin_right = 12
+patch_margin_bottom = 14
+
+[node name="ZoneLabel" type="Label" parent="SafeMargin/TopCenter/ZoneBanner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 19
+text = "Zone 1: Wood District"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WallHPBar" type="TextureProgressBar" parent="SafeMargin/TopCenter"]
+custom_minimum_size = Vector2(360, 28)
+layout_mode = 2
+size_flags_horizontal = 4
+value = 100.0
+nine_patch_stretch = true
+stretch_margin_left = 8
+stretch_margin_top = 8
+stretch_margin_right = 8
+stretch_margin_bottom = 8
+texture_under = ExtResource("3_hp_track")
+texture_progress = ExtResource("4_hp_fill")
+
+[node name="HPLabel" type="Label" parent="SafeMargin/TopCenter/WallHPBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_y = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 15
+text = "250 / 250 HP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomHUD" type="HBoxContainer" parent="SafeMargin"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+alignment = 1
+
+[node name="LeftStats" type="VBoxContainer" parent="SafeMargin/BottomHUD"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
 theme_override_constants/separation = 6
 
-[node name="StrengthCard" type="PanelContainer" parent="StatsContainer"]
+[node name="StrengthChip" type="NinePatchRect" parent="SafeMargin/BottomHUD/LeftStats"]
+custom_minimum_size = Vector2(140, 36)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+texture = ExtResource("5_chip_bg")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
 
-[node name="StrengthLabel" type="Label" parent="StatsContainer/StrengthCard"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 18
-text = "⚡ Strength: 0"
-
-[node name="CoinsCard" type="PanelContainer" parent="StatsContainer"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="CoinsLabel" type="Label" parent="StatsContainer/CoinsCard"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.3, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 18
-text = "💰 Coins: 0"
-
-[node name="WinsCard" type="PanelContainer" parent="StatsContainer"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="WinsLabel" type="Label" parent="StatsContainer/WinsCard"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.8, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 18
-text = "🏆 Wins: 0"
-
-[node name="RebirthsCard" type="PanelContainer" parent="StatsContainer"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="RebirthsLabel" type="Label" parent="StatsContainer/RebirthsCard"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.4, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 18
-text = "⭐ Rebirths: 0 (x1.0)"
-
-[node name="StaminaCard" type="PanelContainer" parent="StatsContainer"]
-visible = false
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="VBox" type="VBoxContainer" parent="StatsContainer/StaminaCard"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="StaminaLabel" type="Label" parent="StatsContainer/StaminaCard/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 1, 0.4, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 15
-text = "🔋 Stamina: 15 / 15"
-
-[node name="StaminaBar" type="ProgressBar" parent="StatsContainer/StaminaCard/VBox"]
-custom_minimum_size = Vector2(0, 12)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_stamina_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_stamina_fill")
-value = 100.0
-show_percentage = false
-
-[node name="HammerCard" type="PanelContainer" parent="StatsContainer"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="HBox" type="HBoxContainer" parent="StatsContainer/HammerCard"]
-layout_mode = 2
+[node name="HBox" type="HBoxContainer" parent="SafeMargin/BottomHUD/LeftStats/StrengthChip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation = 8
 
-[node name="HammerColorRect" type="ColorRect" parent="StatsContainer/HammerCard/HBox"]
-custom_minimum_size = Vector2(18, 18)
+[node name="Icon" type="TextureRect" parent="SafeMargin/BottomHUD/LeftStats/StrengthChip/HBox"]
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
-color = Color(0.48, 0.3, 0.16, 1)
+texture = ExtResource("6_muscle_icon")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="HammerLabel" type="Label" parent="StatsContainer/HammerCard/HBox"]
+[node name="StrengthLabel" type="Label" parent="SafeMargin/BottomHUD/LeftStats/StrengthChip/HBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.2, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "0"
+vertical_alignment = 1
+
+[node name="RebirthChip" type="NinePatchRect" parent="SafeMargin/BottomHUD/LeftStats"]
+custom_minimum_size = Vector2(140, 36)
+layout_mode = 2
+texture = ExtResource("5_chip_bg")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="HBox" type="HBoxContainer" parent="SafeMargin/BottomHUD/LeftStats/RebirthChip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="SafeMargin/BottomHUD/LeftStats/RebirthChip/HBox"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("7_rebirth_token")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RebirthLabel" type="Label" parent="SafeMargin/BottomHUD/LeftStats/RebirthChip/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "0"
+vertical_alignment = 1
+
+[node name="CoinsChip" type="NinePatchRect" parent="SafeMargin/BottomHUD/LeftStats"]
+custom_minimum_size = Vector2(140, 36)
+layout_mode = 2
+texture = ExtResource("5_chip_bg")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="HBox" type="HBoxContainer" parent="SafeMargin/BottomHUD/LeftStats/CoinsChip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="SafeMargin/BottomHUD/LeftStats/CoinsChip/HBox"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("8_cash_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CoinsLabel" type="Label" parent="SafeMargin/BottomHUD/LeftStats/CoinsChip/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.486, 0.988, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "$0"
+vertical_alignment = 1
+
+[node name="WinsChip" type="NinePatchRect" parent="SafeMargin/BottomHUD/LeftStats"]
+custom_minimum_size = Vector2(140, 36)
+layout_mode = 2
+texture = ExtResource("5_chip_bg")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="HBox" type="HBoxContainer" parent="SafeMargin/BottomHUD/LeftStats/WinsChip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="SafeMargin/BottomHUD/LeftStats/WinsChip/HBox"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("9_trophy_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WinsLabel" type="Label" parent="SafeMargin/BottomHUD/LeftStats/WinsChip/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.3, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "0"
+vertical_alignment = 1
+
+[node name="HammerChip" type="NinePatchRect" parent="SafeMargin/BottomHUD/LeftStats"]
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+texture = ExtResource("5_chip_bg")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="HBox" type="HBoxContainer" parent="SafeMargin/BottomHUD/LeftStats/HammerChip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="HammerIcon" type="TextureRect" parent="SafeMargin/BottomHUD/LeftStats/HammerChip/HBox"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("10_hammer_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HammerLabel" type="Label" parent="SafeMargin/BottomHUD/LeftStats/HammerChip/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 1
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 15
-text = "🔨 Wooden Hammer (x1)"
+theme_override_font_sizes/font_size = 14
+text = "Wood Hammer (x1)"
+vertical_alignment = 1
 
-[node name="RightContainer" type="VBoxContainer" parent="."]
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -170.0
-offset_top = -120.0
-offset_right = -16.0
-offset_bottom = 120.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_constants/separation = 12
-
-[node name="ReturnLobbyButton" type="Button" parent="RightContainer"]
-custom_minimum_size = Vector2(150, 48)
+[node name="BottomCenter" type="VBoxContainer" parent="SafeMargin/BottomHUD"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "🏠 Return to Lobby"
-
-[node name="RebirthButton" type="Button" parent="RightContainer"]
-custom_minimum_size = Vector2(150, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "⭐ Rebirth
-(500 Str)"
-
-[node name="ShopButton" type="Button" parent="RightContainer"]
-custom_minimum_size = Vector2(150, 48)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "🛒 Shop"
-
-[node name="BottomCenter" type="VBoxContainer" parent="."]
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -250.0
-offset_top = -90.0
-offset_right = 250.0
-offset_bottom = -16.0
-grow_horizontal = 2
-grow_vertical = 0
+size_flags_horizontal = 3
+size_flags_vertical = 8
+mouse_filter = 2
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="TreadmillBanner" type="PanelContainer" parent="BottomCenter"]
+[node name="TreadmillBanner" type="NinePatchRect" parent="SafeMargin/BottomHUD/BottomCenter"]
 visible = false
+custom_minimum_size = Vector2(300, 36)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+size_flags_horizontal = 4
+texture = ExtResource("11_treadmill_bg")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 12
 
-[node name="TreadmillLabel" type="Label" parent="BottomCenter/TreadmillBanner"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.8, 1, 1)
+[node name="TreadmillLabel" type="Label" parent="SafeMargin/BottomHUD/BottomCenter/TreadmillBanner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 1
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 15
 text = "🏃 Treadmill Active: +3 Strength/s"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="InstructionLabel" type="Label" parent="BottomCenter"]
+[node name="InstructionLabel" type="Label" parent="SafeMargin/BottomHUD/BottomCenter"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.9)
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "🖱️ Left-Click: Slash Walls | [E] Shop | WASD: Move"
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RightLaunchers" type="HBoxContainer" parent="SafeMargin/BottomHUD"]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_constants/separation = 10
+
+[node name="UpgradesBtn" type="TextureButton" parent="SafeMargin/BottomHUD/RightLaunchers"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+texture_normal = ExtResource("12_lime_btn")
+texture_pressed = ExtResource("13_lime_btn_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Icon" type="TextureRect" parent="SafeMargin/BottomHUD/RightLaunchers/UpgradesBtn"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -19.0
+offset_top = -21.0
+offset_right = 19.0
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("14_arrow_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HammersBtn" type="TextureButton" parent="SafeMargin/BottomHUD/RightLaunchers"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+texture_normal = ExtResource("15_peri_btn")
+texture_pressed = ExtResource("16_peri_btn_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Icon" type="TextureRect" parent="SafeMargin/BottomHUD/RightLaunchers/HammersBtn"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -19.0
+offset_top = -21.0
+offset_right = 19.0
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("10_hammer_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RebirthBtn" type="TextureButton" parent="SafeMargin/BottomHUD/RightLaunchers"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+texture_normal = ExtResource("17_mag_btn")
+texture_pressed = ExtResource("18_mag_btn_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Icon" type="TextureRect" parent="SafeMargin/BottomHUD/RightLaunchers/RebirthBtn"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -19.0
+offset_top = -21.0
+offset_right = 19.0
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("7_rebirth_token")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Badge" type="ColorRect" parent="SafeMargin/BottomHUD/RightLaunchers/RebirthBtn"]
+visible = false
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -16.0
+offset_top = -4.0
+offset_right = 2.0
+offset_bottom = 14.0
+grow_horizontal = 0
+mouse_filter = 2
+color = Color(1, 0.85, 0, 1)
+
+[node name="BadgeLabel" type="Label" parent="SafeMargin/BottomHUD/RightLaunchers/RebirthBtn/Badge"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 12
+text = "!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ReturnLobbyBtn" type="TextureButton" parent="SafeMargin/BottomHUD/RightLaunchers"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+texture_normal = ExtResource("19_red_btn")
+texture_pressed = ExtResource("20_red_btn_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Icon" type="TextureRect" parent="SafeMargin/BottomHUD/RightLaunchers/ReturnLobbyBtn"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -18.0
+offset_top = -20.0
+offset_right = 18.0
+offset_bottom = 16.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("21_home_icon")
+expand_mode = 1
+stretch_mode = 5
+
