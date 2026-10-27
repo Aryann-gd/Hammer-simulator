@@ -1,6 +1,0 @@
-<svg viewBox="0 0 40 40" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="7" y="27" width="22" height="5.5" rx="2.5" transform="rotate(-45 7 27)" fill="#8D5524" stroke="#000" stroke-width="2.5"/>
-  <rect x="18" y="7" width="16" height="12" rx="3" transform="rotate(-45 18 7)" fill="#545B77" stroke="#000" stroke-width="2.5"/>
-  <rect x="19.5" y="8.5" width="13" height="9" rx="2" transform="rotate(-45 18 7)" fill="#8A93BA"/>
-  <line x1="22" y1="12" x2="28" y2="18" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-</svg>

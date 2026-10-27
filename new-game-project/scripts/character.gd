@@ -45,6 +45,15 @@ func _ready() -> void:
 		animPlayer = find_child("AnimationPlayer", true, false)
 
 	if animPlayer:
+		for base_name in ["idle", "walk", "slash", "bat_slash"]:
+			if not animPlayer.has_animation(base_name):
+				for anim_name in animPlayer.get_animation_list():
+					if anim_name.begins_with(base_name):
+						var anim = animPlayer.get_animation(anim_name)
+						var lib = animPlayer.get_animation_library("")
+						if lib:
+							lib.add_animation(base_name, anim)
+						break
 		_play_anim("idle")
 		if not animPlayer.animation_finished.is_connected(_on_animation_finished):
 			animPlayer.animation_finished.connect(_on_animation_finished)
@@ -73,7 +82,8 @@ func _ready() -> void:
 
 				var socket = Marker3D.new()
 				socket.name = "HammerSocket"
-				socket.position = Vector3(0, 0, 0)
+				socket.position = Vector3(0, -0.02, 0.02)
+				socket.rotation_degrees = Vector3(0, 180, 0)
 				bone_att.add_child(socket)
 				hammer_socket = socket
 
@@ -113,6 +123,13 @@ func _update_equipped_visual() -> void:
 			var weapon_scene = load(path)
 			if weapon_scene:
 				var inst = weapon_scene.instantiate()
+				if equipped_weapon == "bat":
+					inst.position = Vector3(0, 0, 0)
+					inst.rotation_degrees = Vector3(0, 0, 0)
+				else:
+					# For hammers: shift handle down into palm
+					inst.position = Vector3(0, 0, -0.22)
+					inst.rotation_degrees = Vector3(0, 0, 0)
 				hammer_socket.add_child(inst)
 				current_hammer_node = inst
 		return
@@ -211,13 +228,12 @@ func _get_camera_relative_direction() -> Vector3:
 
 
 func _update_animations() -> void:
-	# Active training on rock: continuous hammer swings!
+	# Active training on rock: continuous hammer/bat swings!
 	if on_treadmill and velocity.length() <= 0.2:
 		if not is_slashing:
 			is_slashing = true
-			if animPlayer:
-				animPlayer.stop()
-				animPlayer.play("slash")
+			var anim_to_play = "bat_slash" if equipped_weapon == "bat" else "slash"
+			_play_anim(anim_to_play)
 			if swing_sound:
 				swing_sound.play()
 		_set_walking_sound(false)
@@ -228,12 +244,10 @@ func _update_animations() -> void:
 		return
 
 	if velocity.length() > 0.2:
-		if animPlayer and animPlayer.current_animation != "walk":
-			animPlayer.play("walk")
+		_play_anim("walk")
 		_set_walking_sound(true)
 	else:
-		if animPlayer and animPlayer.current_animation != "idle":
-			animPlayer.play("idle")
+		_play_anim("idle")
 		_set_walking_sound(false)
 
 
@@ -352,6 +366,9 @@ func find_player_in_front() -> Node:
 ## Finds the nearest active wall within reach in front of the player
 func find_wall_in_front() -> Node:
 	var forward = transform.basis.z.normalized()
+	if camera_node:
+		var cam_yaw = camera_node.global_rotation.y
+		forward = Vector3(sin(cam_yaw), 0, cos(cam_yaw)).normalized()
 	var best_wall: Node = null
 	var min_distance: float = 4.2
 
