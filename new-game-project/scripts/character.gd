@@ -126,44 +126,13 @@ func equip_weapon(weapon_type: String) -> void:
 func setup_animation_tree() -> void:
 	if not animPlayer:
 		return
-	animTree = get_node_or_null("CombatAnimationTree")
-	if not animTree:
-		animTree = AnimationTree.new()
-		animTree.name = "CombatAnimationTree"
-		add_child(animTree)
-		animTree.anim_player = animTree.get_path_to(animPlayer)
-
-		var blend_tree = AnimationNodeBlendTree.new()
-
-		var base_anim = AnimationNodeAnimation.new()
-		base_anim.animation = "bat_hold"
-		blend_tree.add_node("BaseLocomotion", base_anim)
-
-		var swing_anim = AnimationNodeAnimation.new()
-		swing_anim.animation = "bat_swing"
-		swing_anim.play_mode = AnimationNodeAnimation.PLAY_MODE_FORWARD
-		blend_tree.add_node("SwingAnim", swing_anim)
-
-		var oneshot = AnimationNodeOneShot.new()
-		oneshot.filter_enabled = true
-		oneshot.fadein_time = 0.04
-		oneshot.fadeout_time = 0.08
-
-		# Filter upper body bones so lower body can move while swinging
-		for b in ["Torso", "RightArm", "RightHand", "LeftArm", "Head"]:
-			oneshot.set_filter_path("RobloxArmature/Skeleton3D:" + b, true)
-			oneshot.set_filter_path("Skeleton3D:" + b, true)
-
-		blend_tree.add_node("OneShot", oneshot)
-		blend_tree.connect_node("OneShot", 0, "BaseLocomotion")
-		blend_tree.connect_node("OneShot", 1, "SwingAnim")
-		blend_tree.connect_node("output", 0, "OneShot")
-
-		animTree.tree_root = blend_tree
-		animTree.active = true
+	var old_tree = get_node_or_null("CombatAnimationTree")
+	if old_tree:
+		old_tree.queue_free()
+	animTree = null
 
 	if combat_fighter:
-		combat_fighter.anim_tree = animTree
+		combat_fighter.anim_player = animPlayer
 
 
 func _update_equipped_visual() -> void:
@@ -310,25 +279,17 @@ func _update_animations() -> void:
 		# Let slash animation play through
 		return
 
-	if combat_fighter and combat_fighter.is_swinging and not animTree:
+	if combat_fighter and combat_fighter.is_swinging:
 		return
 
-	var base_loco = "idle"
+	var base_loco = "bat_hold" if equipped_weapon == "bat" else "idle"
 	if velocity.length() > 0.2:
 		base_loco = "walk"
 		_set_walking_sound(true)
 	else:
-		base_loco = "bat_hold"
 		_set_walking_sound(false)
 
-	if animTree and animTree.active:
-		var bt = animTree.tree_root as AnimationNodeBlendTree
-		if bt:
-			var base_node = bt.get_node("BaseLocomotion") as AnimationNodeAnimation
-			if base_node and base_node.animation != base_loco:
-				base_node.animation = base_loco
-	else:
-		_play_anim(base_loco)
+	_play_anim(base_loco)
 
 
 func _set_walking_sound(play_snd: bool) -> void:
@@ -339,7 +300,7 @@ func _set_walking_sound(play_snd: bool) -> void:
 			walk_audio.stop()
 
 
-func _play_anim(anim_name: String, backwards: bool = false) -> void:
+func _play_anim(anim_name: String, backwards: bool = false, custom_blend: float = 0.15) -> void:
 	if not animPlayer:
 		return
 	var target_name = anim_name
@@ -350,10 +311,11 @@ func _play_anim(anim_name: String, backwards: bool = false) -> void:
 			target_name = anim_name + "_Armature"
 
 	if animPlayer.has_animation(target_name):
-		if backwards:
-			animPlayer.play_backwards(target_name)
-		else:
-			animPlayer.play(target_name)
+		if animPlayer.current_animation != target_name or not animPlayer.is_playing():
+			if backwards:
+				animPlayer.play_backwards(target_name)
+			else:
+				animPlayer.play(target_name, custom_blend)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -392,17 +354,9 @@ func try_slash() -> void:
 	slash_cooldown_timer = 0.3 if equipped_weapon == "bat" else GlobalScript.slash_cooldown
 	var anim_to_play = "bat_swing"
 	
-	if animTree and animTree.active:
-		var bt = animTree.tree_root as AnimationNodeBlendTree
-		if bt:
-			var swing_node = bt.get_node("SwingAnim") as AnimationNodeAnimation
-			if swing_node:
-				swing_node.animation = anim_to_play
-				swing_node.play_mode = AnimationNodeAnimation.PLAY_MODE_FORWARD
-		animTree.set("parameters/OneShot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-	elif animPlayer:
+	if animPlayer:
 		animPlayer.stop()
-		_play_anim(anim_to_play, false)
+		_play_anim(anim_to_play, false, 0.05)
 
 	# Dynamic pitch variation for snappy swing sound
 	if swing_sound:
@@ -502,11 +456,11 @@ func find_wall_in_front() -> Node:
 func _on_animation_finished(anim_name: StringName) -> void:
 	if "swing" in str(anim_name) or "slash" in str(anim_name):
 		is_slashing = false
-		# If still stationary on the training rock, loop the hammering strike in reverse!
+		# If still stationary on the training rock, loop the hammering strike
 		if on_treadmill and velocity.length() <= 0.2:
 			is_slashing = true
 			var anim_to_play = "bat_swing"
-			_play_anim(anim_to_play, true)
+			_play_anim(anim_to_play, false)
 			if swing_sound:
 				swing_sound.play()
 
@@ -518,7 +472,7 @@ func start_training(rock: Node3D) -> void:
 	if not is_slashing:
 		is_slashing = true
 		var anim_to_play = "bat_swing"
-		_play_anim(anim_to_play, true)
+		_play_anim(anim_to_play, false)
 		if swing_sound:
 			swing_sound.play()
 
