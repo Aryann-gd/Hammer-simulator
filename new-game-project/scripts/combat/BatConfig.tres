@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_bat_cfg")
 launch_speed_horizontal_multiplier = 3.0
-launch_speed_vertical_multiplier = 1.5
+launch_speed_vertical_multiplier = 2.0
 gravity_multiplier = 1.0
 launch_angle_min_deg = 35.0
 launch_angle_max_deg = 45.0

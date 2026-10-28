@@ -12,6 +12,7 @@ var swing_sound: AudioStreamPlayer3D = null
 
 var SPEED: float = 4.5
 @export var ROTATION_SPEED: float = 8.0
+@export var JUMP_VELOCITY: float = 6.8
 
 var on_treadmill: bool = false
 var is_slashing: bool = false
@@ -63,7 +64,7 @@ func _ready() -> void:
 						break
 
 		# Setup linear loop modes for continuous animations
-		for loop_anim in ["idle", "walk", "bat_hold", "hit_launched"]:
+		for loop_anim in ["idle", "walk", "bat_hold", "hit_launched", "jump"]:
 			if animPlayer.has_animation(loop_anim):
 				var a = animPlayer.get_animation(loop_anim)
 				a.loop_mode = Animation.LOOP_LINEAR
@@ -200,6 +201,11 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
+	# Jump handling
+	if is_on_floor() and not is_slashing:
+		if Input.is_action_just_pressed("ui_accept"):
+			velocity.y = JUMP_VELOCITY
+
 	# Movement
 	var move_dir: Vector3 = _get_camera_relative_direction()
 	if move_dir.length() > 0.05:
@@ -282,6 +288,12 @@ func _update_animations() -> void:
 	if combat_fighter and combat_fighter.is_swinging:
 		return
 
+	# Airborne / Jumping animation
+	if not is_on_floor():
+		_set_walking_sound(false)
+		_play_anim("jump")
+		return
+
 	var base_loco = "bat_hold" if equipped_weapon == "bat" else "idle"
 	if velocity.length() > 0.2:
 		base_loco = "walk"
@@ -319,6 +331,11 @@ func _play_anim(anim_name: String, backwards: bool = false, custom_blend: float 
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Jump input on Spacebar
+	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_SPACE or event.physical_keycode == KEY_SPACE):
+		if is_on_floor() and not is_slashing:
+			velocity.y = JUMP_VELOCITY
+
 	# Weapon Switching: 1 for Hammer, 2 or B for Baseball Bat
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_1:
@@ -482,7 +499,7 @@ func stop_training(_rock: Node3D = null) -> void:
 	current_training_rock = null
 	is_slashing = false
 	if animPlayer:
-		_play_anim("idle")
+		_play_anim("bat_hold" if equipped_weapon == "bat" else "idle")
 
 
 func treadmill_enter(body: Node) -> void:
@@ -496,7 +513,7 @@ func treadmill_exit(body: Node) -> void:
 		current_training_rock = null
 		is_slashing = false
 		if animPlayer:
-			_play_anim("idle")
+			_play_anim("bat_hold" if equipped_weapon == "bat" else "idle")
 
 
 func _setup_character_face() -> void:

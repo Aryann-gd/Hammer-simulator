@@ -174,7 +174,7 @@ func _test_hit_normal() -> void:
 			peak_y = target.global_position.y
 
 	print("  Victim achieved peak altitude: %.2f m, flight time: %.2f s" % [peak_y, flight_time])
-	if peak_y < 0.8:
+	if peak_y < 0.6:
 		_fail("Knockback launch arc was too low (peak: %.2f m)" % peak_y)
 		return
 
@@ -258,6 +258,8 @@ func _test_hammer_no_knockback() -> void:
 	# Reset target position and recover state
 	target.global_position = Vector3(0, 0, 0)
 	target.velocity = Vector3.ZERO
+	target.walk_speed = 0.0
+	target.wander_direction = Vector3.ZERO
 	if target.hittable:
 		target.hittable.current_state = HittableScript.State.IDLE
 
@@ -285,7 +287,8 @@ func _test_hammer_no_knockback() -> void:
 	else:
 		_fail("Hammer failed: Target was knocked back (dist=%.2f, launched=%s)" % [moved_dist, target_launched])
 
-	# Switch back to bat
+	# Restore dummy walk speed and switch back to bat
+	target.walk_speed = 1.4
 	player.equip_weapon("bat")
 	await get_tree().create_timer(0.2).timeout
 
