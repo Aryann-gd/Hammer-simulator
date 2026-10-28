@@ -334,5 +334,23 @@
     "seen": 1793099208.2402134,
     "ast_hash": "70b65d1b64c4d0b204aa34187d255c70",
     "semantic_hash": ""
+  },
+  "new-game-project/assets/models/roblox_character_Image_0.png": {
+    "mtime": 1793160625.6006289,
+    "seen": 1793161626.5905685,
+    "ast_hash": "70b65d1b64c4d0b204aa34187d255c70",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/sounds/hit_bonk.wav": {
+    "mtime": 1793160613.1711934,
+    "seen": 1793161626.5905685,
+    "ast_hash": "d70a48956b43b7c1a6bcbe37779fa95b",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/sounds/swing_whoosh.wav": {
+    "mtime": 1793160613.0745862,
+    "seen": 1793161626.5905685,
+    "ast_hash": "bca5c7274e5e5ba125abec494171cec7",
+    "semantic_hash": ""
   }
 }

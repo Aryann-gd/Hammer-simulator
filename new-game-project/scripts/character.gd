@@ -17,11 +17,18 @@ var on_treadmill: bool = false
 var is_slashing: bool = false
 var slash_cooldown_timer: float = 0.0
 
+const HittableScript = preload("res://scripts/combat/hittable.gd")
+const CombatFighterScript = preload("res://scripts/combat/combat_fighter.gd")
+
 var hammer_socket: Node3D = null
 var current_hammer_node: Node3D = null
 var hammer_mesh: MeshInstance3D = null
 
-var equipped_weapon: String = "hammer" # "hammer" or "bat"
+@onready var hittable = get_node_or_null("Hittable")
+@onready var combat_fighter = get_node_or_null("CombatFighter")
+var animTree: AnimationTree = null
+
+var equipped_weapon: String = "bat" # "hammer" or "bat" (default to bat for combat)
 const BAT_MODEL_PATH = "res://assets/models/weapons/baseball_bat.glb"
 
 const HAMMER_MODELS = {
@@ -45,7 +52,7 @@ func _ready() -> void:
 		animPlayer = find_child("AnimationPlayer", true, false)
 
 	if animPlayer:
-		for base_name in ["idle", "walk", "slash", "bat_slash"]:
+		for base_name in ["idle", "walk", "slash", "bat_slash", "bat_hold", "bat_swing", "bat_swing_alt", "hit_launched", "get_up"]:
 			if not animPlayer.has_animation(base_name):
 				for anim_name in animPlayer.get_animation_list():
 					if anim_name.begins_with(base_name):
@@ -54,7 +61,15 @@ func _ready() -> void:
 						if lib:
 							lib.add_animation(base_name, anim)
 						break
-		_play_anim("idle")
+
+		# Setup linear loop modes for continuous animations
+		for loop_anim in ["idle", "walk", "bat_hold", "hit_launched"]:
+			if animPlayer.has_animation(loop_anim):
+				var a = animPlayer.get_animation(loop_anim)
+				a.loop_mode = Animation.LOOP_LINEAR
+
+		setup_animation_tree()
+		_play_anim("bat_hold" if equipped_weapon == "bat" else "idle")
 		if not animPlayer.animation_finished.is_connected(_on_animation_finished):
 			animPlayer.animation_finished.connect(_on_animation_finished)
 
@@ -108,6 +123,49 @@ func equip_weapon(weapon_type: String) -> void:
 		GlobalScript.request_floating_text("Equipped: %s" % weapon_name, global_position + Vector3(0, 2.2, 0), Color(1.0, 0.9, 0.3))
 
 
+func setup_animation_tree() -> void:
+	if not animPlayer:
+		return
+	animTree = get_node_or_null("CombatAnimationTree")
+	if not animTree:
+		animTree = AnimationTree.new()
+		animTree.name = "CombatAnimationTree"
+		add_child(animTree)
+		animTree.anim_player = animTree.get_path_to(animPlayer)
+
+		var blend_tree = AnimationNodeBlendTree.new()
+
+		var base_anim = AnimationNodeAnimation.new()
+		base_anim.animation = "bat_hold"
+		blend_tree.add_node("BaseLocomotion", base_anim)
+
+		var swing_anim = AnimationNodeAnimation.new()
+		swing_anim.animation = "bat_swing"
+		swing_anim.play_mode = AnimationNodeAnimation.PLAY_MODE_BACKWARD
+		blend_tree.add_node("SwingAnim", swing_anim)
+
+		var oneshot = AnimationNodeOneShot.new()
+		oneshot.filter_enabled = true
+		oneshot.fadein_time = 0.04
+		oneshot.fadeout_time = 0.08
+
+		# Filter upper body bones so lower body can move while swinging
+		for b in ["Torso", "RightArm", "RightHand", "LeftArm", "Head"]:
+			oneshot.set_filter_path("RobloxArmature/Skeleton3D:" + b, true)
+			oneshot.set_filter_path("Skeleton3D:" + b, true)
+
+		blend_tree.add_node("OneShot", oneshot)
+		blend_tree.connect_node("OneShot", 0, "BaseLocomotion")
+		blend_tree.connect_node("OneShot", 1, "SwingAnim")
+		blend_tree.connect_node("output", 0, "OneShot")
+
+		animTree.tree_root = blend_tree
+		animTree.active = true
+
+	if combat_fighter:
+		combat_fighter.anim_tree = animTree
+
+
 func _update_equipped_visual() -> void:
 	if hammer_socket:
 		for child in hammer_socket.get_children():
@@ -124,12 +182,12 @@ func _update_equipped_visual() -> void:
 			if weapon_scene:
 				var inst = weapon_scene.instantiate()
 				if equipped_weapon == "bat":
-					inst.position = Vector3(0, 0, 0)
-					inst.rotation_degrees = Vector3(0, 0, 0)
+					inst.position = Vector3(0, 0, -0.05)
+					inst.rotation_degrees = Vector3(65, 0, 5)
 				else:
-					# For hammers: shift handle down into palm
-					inst.position = Vector3(0, 0, -0.22)
-					inst.rotation_degrees = Vector3(0, 0, 0)
+					# For hammers: position and rotation identical to the baseball bat
+					inst.position = Vector3(0, 0, -0.05)
+					inst.rotation_degrees = Vector3(65, 0, 5)
 				hammer_socket.add_child(inst)
 				current_hammer_node = inst
 		return
@@ -159,6 +217,11 @@ var current_training_rock: Node3D = null
 
 
 func _physics_process(delta: float) -> void:
+	# If launched or recovering, Hittable handles movement and user controls are locked
+	if hittable and hittable.current_state in [HittableScript.State.LAUNCHED, HittableScript.State.RECOVERING]:
+		move_and_slide()
+		return
+
 	# Cooldown timers
 	if slash_cooldown_timer > 0.0:
 		slash_cooldown_timer -= delta
@@ -232,23 +295,39 @@ func _update_animations() -> void:
 	if on_treadmill and velocity.length() <= 0.2:
 		if not is_slashing:
 			is_slashing = true
-			var anim_to_play = "bat_slash" if equipped_weapon == "bat" else "slash"
-			_play_anim(anim_to_play)
+			var anim_to_play = "bat_swing"
+			_play_anim(anim_to_play, true)
 			if swing_sound:
 				swing_sound.play()
 		_set_walking_sound(false)
+		return
+
+	if hittable and hittable.current_state in [HittableScript.State.LAUNCHED, HittableScript.State.RECOVERING]:
 		return
 
 	if is_slashing:
 		# Let slash animation play through
 		return
 
+	if combat_fighter and combat_fighter.is_swinging and not animTree:
+		return
+
+	var base_loco = "idle"
 	if velocity.length() > 0.2:
-		_play_anim("walk")
+		base_loco = "walk"
 		_set_walking_sound(true)
 	else:
-		_play_anim("idle")
+		base_loco = "bat_hold"
 		_set_walking_sound(false)
+
+	if animTree and animTree.active:
+		var bt = animTree.tree_root as AnimationNodeBlendTree
+		if bt:
+			var base_node = bt.get_node("BaseLocomotion") as AnimationNodeAnimation
+			if base_node and base_node.animation != base_loco:
+				base_node.animation = base_loco
+	else:
+		_play_anim(base_loco)
 
 
 func _set_walking_sound(play_snd: bool) -> void:
@@ -259,15 +338,21 @@ func _set_walking_sound(play_snd: bool) -> void:
 			walk_audio.stop()
 
 
-func _play_anim(anim_name: String) -> void:
+func _play_anim(anim_name: String, backwards: bool = false) -> void:
 	if not animPlayer:
 		return
-	if animPlayer.has_animation(anim_name):
-		animPlayer.play(anim_name)
-	elif animPlayer.has_animation(anim_name + "_RobloxArmature"):
-		animPlayer.play(anim_name + "_RobloxArmature")
-	elif animPlayer.has_animation(anim_name + "_Armature"):
-		animPlayer.play(anim_name + "_Armature")
+	var target_name = anim_name
+	if not animPlayer.has_animation(target_name):
+		if animPlayer.has_animation(anim_name + "_RobloxArmature"):
+			target_name = anim_name + "_RobloxArmature"
+		elif animPlayer.has_animation(anim_name + "_Armature"):
+			target_name = anim_name + "_Armature"
+
+	if animPlayer.has_animation(target_name):
+		if backwards:
+			animPlayer.play_backwards(target_name)
+		else:
+			animPlayer.play(target_name)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -278,11 +363,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_2 or event.keycode == KEY_B:
 			equip_weapon("bat")
 
-	# Slash input on Left Mouse Button or custom slash action
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		try_slash()
-	elif InputMap.has_action("slash") and event.is_action_pressed("slash"):
-		try_slash()
+	# Slash / Bat swing input on Left Mouse Button or custom slash action
+	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed) or (InputMap.has_action("slash") and event.is_action_pressed("slash")):
+		if equipped_weapon == "bat" and combat_fighter:
+			combat_fighter.request_swing()
+		else:
+			try_slash()
 
 	# E key shop toggle fallback
 	if event is InputEventKey and (event.keycode == KEY_E or event.physical_keycode == KEY_E) and event.pressed and not event.echo:
@@ -302,13 +388,13 @@ func try_slash() -> void:
 		return
 
 	is_slashing = true
-	# Steal a Brainrot style: bat swings are lightning-fast and responsive (0.3s)
+	# Reversed bat_swing animation applied for hammering
 	slash_cooldown_timer = 0.3 if equipped_weapon == "bat" else GlobalScript.slash_cooldown
-	var anim_to_play = "bat_slash" if equipped_weapon == "bat" else "slash"
+	var anim_to_play = "bat_swing"
 	
 	if animPlayer:
 		animPlayer.stop()
-	_play_anim(anim_to_play)
+	_play_anim(anim_to_play, true)
 
 	# Dynamic pitch variation for snappy swing sound
 	if swing_sound:
@@ -405,13 +491,13 @@ func find_wall_in_front() -> Node:
 
 
 func _on_animation_finished(anim_name: StringName) -> void:
-	if "slash" in str(anim_name):
+	if "swing" in str(anim_name) or "slash" in str(anim_name):
 		is_slashing = false
-		# If still stationary on the training rock, loop the hammering strike!
+		# If still stationary on the training rock, loop the hammering strike in reverse!
 		if on_treadmill and velocity.length() <= 0.2:
 			is_slashing = true
-			var anim_to_play = "bat_slash" if equipped_weapon == "bat" else "slash"
-			_play_anim(anim_to_play)
+			var anim_to_play = "bat_swing"
+			_play_anim(anim_to_play, true)
 			if swing_sound:
 				swing_sound.play()
 
@@ -422,8 +508,8 @@ func start_training(rock: Node3D) -> void:
 	current_training_rock = rock
 	if not is_slashing:
 		is_slashing = true
-		var anim_to_play = "bat_slash" if equipped_weapon == "bat" else "slash"
-		_play_anim(anim_to_play)
+		var anim_to_play = "bat_swing"
+		_play_anim(anim_to_play, true)
 		if swing_sound:
 			swing_sound.play()
 

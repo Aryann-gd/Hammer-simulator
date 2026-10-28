@@ -1,0 +1,202 @@
+class_name Hittable
+extends Node
+
+## Hittable Component for characters, dummies, and enemies.
+## Handles receiving knockback, mid-air tumbling of the visual mesh pivot,
+## steal/carry interruption, landing recovery, and stun timers.
+
+signal got_hit(attacker: Node, impulse: Vector3)
+signal launched(impulse: Vector3)
+signal landed()
+signal recovered()
+signal state_changed(old_state: int, new_state: int)
+
+enum State {
+	IDLE,
+	SWINGING,
+	LAUNCHED,
+	RECOVERING
+}
+
+@export var config: Resource = null
+@export var target_body: CharacterBody3D = null
+## The visual mesh pivot node to tumble while airborne (DO NOT tumble the collision shape!)
+@export var visual_pivot: Node3D = null
+@export var anim_player: AnimationPlayer = null
+
+## Target weight scale (1.0 = normal, <1.0 = lighter, flies further; >1.0 = heavy)
+@export var weight: float = 1.0
+
+var current_state: State = State.IDLE
+var launch_immunity_timer: float = 0.0
+var stun_timer: float = 0.0
+var total_air_time: float = 0.0
+
+var tumble_axis: Vector3 = Vector3.RIGHT
+var tumble_speed: float = 0.0
+var original_pivot_rot: Vector3 = Vector3.ZERO
+
+
+const BatConfigScript = preload("res://scripts/combat/bat_config.gd")
+
+func _ready() -> void:
+	if not config:
+		var default_res = load("res://scripts/combat/BatConfig.tres")
+		if default_res:
+			config = default_res
+		else:
+			config = BatConfigScript.new()
+
+	if not target_body and get_parent() is CharacterBody3D:
+		target_body = get_parent() as CharacterBody3D
+
+	if target_body and not visual_pivot:
+		# Auto-locate visual pivot: look for RobloxAvatar or Mesh
+		var avatar = target_body.get_node_or_null("RobloxAvatar")
+		if avatar:
+			visual_pivot = avatar
+		else:
+			for child in target_body.get_children():
+				if child is Node3D and child.name != "characterCollision" and child.name != "camera":
+					visual_pivot = child
+					break
+
+	if visual_pivot:
+		original_pivot_rot = visual_pivot.rotation
+
+	if target_body and not anim_player:
+		anim_player = target_body.find_child("AnimationPlayer", true, false)
+
+
+## Multiplayer-ready authority check.
+## Returns true for offline single-player. In multiplayer, returns is_multiplayer_authority().
+func has_authority() -> bool:
+	if target_body and target_body.has_method("is_multiplayer_authority"):
+		return target_body.is_multiplayer_authority()
+	return true
+
+
+## Authoritatively applies knockback launch impulse to the target.
+func apply_knockback(impulse: Vector3, attacker: Node = null) -> void:
+	if not has_authority():
+		return
+
+	# Prevent chain-launching if still immune
+	if launch_immunity_timer > 0.0:
+		return
+
+	# 1. Interrupt carry / steal in progress and drop / return item
+	_interrupt_steal_or_carry()
+
+	# 2. Scale impulse inversely by target weight
+	var safe_weight = max(0.25, weight)
+	var final_impulse = impulse / safe_weight
+
+	_change_state(State.LAUNCHED)
+	total_air_time = 0.0
+
+	# Random tumble direction & speed for cartoonish ragdoll spin
+	var axes = [Vector3.RIGHT, Vector3.FORWARD, (Vector3.RIGHT + Vector3.UP).normalized(), (Vector3.FORWARD + Vector3.RIGHT).normalized()]
+	tumble_axis = axes[randi() % axes.size()]
+	tumble_speed = randf_range(12.0, 20.0)
+
+	if target_body:
+		target_body.velocity = final_impulse
+
+	# Play launched animation
+	_play_anim("hit_launched")
+
+	emit_signal("got_hit", attacker, final_impulse)
+	emit_signal("launched", final_impulse)
+
+
+func _physics_process(delta: float) -> void:
+	# Decrement immunity timer
+	if launch_immunity_timer > 0.0:
+		launch_immunity_timer = max(0.0, launch_immunity_timer - delta)
+
+	if not has_authority() or not target_body:
+		return
+
+	match current_state:
+		State.LAUNCHED:
+			total_air_time += delta
+			# Tumble visual mesh pivot only
+			if visual_pivot:
+				visual_pivot.rotate_object_local(tumble_axis, tumble_speed * delta)
+
+			# Apply custom gravity multiplier if airborne
+			if not target_body.is_on_floor():
+				target_body.velocity += target_body.get_gravity() * (config.gravity_multiplier - 1.0) * delta
+
+			# Check landing: must have spent at least 0.15s airborne and hit the floor
+			if total_air_time > 0.15 and target_body.is_on_floor() and target_body.velocity.y <= 0.5:
+				_handle_landing()
+			elif total_air_time >= config.stun_time_max:
+				_handle_landing()
+
+		State.RECOVERING:
+			# Decelerate residual sliding
+			target_body.velocity.x = move_toward(target_body.velocity.x, 0.0, 15.0 * delta)
+			target_body.velocity.z = move_toward(target_body.velocity.z, 0.0, 15.0 * delta)
+
+			if stun_timer > 0.0:
+				stun_timer = max(0.0, stun_timer - delta)
+				if stun_timer <= 0.0:
+					_complete_recovery()
+
+
+func _handle_landing() -> void:
+	# Reset visual pivot orientation smoothly
+	if visual_pivot:
+		visual_pivot.rotation = original_pivot_rot
+
+	_change_state(State.RECOVERING)
+
+	# Stun time: control locked until landing + post-landing stun duration (capped)
+	stun_timer = clamp(config.stun_time_post_land, 0.1, config.stun_time_max)
+	launch_immunity_timer = config.launch_immunity_time
+
+	# Play get_up recovery animation
+	_play_anim("get_up")
+
+	emit_signal("landed")
+
+
+func _complete_recovery() -> void:
+	_change_state(State.IDLE)
+	_play_anim("idle")
+	emit_signal("recovered")
+
+
+func _interrupt_steal_or_carry() -> void:
+	# Hook into existing steal/carry system:
+	# If target is carrying an object or being carried, drop or return it immediately.
+	if target_body:
+		if target_body.has_method("drop_carried_item"):
+			target_body.drop_carried_item()
+		if target_body.has_method("interrupt_carry"):
+			target_body.interrupt_carry()
+		if target_body.has_method("cancel_steal"):
+			target_body.cancel_steal()
+
+	# TODO: [STEAL/CARRY SYSTEM INTERRUPT] When dedicated brainrot steal/carry system
+	# is implemented, invoke target_body.drop_brainrot() or emit GlobalScript.item_dropped here.
+
+
+func _change_state(new_state: State) -> void:
+	if current_state != new_state:
+		var old = current_state
+		current_state = new_state
+		emit_signal("state_changed", old, new_state)
+
+
+func _play_anim(anim_name: String) -> void:
+	if not anim_player:
+		return
+	if anim_player.has_animation(anim_name):
+		anim_player.play(anim_name)
+	elif anim_player.has_animation(anim_name + "_RobloxArmature"):
+		anim_player.play(anim_name + "_RobloxArmature")
+	elif anim_player.has_animation(anim_name + "_Armature"):
+		anim_player.play(anim_name + "_Armature")
