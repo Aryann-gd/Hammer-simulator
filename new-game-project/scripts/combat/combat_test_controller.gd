@@ -21,7 +21,7 @@ const HittableScript = preload("res://scripts/combat/hittable.gd")
 
 var test_log: Array[String] = []
 var tests_passed: int = 0
-var tests_total: int = 5
+var tests_total: int = 6
 
 
 func _ready() -> void:
@@ -62,6 +62,9 @@ func _run_test_suite() -> void:
 
 	# TEST 5: Weight Scaling Test
 	await _test_weight_scaling()
+
+	# TEST 6: Hammer No Knockback Test
+	await _test_hammer_no_knockback()
 
 	_print_summary()
 
@@ -243,6 +246,48 @@ func _test_weight_scaling() -> void:
 		_pass("Weight scaling verified: Lighter target launched significantly higher (%.2f m)" % peak_light_y)
 	else:
 		_fail("Light target peak altitude (%.2f m) was insufficient" % peak_light_y)
+
+
+func _test_hammer_no_knockback() -> void:
+	print("\n--- TEST 6: Hammer No Knockback Test ---")
+	var target = dummy_normal
+	if not target or not player:
+		_fail("Missing player or target dummy")
+		return
+
+	# Reset target position and recover state
+	target.global_position = Vector3(0, 0, 0)
+	target.velocity = Vector3.ZERO
+	if target.hittable:
+		target.hittable.current_state = HittableScript.State.IDLE
+
+	# Equip hammer
+	player.equip_weapon("hammer")
+	player.global_position = Vector3(0, 0, 1.4)
+	player.rotation.y = 0.0 # Facing target
+	await get_tree().create_timer(0.4).timeout
+
+	var initial_target_pos = target.global_position
+
+	# Swing hammer
+	player.try_slash()
+	await get_tree().create_timer(0.4).timeout
+
+	var target_launched = false
+	if target.hittable and target.hittable.current_state in [HittableScript.State.LAUNCHED, HittableScript.State.RECOVERING]:
+		target_launched = true
+
+	var moved_dist = target.global_position.distance_to(initial_target_pos)
+	print("  Hammer attack target moved: %.2f m, launched state: %s" % [moved_dist, target_launched])
+
+	if not target_launched and moved_dist < 0.2:
+		_pass("Hammer verified: Dealt attack with ZERO knockback, target stayed stationary")
+	else:
+		_fail("Hammer failed: Target was knocked back (dist=%.2f, launched=%s)" % [moved_dist, target_launched])
+
+	# Switch back to bat
+	player.equip_weapon("bat")
+	await get_tree().create_timer(0.2).timeout
 
 
 func _pass(msg: String) -> void:

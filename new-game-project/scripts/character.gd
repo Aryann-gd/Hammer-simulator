@@ -141,7 +141,7 @@ func setup_animation_tree() -> void:
 
 		var swing_anim = AnimationNodeAnimation.new()
 		swing_anim.animation = "bat_swing"
-		swing_anim.play_mode = AnimationNodeAnimation.PLAY_MODE_BACKWARD
+		swing_anim.play_mode = AnimationNodeAnimation.PLAY_MODE_FORWARD
 		blend_tree.add_node("SwingAnim", swing_anim)
 
 		var oneshot = AnimationNodeOneShot.new()
@@ -185,9 +185,10 @@ func _update_equipped_visual() -> void:
 					inst.position = Vector3(0, 0, -0.05)
 					inst.rotation_degrees = Vector3(65, 0, 5)
 				else:
-					# For hammers: position and rotation identical to the baseball bat
+					# For hammers: position and rotation identical to the baseball bat, scaled up for hefty feel
 					inst.position = Vector3(0, 0, -0.05)
 					inst.rotation_degrees = Vector3(65, 0, 5)
+					inst.scale = Vector3(1.75, 1.75, 1.75)
 				hammer_socket.add_child(inst)
 				current_hammer_node = inst
 		return
@@ -296,7 +297,7 @@ func _update_animations() -> void:
 		if not is_slashing:
 			is_slashing = true
 			var anim_to_play = "bat_swing"
-			_play_anim(anim_to_play, true)
+			_play_anim(anim_to_play, false)
 			if swing_sound:
 				swing_sound.play()
 		_set_walking_sound(false)
@@ -388,25 +389,32 @@ func try_slash() -> void:
 		return
 
 	is_slashing = true
-	# Reversed bat_swing animation applied for hammering
 	slash_cooldown_timer = 0.3 if equipped_weapon == "bat" else GlobalScript.slash_cooldown
 	var anim_to_play = "bat_swing"
 	
-	if animPlayer:
+	if animTree and animTree.active:
+		var bt = animTree.tree_root as AnimationNodeBlendTree
+		if bt:
+			var swing_node = bt.get_node("SwingAnim") as AnimationNodeAnimation
+			if swing_node:
+				swing_node.animation = anim_to_play
+				swing_node.play_mode = AnimationNodeAnimation.PLAY_MODE_FORWARD
+		animTree.set("parameters/OneShot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	elif animPlayer:
 		animPlayer.stop()
-	_play_anim(anim_to_play, true)
+		_play_anim(anim_to_play, false)
 
 	# Dynamic pitch variation for snappy swing sound
 	if swing_sound:
 		swing_sound.pitch_scale = randf_range(1.08, 1.25) if equipped_weapon == "bat" else randf_range(0.9, 1.05)
 		swing_sound.play()
 
-	# Steal a Brainrot duel momentum: aggressive forward step/lunge on swing
+	# Steal a Brainrot duel momentum: forward step/lunge on swing
 	var lunge_forward = -transform.basis.z.normalized()
 	if camera_node:
 		var cam_yaw = camera_node.global_rotation.y
 		lunge_forward = Vector3(sin(cam_yaw), 0, cos(cam_yaw)).normalized()
-	velocity += lunge_forward * (3.6 if equipped_weapon == "bat" else 1.8)
+	velocity += lunge_forward * (3.6 if equipped_weapon == "bat" else 1.2)
 
 	# Hit detection & impact
 	perform_slash_impact()
@@ -424,7 +432,8 @@ func perform_slash_impact() -> void:
 			GlobalScript.request_floating_text(txt, hit_pos, Color(1.0, 0.25, 0.25))
 		if target_player.has_method("take_damage"):
 			target_player.take_damage(dmg)
-		if target_player is CharacterBody3D:
+		# Remove knockback when using hammer
+		if equipped_weapon != "hammer" and target_player is CharacterBody3D:
 			var knockback = (target_player.global_position - global_position).normalized() * 9.5
 			knockback.y = 3.2
 			target_player.velocity += knockback

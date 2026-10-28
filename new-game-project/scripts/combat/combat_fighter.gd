@@ -102,9 +102,8 @@ func _try_execute_buffered_swing() -> void:
 	is_swinging = true
 	hit_targets_this_swing.clear()
 
-	# Alternate between bat_swing and bat_swing_alt
-	var anim_name = "bat_swing_alt" if alt_swing_toggle else "bat_swing"
-	alt_swing_toggle = not alt_swing_toggle
+	# Keep only one swing variant
+	var anim_name = "bat_swing"
 
 	_play_swing(anim_name)
 	emit_signal("swing_started", anim_name)
@@ -180,6 +179,13 @@ func resolve_swing(attacker: Node = character_body) -> void:
 
 
 func _apply_hit_to_target(target: Node, forward: Vector3, dir_h: Vector3, attacker: Node) -> void:
+	var hit_pos = (target as Node3D).global_position + Vector3(0, 1.1, 0)
+
+	# Check if attacker is using hammer: remove knockback on using hammer
+	if character_body and "equipped_weapon" in character_body and character_body.equipped_weapon == "hammer":
+		emit_signal("swing_hit", target, hit_pos)
+		return
+
 	# Calculate knockback impulse:
 	# Horizontal direction: from attacker to target, flattened
 	var launch_dir_h = dir_h if dir_h.length() > 0.01 else forward
@@ -218,7 +224,6 @@ func _apply_hit_to_target(target: Node, forward: Vector3, dir_h: Vector3, attack
 	if target_hittable:
 		target_hittable.apply_knockback(impulse, attacker)
 
-	var hit_pos = (target as Node3D).global_position + Vector3(0, 1.1, 0)
 	emit_signal("swing_hit", target, hit_pos)
 
 
@@ -239,7 +244,7 @@ func _play_swing(anim_name: String) -> void:
 		var swing_node = bt.get_node("SwingAnim") as AnimationNodeAnimation
 		if swing_node:
 			swing_node.animation = anim_name
-			swing_node.play_mode = AnimationNodeAnimation.PLAY_MODE_BACKWARD
+			swing_node.play_mode = AnimationNodeAnimation.PLAY_MODE_FORWARD
 		anim_tree.set("parameters/OneShot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	elif anim_player:
 		var target_name = anim_name
@@ -247,4 +252,4 @@ func _play_swing(anim_name: String) -> void:
 			if anim_player.has_animation(anim_name + "_RobloxArmature"):
 				target_name = anim_name + "_RobloxArmature"
 		if anim_player.has_animation(target_name):
-			anim_player.play_backwards(target_name)
+			anim_player.play(target_name)
