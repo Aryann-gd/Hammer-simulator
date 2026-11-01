@@ -15,8 +15,14 @@
 [ext_resource type="Script" path="res://scripts/lobby.gd" id="19_lobby_script"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_y0s6v"]
-sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
-ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+sky_top_color = Color(0.28, 0.58, 0.95, 1)
+sky_horizon_color = Color(0.72, 0.86, 0.98, 1)
+sky_curve = 0.14
+ground_bottom_color = Color(0.18, 0.22, 0.26, 1)
+ground_horizon_color = Color(0.62, 0.78, 0.92, 1)
+ground_curve = 0.08
+sun_angle_max = 28.0
+sun_curve = 0.15
 
 [sub_resource type="Sky" id="Sky_u1o2k"]
 sky_material = SubResource("ProceduralSkyMaterial_y0s6v")
@@ -24,7 +30,16 @@ sky_material = SubResource("ProceduralSkyMaterial_y0s6v")
 [sub_resource type="Environment" id="Environment_avk8s"]
 background_mode = 2
 sky = SubResource("Sky_u1o2k")
+ambient_light_source = 3
+ambient_light_color = Color(0.85, 0.92, 1, 1)
+ambient_light_sky_contribution = 0.5
+ambient_light_energy = 0.65
 tonemap_mode = 2
+tonemap_exposure = 0.95
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 0.2
+glow_bloom = 0.06
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_evvge"]
 albedo_color = Color(7.2196127e-07, 0.4493385, 4.813075e-07, 1)
@@ -45,8 +60,14 @@ script = ExtResource("19_lobby_script")
 environment = SubResource("Environment_avk8s")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+transform = Transform3D(-0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, 0.612372, -0.612372, 0, 15, 0)
+light_color = Color(1, 0.97, 0.91, 1)
+light_energy = 0.85
+light_indirect_energy = 0.75
 shadow_enabled = true
+shadow_bias = 0.04
+shadow_blur = 1.2
+directional_shadow_mode = 1
 
 [node name="base" type="CSGBox3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.76761, 0, -1)
