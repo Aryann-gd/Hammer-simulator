@@ -21,6 +21,8 @@ const MAX_TILT = deg_to_rad(45)
 
 var last_touch_pos: Vector2 = Vector2.ZERO
 var rotating: bool = false
+var is_rmb_dragging: bool = false
+var is_shift_locked: bool = false
 
 # Independent camera yaw.
 # This only changes when the camera is rotated by mouse/touch.
@@ -31,15 +33,45 @@ func _ready():
 	springarm.rotation.z = clamp(springarm.rotation.z, 0.0, 0.0)
 	camera_yaw = global_rotation.y
 	target_zoom = springarm.spring_length
+	_update_authority()
+
+
+func _update_authority() -> void:
+	var is_local := true
+	if character and character.has_method("is_multiplayer_authority"):
+		if multiplayer and multiplayer.has_multiplayer_peer():
+			is_local = character.is_multiplayer_authority()
+	set_active_camera(is_local)
+
+
+func set_active_camera(active: bool) -> void:
+	set_process_input(active)
+	set_process(active)
+	if camera:
+		camera.current = active
+	if active:
+		camera_yaw = global_rotation.y
+		target_zoom = springarm.spring_length
 
 
 func _input(event):
-	# Lock/unlock mouse (PC)
-	if Input.is_action_just_pressed("lock") and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Lock/unlock mouse: Shift for ShiftLock, ESC to free
+	if Input.is_action_just_pressed("lock") or (event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_SHIFT or event.keycode == KEY_SHIFT)):
+		is_shift_locked = !is_shift_locked
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if is_shift_locked else Input.MOUSE_MODE_VISIBLE
 
-	if Input.is_action_just_pressed("unlock") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if Input.is_action_just_pressed("unlock") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
+		is_shift_locked = false
+		is_rmb_dragging = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+	# Right-mouse button drag (Classic Roblox camera orbit)
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		is_rmb_dragging = event.pressed
+		if event.pressed:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		elif not is_shift_locked:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	# Smooth Zoom (Mouse Wheel: Up = Zoom In, Down = Zoom Out)
 	if event is InputEventMouseButton and event.pressed:

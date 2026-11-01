@@ -71,9 +71,19 @@ func _ready() -> void:
 ## Multiplayer-ready authority check.
 ## Returns true for offline single-player. In multiplayer, returns is_multiplayer_authority().
 func has_authority() -> bool:
+	if not multiplayer or not multiplayer.has_multiplayer_peer():
+		return true
 	if target_body and target_body.has_method("is_multiplayer_authority"):
 		return target_body.is_multiplayer_authority()
 	return true
+
+
+## Multiplayer RPC: enables other players to apply knockback to this character authoritatively
+@rpc("any_peer", "call_local", "reliable")
+func rpc_receive_knockback(impulse: Vector3) -> void:
+	if not has_authority():
+		return
+	apply_knockback(impulse, null)
 
 
 ## Authoritatively applies knockback launch impulse to the target.
@@ -118,6 +128,11 @@ func _physics_process(delta: float) -> void:
 	if not has_authority() or not target_body:
 		return
 
+	# Void fall protection: if below map level, respawn immediately
+	if target_body.global_position.y < -6.0:
+		respawn_player("Fell out of map!")
+		return
+
 	match current_state:
 		State.LAUNCHED:
 			total_air_time += delta
@@ -125,14 +140,18 @@ func _physics_process(delta: float) -> void:
 			if visual_pivot:
 				visual_pivot.rotate_object_local(tumble_axis, tumble_speed * delta)
 
-			# Apply custom gravity multiplier if airborne
+			# Apply downward gravity while launched
 			if not target_body.is_on_floor():
-				target_body.velocity += target_body.get_gravity() * (config.gravity_multiplier - 1.0) * delta
+				var grav_mult = config.gravity_multiplier if config else 1.2
+				target_body.velocity += target_body.get_gravity() * grav_mult * delta
+
+			# If in air without touching land for more than 2.5 seconds, respawn safely!
+			if total_air_time >= 2.5:
+				respawn_player("Airborne too long!")
+				return
 
 			# Check landing: must have spent at least 0.15s airborne and hit the floor
 			if total_air_time > 0.15 and target_body.is_on_floor() and target_body.velocity.y <= 0.5:
-				_handle_landing()
-			elif total_air_time >= config.stun_time_max:
 				_handle_landing()
 
 		State.RECOVERING:
@@ -144,6 +163,48 @@ func _physics_process(delta: float) -> void:
 				stun_timer = max(0.0, stun_timer - delta)
 				if stun_timer <= 0.0:
 					_complete_recovery()
+
+
+## Respawns player safely at lobby spawn point if thrown out of bounds or airborne too long
+func respawn_player(_reason: String = "") -> void:
+	if not target_body:
+		return
+
+	# Reset visual pivot orientation
+	if visual_pivot:
+		visual_pivot.rotation = original_pivot_rot
+
+	# Determine safe lobby spawn point
+	var safe_pos = Vector3(0.0, 0.85, 0.0)
+	if target_body.name.is_valid_int():
+		var pid = target_body.name.to_int()
+		var spawn_idx = (pid - 1) % 8
+		var spawn_offsets = [
+			Vector3(0.0, 0.85, 0.0),
+			Vector3(-3.0, 0.85, 0.0),
+			Vector3(3.0, 0.85, 0.0),
+			Vector3(0.0, 0.85, 3.0),
+			Vector3(-3.0, 0.85, 3.0),
+			Vector3(3.0, 0.85, 3.0),
+			Vector3(-4.5, 0.85, 1.5),
+			Vector3(4.5, 0.85, 1.5)
+		]
+		safe_pos = spawn_offsets[posmod(spawn_idx, spawn_offsets.size())]
+
+	target_body.global_position = safe_pos
+	target_body.velocity = Vector3.ZERO
+	total_air_time = 0.0
+	stun_timer = 0.0
+	launch_immunity_timer = 1.0
+
+	_change_state(State.IDLE)
+	_play_anim("idle")
+
+	var gs = get_node_or_null("/root/GlobalScript")
+	if gs and gs.has_method("request_floating_text"):
+		gs.request_floating_text("✨ Respawned! ✨", safe_pos + Vector3(0, 2.2, 0), Color(0.4, 0.9, 1.0))
+
+	emit_signal("recovered")
 
 
 func _handle_landing() -> void:

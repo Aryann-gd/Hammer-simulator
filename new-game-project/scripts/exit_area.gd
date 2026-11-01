@@ -43,7 +43,13 @@ func _on_body_exited(body: Node) -> void:
 func _is_player(body: Node) -> bool:
 	if not is_instance_valid(body):
 		return false
-	return body.is_in_group("player") or body.name == "character"
+	if not (body.is_in_group("player") or body.name == "character"):
+		return false
+	# In multiplayer, only the local player crossing resets their local walls
+	if body.has_method("is_multiplayer_authority"):
+		if multiplayer.has_multiplayer_peer() and not body.is_multiplayer_authority():
+			return false
+	return true
 
 
 func _handle_player_crossed(player_node: Node, transition_type: String) -> void:

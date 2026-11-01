@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://xcde8jxahln0"]
+[gd_scene load_steps=13 format=3 uid="uid://xcde8jxahln0"]
 
 [ext_resource type="Script" uid="uid://buoev61bocv0k" path="res://scripts/character.gd" id="1_char_script"]
 [ext_resource type="PackedScene" uid="uid://e3cyvdqbo65k" path="res://assets/models/roblox_character.glb" id="2_char_mesh"]
@@ -16,8 +16,28 @@ height = 1.82
 [sub_resource type="BoxShape3D" id="BoxShape3D_hitbox"]
 size = Vector3(1.8, 1.6, 2)
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_char"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:velocity")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath(".:equipped_weapon")
+properties/3/spawn = true
+properties/3/replication_mode = 2
+properties/4/path = NodePath(".:is_slashing")
+properties/4/spawn = true
+properties/4/replication_mode = 2
+
 [node name="character" type="CharacterBody3D" groups=["hittable", "player"]]
 script = ExtResource("1_char_script")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_char")
 
 [node name="RobloxAvatar" parent="." instance=ExtResource("2_char_mesh")]
 

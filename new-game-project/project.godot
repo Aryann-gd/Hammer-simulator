@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Hammer simulator"
-run/main_scene="uid://dwfdjy3sgblhl"
+run/main_scene="res://Scenes/main_menu.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 boot_splash/bg_color=Color(0.239, 0.769, 1, 1)
 boot_splash/image="uid://dvi7attthjm2w"
@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+NetworkManager="*res://scripts/network_manager.gd"
 GlobalScript="*res://scripts/Global_script.gd"
 GameStats="*res://scripts/game_stats.gd"
 

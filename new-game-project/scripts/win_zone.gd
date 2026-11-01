@@ -84,6 +84,10 @@ func _on_body_entered(body: Node) -> void:
 		return
 
 	if body.is_in_group("player") or body.name == "character":
+		# In multiplayer, only the local player's character triggers local win rewards and resets
+		if body.has_method("is_multiplayer_authority"):
+			if multiplayer.has_multiplayer_peer() and not body.is_multiplayer_authority():
+				return
 		is_collecting = true
 		_collect_win(body)
 

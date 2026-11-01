@@ -29,8 +29,17 @@ var hammer_mesh: MeshInstance3D = null
 @onready var combat_fighter = get_node_or_null("CombatFighter")
 var animTree: AnimationTree = null
 
-var equipped_weapon: String = "bat" # "hammer" or "bat" (default to bat for combat)
+var equipped_weapon: String = "bat": # "hammer" or "bat" (default to bat for combat)
+	set(val):
+		var changed = (equipped_weapon != val)
+		equipped_weapon = val
+		if changed and is_node_ready():
+			_update_equipped_visual()
 const BAT_MODEL_PATH = "res://assets/models/weapons/baseball_bat.glb"
+
+var player_display_name: String = "Robloxian"
+var player_skin_color: Color = Color(0.96, 0.80, 0.18, 1.0)
+var name_tag: Label3D = null
 
 const HAMMER_MODELS = {
 	0: "res://assets/models/hammers/hammer_wood.glb",
@@ -41,6 +50,16 @@ const HAMMER_MODELS = {
 	5: "res://assets/models/hammers/hammer_emerald.glb",
 	6: "res://assets/models/hammers/hammer_obsidian.glb"
 }
+
+
+func _enter_tree() -> void:
+	# Crucial: assign multiplayer authority recursively in _enter_tree
+	# so MultiplayerSynchronizer and child camera have valid authority before replication starts
+	var peer_id: int = 1
+	var s_name := str(name)
+	if s_name.is_valid_int():
+		peer_id = s_name.to_int()
+	set_multiplayer_authority(peer_id, true)
 
 
 func _ready() -> void:
@@ -107,21 +126,63 @@ func _ready() -> void:
 		hammer_mesh = get_node("Armature/Skeleton3D/mixamorig1_RightHand/handle")
 
 	# Connect GlobalScript signals
-	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
-		GlobalScript.hammer_changed.connect(_on_hammer_tier_changed)
-		_on_hammer_tier_changed(GlobalScript.hammer_tier)
-		SPEED = GlobalScript.get_walk_speed()
-		GlobalScript.speed_changed.connect(func(new_speed): SPEED = new_speed)
+	var gs = get_node_or_null("/root/GlobalScript")
+	if gs:
+		if gs.has_signal("hammer_changed"):
+			gs.hammer_changed.connect(_on_hammer_tier_changed)
+		if "hammer_tier" in gs:
+			_on_hammer_tier_changed(gs.hammer_tier)
+		if gs.has_method("get_walk_speed"):
+			SPEED = gs.get_walk_speed()
+		if gs.has_signal("speed_changed"):
+			gs.speed_changed.connect(func(new_speed): SPEED = new_speed)
 
-	_setup_character_face()
+	# Authority configuration
+	var peer_id: int = 1
+	var s_name := str(name)
+	if s_name.is_valid_int():
+		peer_id = s_name.to_int()
+	set_multiplayer_authority(peer_id, true)
+
+	var is_local: bool = is_multiplayer_authority() if (multiplayer and multiplayer.has_multiplayer_peer()) else true
+
+	# Camera & control isolation: activate only for local player
+	if camera_node:
+		if camera_node.has_method("set_active_camera"):
+			camera_node.set_active_camera(is_local)
+		else:
+			var cam = camera_node.find_child("Camera3D", true, false)
+			if cam:
+				cam.current = is_local
+			camera_node.set_process_input(is_local)
+			camera_node.set_process(is_local)
+
+	# Visual customization: Name and Skin Color
+	if Engine.has_singleton("NetworkManager") or get_node_or_null("/root/NetworkManager"):
+		var nm = get_node("/root/NetworkManager")
+		if nm.players.has(peer_id):
+			var data = nm.players[peer_id]
+			set_player_info(data.get("name", "Robloxian"), data.get("color", Color("#F5CD2F")))
+		else:
+			set_player_info(nm.player_name, nm.player_skin_color)
+	else:
+		_setup_character_face()
+
+	# If local player in multiplayer, broadcast visual settings to other peers after remote nodes spawn
+	if is_local and multiplayer and multiplayer.has_multiplayer_peer() and multiplayer.get_peers().size() > 0:
+		get_tree().create_timer(0.3).timeout.connect(func():
+			if is_instance_valid(self) and is_inside_tree() and multiplayer and multiplayer.has_multiplayer_peer():
+				rpc_sync_visuals.rpc(player_display_name, player_skin_color)
+		)
 
 
 func equip_weapon(weapon_type: String) -> void:
 	equipped_weapon = weapon_type
 	_update_equipped_visual()
 	var weapon_name = "Baseball Bat 🏏" if weapon_type == "bat" else "Hammer 🔨"
-	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
-		GlobalScript.request_floating_text("Equipped: %s" % weapon_name, global_position + Vector3(0, 2.2, 0), Color(1.0, 0.9, 0.3))
+	var gs = get_node_or_null("/root/GlobalScript")
+	if gs and gs.has_method("request_floating_text"):
+		gs.request_floating_text("Equipped: %s" % weapon_name, global_position + Vector3(0, 2.2, 0), Color(1.0, 0.9, 0.3))
 
 
 func setup_animation_tree() -> void:
@@ -145,7 +206,9 @@ func _update_equipped_visual() -> void:
 		if equipped_weapon == "bat":
 			path = BAT_MODEL_PATH
 		else:
-			path = HAMMER_MODELS.get(GlobalScript.hammer_tier, HAMMER_MODELS[0])
+			var gs = get_node_or_null("/root/GlobalScript")
+			var tier = gs.hammer_tier if (gs and "hammer_tier" in gs) else 0
+			path = HAMMER_MODELS.get(tier, HAMMER_MODELS[0])
 
 		if ResourceLoader.exists(path):
 			var weapon_scene = load(path)
@@ -170,7 +233,9 @@ func _on_hammer_tier_changed(tier: int) -> void:
 	# 2. Legacy fallback for old character model
 	if not hammer_mesh:
 		return
-	var data = GlobalScript.HAMMER_DATA.get(tier, GlobalScript.HAMMER_DATA[0])
+	var gs = get_node_or_null("/root/GlobalScript")
+	var h_data = gs.HAMMER_DATA if (gs and "HAMMER_DATA" in gs) else {}
+	var data = h_data.get(tier, {"color": Color(0.48, 0.3, 0.16)})
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = data["color"]
 	if tier >= 1:
@@ -188,6 +253,14 @@ var current_training_rock: Node3D = null
 
 
 func _physics_process(delta: float) -> void:
+	var is_local: bool = is_multiplayer_authority() if multiplayer.has_multiplayer_peer() else true
+
+	# Remote puppet: let replicated velocity and state drive position and animation
+	if not is_local:
+		move_and_slide()
+		_update_animations()
+		return
+
 	# If launched or recovering, Hittable handles movement and user controls are locked
 	if hittable and hittable.current_state in [HittableScript.State.LAUNCHED, HittableScript.State.RECOVERING]:
 		move_and_slide()
@@ -331,6 +404,8 @@ func _play_anim(anim_name: String, backwards: bool = false, custom_blend: float 
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if multiplayer.has_multiplayer_peer() and not is_multiplayer_authority():
+		return
 	# Jump input on Spacebar
 	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_SPACE or event.physical_keycode == KEY_SPACE):
 		if is_on_floor() and not is_slashing:
@@ -368,7 +443,9 @@ func try_slash() -> void:
 		return
 
 	is_slashing = true
-	slash_cooldown_timer = 0.3 if equipped_weapon == "bat" else GlobalScript.slash_cooldown
+	var gs = get_node_or_null("/root/GlobalScript")
+	var cd = gs.slash_cooldown if (gs and "slash_cooldown" in gs) else 0.35
+	slash_cooldown_timer = 0.3 if equipped_weapon == "bat" else cd
 	var anim_to_play = "bat_swing"
 	
 	if animPlayer:
@@ -393,14 +470,16 @@ func try_slash() -> void:
 
 ## Attack target players or walls in front
 func perform_slash_impact() -> void:
+	var gs = get_node_or_null("/root/GlobalScript")
 	# 1. Player attack check (specifically prioritized when swinging baseball bat in duels)
 	var target_player = find_player_in_front()
 	if target_player:
-		var dmg = max(25, GlobalScript.get_slash_damage())
+		var base_dmg = gs.get_slash_damage() if (gs and gs.has_method("get_slash_damage")) else 25
+		var dmg = max(25, base_dmg)
 		var hit_pos = target_player.global_position + Vector3(0, 1.2, 0)
 		var txt = "CRACK! 🏏 -%d HP" % dmg if equipped_weapon == "bat" else "SMASH! 🔨 -%d HP" % dmg
-		if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
-			GlobalScript.request_floating_text(txt, hit_pos, Color(1.0, 0.25, 0.25))
+		if gs and gs.has_method("request_floating_text"):
+			gs.request_floating_text(txt, hit_pos, Color(1.0, 0.25, 0.25))
 		if target_player.has_method("take_damage"):
 			target_player.take_damage(dmg)
 		# Remove knockback when using hammer
@@ -412,7 +491,7 @@ func perform_slash_impact() -> void:
 	# 2. Wall break check
 	var target_wall = find_wall_in_front()
 	if target_wall and target_wall.has_method("take_damage"):
-		var dmg = GlobalScript.get_slash_damage()
+		var dmg = gs.get_slash_damage() if (gs and gs.has_method("get_slash_damage")) else 25
 		target_wall.take_damage(dmg)
 
 
@@ -532,7 +611,58 @@ func treadmill_exit(body: Node) -> void:
 			_play_anim("bat_hold" if equipped_weapon == "bat" else "idle")
 
 
+@rpc("any_peer", "call_local", "reliable")
+func rpc_sync_visuals(p_name: String, p_color: Color) -> void:
+	set_player_info(p_name, p_color)
+
+
+func set_player_info(p_name: String, p_color: Color) -> void:
+	player_display_name = p_name
+	player_skin_color = p_color
+	_update_name_tag()
+	_apply_skin_color(p_color)
+
+
+func _update_name_tag() -> void:
+	if not name_tag:
+		name_tag = Label3D.new()
+		name_tag.name = "NameTag"
+		name_tag.position = Vector3(0, 2.15, 0)
+		name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		name_tag.no_depth_test = false
+		name_tag.font_size = 32
+		name_tag.outline_size = 8
+		name_tag.modulate = Color(1, 1, 1, 1)
+		name_tag.outline_modulate = Color(0, 0, 0, 1)
+		var gs = get_node_or_null("/root/GlobalScript")
+		if gs and "roblox_font" in gs and gs.roblox_font:
+			name_tag.font = gs.roblox_font
+		add_child(name_tag)
+	name_tag.text = player_display_name
+
+
+func _apply_skin_color(color: Color) -> void:
+	var mesh_inst: MeshInstance3D = find_child("RobloxMesh", true, false)
+	if not mesh_inst:
+		return
+
+	# Surface 1: Skin on arms, hands, neck
+	var skin_mat = StandardMaterial3D.new()
+	skin_mat.albedo_color = color
+	skin_mat.roughness = 0.5
+	mesh_inst.set_surface_override_material(1, skin_mat)
+
+	# Surface 2: Head face with smirk texture overlay
+	var face_shader = load("res://assets/shaders/character_face_blend.gdshader")
+	if face_shader:
+		var face_mat = ShaderMaterial.new()
+		face_mat.shader = face_shader
+		face_mat.set_shader_parameter("skin_color", color)
+		var face_tex = load("res://assets/textures/roblox_face_smirk.png")
+		if face_tex:
+			face_mat.set_shader_parameter("face_tex", face_tex)
+		mesh_inst.set_surface_override_material(2, face_mat)
+
+
 func _setup_character_face() -> void:
-	# The smirk face texture, skin tone, and materials are now implemented
-	# directly on roblox_character.glb via Blender without any runtime scripts needed.
-	pass
+	_apply_skin_color(player_skin_color)

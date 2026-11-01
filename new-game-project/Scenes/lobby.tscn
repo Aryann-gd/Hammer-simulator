@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://dwfdjy3sgblhl"]
+[gd_scene load_steps=21 format=3 uid="uid://dwfdjy3sgblhl"]
 
 [ext_resource type="PackedScene" uid="uid://bn4h8oy76c0ob" path="res://Scenes/boundary rock.tscn" id="1_nvaej"]
 [ext_resource type="PackedScene" uid="uid://xcde8jxahln0" path="res://Scenes/character.tscn" id="2_y0s6v"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/rebirth_ui.tscn" id="16_rebirth_ui_scn"]
 [ext_resource type="PackedScene" path="res://Scenes/upgrades_ui.tscn" id="17_upgrades_ui_scn"]
 [ext_resource type="Script" path="res://scripts/exit_area.gd" id="18_exit_area_script"]
+[ext_resource type="Script" path="res://scripts/lobby.gd" id="19_lobby_script"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_y0s6v"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -38,6 +39,7 @@ albedo_color = Color(0.3015472, 0.29978815, 0.263767, 1)
 plane = Plane(0.93, 1, 0, 0)
 
 [node name="base" type="Node3D"]
+script = ExtResource("19_lobby_script")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_avk8s")
@@ -87,8 +89,11 @@ transform = Transform3D(1.8792869, 0, -0.5566701, 0, 1.96, 0, 0.5566701, 0, 1.87
 [node name="rocks6" parent="rocks" instance=ExtResource("1_nvaej")]
 transform = Transform3D(-0.9997897, 0, 0.020506049, 0, 1.715, 0, -0.020506049, 0, -0.9997897, -22.776413, 3.6262803, -13.178059)
 
-[node name="character" parent="." instance=ExtResource("2_y0s6v")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8316003, 0)
+[node name="PlayersContainer" type="Node3D" parent="."]
+
+[node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("res://Scenes/character.tscn")
+spawn_path = NodePath("../PlayersContainer")
 
 [node name="Walls" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 1.3)

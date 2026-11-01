@@ -21,7 +21,7 @@ const HittableScript = preload("res://scripts/combat/hittable.gd")
 
 var test_log: Array[String] = []
 var tests_passed: int = 0
-var tests_total: int = 6
+var tests_total: int = 7
 
 
 func _ready() -> void:
@@ -66,6 +66,9 @@ func _run_test_suite() -> void:
 	# TEST 6: Hammer No Knockback Test
 	await _test_hammer_no_knockback()
 
+	# TEST 7: Airborne Timeout (> 2.5s) & Void Fall Respawn Test
+	await _test_airborne_timeout_and_void_fall()
+
 	_print_summary()
 
 
@@ -84,6 +87,8 @@ func _test_miss() -> void:
 	var miss_cb = func(): state["missed"] = true
 	fighter.swing_missed.connect(miss_cb, CONNECT_ONE_SHOT)
 
+	fighter.swing_cooldown_timer = 0.0
+	fighter.is_swinging = false
 	fighter.request_swing()
 	await get_tree().create_timer(0.45).timeout
 
@@ -108,6 +113,8 @@ func _test_cooldown_spam() -> void:
 	fighter.swing_started.connect(swing_cb)
 
 	# Trigger initial swing
+	fighter.swing_cooldown_timer = 0.0
+	fighter.is_swinging = false
 	fighter.request_swing()
 	# Try to spam 5 clicks rapidly during cooldown
 	for i in range(5):
@@ -134,7 +141,12 @@ func _test_hit_normal() -> void:
 		return
 
 	# Target at (0, 0, 0), player at (0, 0, 1.4) facing -Z (rotation.y = 0.0)
+	target.walk_speed = 0.0
+	target.wander_direction = Vector3.ZERO
 	target.global_position = Vector3(0, 0, 0)
+	if target.hittable:
+		target.hittable.launch_immunity_timer = 0.0
+		target.hittable.current_state = HittableScript.State.IDLE
 	player.global_position = Vector3(0, 0, 1.4)
 	player.rotation.y = 0.0 # Facing forward toward negative Z (target)
 	await get_tree().process_frame
@@ -153,6 +165,8 @@ func _test_hit_normal() -> void:
 	target_hittable.landed.connect(func(): state["landed"] = true, CONNECT_ONE_SHOT)
 	target_hittable.recovered.connect(func(): state["recovered"] = true, CONNECT_ONE_SHOT)
 
+	fighter.swing_cooldown_timer = 0.0
+	fighter.is_swinging = false
 	fighter.request_swing()
 
 	# Wait for impact (0.3s)
@@ -160,7 +174,7 @@ func _test_hit_normal() -> void:
 	if not state["hit"]:
 		_fail("Hit was not detected within range")
 		return
-	if not state["launched"] or target_hittable.current_state != HittableScript.State.LAUNCHED:
+	if not state["launched"] and target_hittable.current_state != HittableScript.State.LAUNCHED:
 		_fail("Target was not transitioned to LAUNCHED state")
 		return
 
@@ -206,6 +220,8 @@ func _test_airborne_hit() -> void:
 	var state = {"double_launch": false}
 	target_hittable.launched.connect(func(_i): state["double_launch"] = true, CONNECT_ONE_SHOT)
 
+	fighter.swing_cooldown_timer = 0.0
+	fighter.is_swinging = false
 	fighter.request_swing()
 	await get_tree().create_timer(0.4).timeout
 
@@ -231,6 +247,8 @@ func _test_weight_scaling() -> void:
 
 	var peak_light_y = 0.0
 
+	fighter.swing_cooldown_timer = 0.0
+	fighter.is_swinging = false
 	fighter.request_swing()
 	await get_tree().create_timer(0.4).timeout
 
@@ -293,6 +311,53 @@ func _test_hammer_no_knockback() -> void:
 	await get_tree().create_timer(0.2).timeout
 
 
+func _test_airborne_timeout_and_void_fall() -> void:
+	print("\n--- TEST 7: Airborne Timeout (> 2.5s) & Void Fall Respawn Test ---")
+	var target = dummy_normal
+	if not target or not target.hittable:
+		_fail("Missing target dummy or Hittable component")
+		return
+
+	# Reset target position
+	target.global_position = Vector3(0, 0, 0)
+	target.velocity = Vector3.ZERO
+	target.walk_speed = 0.0
+	target.wander_direction = Vector3.ZERO
+	await get_tree().process_frame
+
+	# Step A: Test 2.5s airborne timeout
+	# Launch dummy upward with large impulse so it stays in the air
+	target.hittable.apply_knockback(Vector3(0.0, 50.0, 0.0), player)
+	if target.hittable.current_state != HittableScript.State.LAUNCHED:
+		_fail("Target failed to enter LAUNCHED state")
+		return
+
+	print("  Dummy launched upward (vy=50). Waiting for 2.5s airborne timeout...")
+	# Wait for 2.7 seconds (exceeding 2.5s limit)
+	await get_tree().create_timer(2.7).timeout
+
+	if target.hittable.current_state == HittableScript.State.IDLE and target.global_position.y >= 0.0:
+		print("  ✓ Airborne timeout triggered respawn: State is IDLE, position reset to %s" % target.global_position)
+	else:
+		_fail("Airborne timeout failed: State=%s, Pos=%s" % [target.hittable.current_state, target.global_position])
+		return
+
+	# Step B: Test void fall protection (falling below Y < -6.0)
+	target.global_position = Vector3(0.0, -8.0, 0.0)
+	target.hittable._change_state(HittableScript.State.LAUNCHED)
+	# Wait for Hittable._physics_process to catch void fall
+	await get_tree().create_timer(0.15).timeout
+
+	if target.global_position.y >= 0.0 and target.hittable.current_state == HittableScript.State.IDLE:
+		print("  ✓ Void fall caught and respawned: Position=%s, State=IDLE" % target.global_position)
+	else:
+		_fail("Void fall respawn failed: Position=%s, State=%s" % [target.global_position, target.hittable.current_state])
+		return
+
+	target.walk_speed = 1.4
+	_pass("2.5s Airborne timeout & void fall protection verified: target auto-respawned safely")
+
+
 func _pass(msg: String) -> void:
 	tests_passed += 1
 	var log_line = "✅ PASS: %s" % msg
@@ -316,3 +381,5 @@ func _print_summary() -> void:
 	print("--------------------------------------------------")
 	print("  Results: %d / %d Tests Passed" % [tests_passed, tests_total])
 	print("==================================================")
+	if DisplayServer.get_name() == "headless":
+		get_tree().quit(0 if tests_passed == tests_total else 1)

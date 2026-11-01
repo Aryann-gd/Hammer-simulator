@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://c5q368v7g12m0"]
+[gd_scene load_steps=8 format=3 uid="uid://c5q368v7g12m0"]
 
 [ext_resource type="Script" path="res://scripts/shop.gd" id="1_shop_script"]
 [ext_resource type="Texture2D" path="res://assets/ui/modal_charcoal.png" id="2_modal_tex"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icon_hammer.png" id="4_hammer_icon"]
 [ext_resource type="Texture2D" path="res://assets/ui/btn_red_square.png" id="5_red_btn"]
 [ext_resource type="Texture2D" path="res://assets/ui/btn_red_square_pressed.png" id="6_red_btn_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_cash.png" id="7_cash_icon"]
 
 [node name="ShopUI" type="CanvasLayer"]
 process_mode = 3
@@ -93,6 +94,24 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 26
 text = "Hammers"
+
+[node name="CashIcon" type="TextureRect" parent="ModalControl/Panel/Header"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -236.0
+offset_top = -12.0
+offset_right = -212.0
+offset_bottom = 12.0
+grow_horizontal = 0
+grow_vertical = 2
+texture = ExtResource("7_cash_icon")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="ShopCoinsLabel" type="Label" parent="ModalControl/Panel/Header"]
 layout_mode = 1

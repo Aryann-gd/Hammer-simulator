@@ -34,13 +34,12 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	# Continuous distance fallback so E key always works even if Area3D collision is missed
+	# Continuous distance fallback: find the LOCAL player only
 	if not player_cached or not is_instance_valid(player_cached):
-		var p = get_tree().get_first_node_in_group("player")
-		if not p:
-			p = get_tree().root.find_child("character", true, false)
-		if p and p is Node3D:
-			player_cached = p
+		for p in get_tree().get_nodes_in_group("player"):
+			if not multiplayer.has_multiplayer_peer() or (p.has_method("is_multiplayer_authority") and p.is_multiplayer_authority()):
+				player_cached = p
+				break
 
 	if player_cached and is_instance_valid(player_cached):
 		var d = global_position.distance_to(player_cached.global_position)
@@ -79,6 +78,9 @@ func _toggle_shop() -> void:
 
 func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("player") or body.name == "character":
+		if body.has_method("is_multiplayer_authority"):
+			if multiplayer.has_multiplayer_peer() and not body.is_multiplayer_authority():
+				return
 		player_in_range = true
 		if prompt_label:
 			prompt_label.visible = true
@@ -86,6 +88,9 @@ func _on_body_entered(body: Node) -> void:
 
 func _on_body_exited(body: Node) -> void:
 	if body.is_in_group("player") or body.name == "character":
+		if body.has_method("is_multiplayer_authority"):
+			if multiplayer.has_multiplayer_peer() and not body.is_multiplayer_authority():
+				return
 		player_in_range = false
 		if prompt_label:
 			prompt_label.visible = false

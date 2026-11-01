@@ -1,0 +1,662 @@
+[gd_scene load_steps=18 format=3 uid="uid://cm3y4pqv587al"]
+
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu_script"]
+[ext_resource type="PackedScene" uid="uid://bn4h8oy76c0ob" path="res://Scenes/boundary rock.tscn" id="2_rock_scn"]
+[ext_resource type="PackedScene" uid="uid://1e2dgkbw2q5" path="res://Scenes/training_rock.tscn" id="3_train_rock_scn"]
+[ext_resource type="PackedScene" uid="uid://bshopbooth123" path="res://Scenes/shop_booth.tscn" id="4_booth_scn"]
+[ext_resource type="Shader" path="res://assets/shaders/screen_blur.gdshader" id="5_blur_shader"]
+[ext_resource type="FontFile" uid="uid://b4u5vdhu3lbkr" path="res://assets/fonts/LilitaOne-Regular.ttf" id="6_roblox_font"]
+[ext_resource type="PackedScene" uid="uid://e3cyvdqbo65k" path="res://assets/models/roblox_character.glb" id="7_char_mesh"]
+[ext_resource type="Texture2D" path="res://assets/ui/modal_charcoal.png" id="8_modal_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_green.png" id="9_btn_green"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_green_pressed.png" id="10_btn_green_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_periwinkle_square.png" id="11_btn_peri"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_periwinkle_square_pressed.png" id="12_btn_peri_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_red_square.png" id="13_btn_red"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_red_square_pressed.png" id="14_btn_red_p"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.38, 0.68, 1.0, 1.0)
+sky_horizon_color = Color(0.72, 0.82, 0.92, 1.0)
+ground_bottom_color = Color(0.2, 0.45, 0.2, 1.0)
+ground_horizon_color = Color(0.72, 0.82, 0.92, 1.0)
+
+[sub_resource type="Sky" id="Sky_sky"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_env"]
+background_mode = 2
+sky = SubResource("Sky_sky")
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grass"]
+albedo_color = Color(0.2, 0.58, 0.25, 1.0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
+shader = ExtResource("5_blur_shader")
+shader_parameter/blur_amount = 2.2
+shader_parameter/overlay_color = Color(0.04, 0.07, 0.14, 0.42)
+
+[node name="MainMenu" type="Node3D"]
+script = ExtResource("1_menu_script")
+
+[node name="BackgroundWorld" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="BackgroundWorld"]
+environment = SubResource("Environment_env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="BackgroundWorld"]
+transform = Transform3D(-0.866025, -0.433013, 0.25, 0, 0.5, 0.866025, -0.5, 0.75, -0.433013, 0, 10, 0)
+shadow_enabled = true
+
+[node name="Ground" type="CSGBox3D" parent="BackgroundWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+material_override = SubResource("StandardMaterial3D_grass")
+size = Vector3(80, 1, 80)
+
+[node name="Rock1" parent="BackgroundWorld" instance=ExtResource("2_rock_scn")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 8, 0, -4)
+
+[node name="Rock2" parent="BackgroundWorld" instance=ExtResource("2_rock_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 6)
+
+[node name="TrainingRock" parent="BackgroundWorld" instance=ExtResource("3_train_rock_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -2)
+
+[node name="ShopBooth" parent="BackgroundWorld" instance=ExtResource("4_booth_scn")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -4.5, 0, -3.5)
+
+[node name="OrbitCameraPivot" type="Node3D" parent="BackgroundWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="CinematicCamera3D" type="Camera3D" parent="BackgroundWorld/OrbitCameraPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.978148, 0.207912, 0, -0.207912, 0.978148, 0, 3.2, 10)
+current = true
+fov = 60.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="BlurOverlay" type="ColorRect" parent="UI"]
+material = SubResource("ShaderMaterial_blur")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MainContainer" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HBox" type="HBoxContainer" parent="UI/MainContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 24.0
+offset_right = -36.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 36
+
+[node name="LeftColumn" type="VBoxContainer" parent="UI/MainContainer/HBox"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PreviewHeader" type="Label" parent="UI/MainContainer/HBox/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_y = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 24
+text = "CHARACTER PREVIEW"
+horizontal_alignment = 1
+
+[node name="PreviewContainer" type="SubViewportContainer" parent="UI/MainContainer/HBox/LeftColumn"]
+custom_minimum_size = Vector2(340, 480)
+layout_mode = 2
+size_flags_vertical = 3
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="UI/MainContainer/HBox/LeftColumn/PreviewContainer"]
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(340, 480)
+render_target_update_mode = 4
+
+[node name="PreviewCamera" type="Camera3D" parent="UI/MainContainer/HBox/LeftColumn/PreviewContainer/SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, 0, 1.25, 2.8)
+fov = 42.0
+
+[node name="PreviewLight" type="DirectionalLight3D" parent="UI/MainContainer/HBox/LeftColumn/PreviewContainer/SubViewport"]
+transform = Transform3D(-0.866025, -0.433013, 0.25, 0, 0.5, 0.866025, -0.5, 0.75, -0.433013, 0, 3, 2)
+
+[node name="PreviewCharacter" type="Node3D" parent="UI/MainContainer/HBox/LeftColumn/PreviewContainer/SubViewport"]
+
+[node name="RobloxAvatar" parent="UI/MainContainer/HBox/LeftColumn/PreviewContainer/SubViewport/PreviewCharacter" instance=ExtResource("7_char_mesh")]
+
+[node name="PreviewNameTag" type="Label3D" parent="UI/MainContainer/HBox/LeftColumn/PreviewContainer/SubViewport/PreviewCharacter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 1, 1, 1)
+outline_modulate = Color(0, 0, 0, 1)
+text = "Robloxian"
+font = ExtResource("6_roblox_font")
+font_size = 32
+outline_size = 8
+
+[node name="RightColumn" type="Control" parent="UI/MainContainer/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MainPanel" type="NinePatchRect" parent="UI/MainContainer/HBox/RightColumn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("8_modal_tex")
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="UI/MainContainer/HBox/RightColumn/MainPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="TitleBox" type="VBoxContainer" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.15, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.95)
+theme_override_constants/shadow_offset_y = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 46
+text = "HAMMER SIMULATOR"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 0.9)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_y = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 18
+text = "Break Walls • Gain Power • Bonk Brainrots"
+horizontal_alignment = 1
+
+[node name="HSeparator1" type="HSeparator" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox"]
+layout_mode = 2
+
+[node name="CustomizationCard" type="PanelContainer" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/CustomizationCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="NameHBox" type="HBoxContainer" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/CustomizationCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/CustomizationCard/VBox/NameHBox"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 20
+text = "Your Name:"
+
+[node name="NameInput" type="LineEdit" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/CustomizationCard/VBox/NameHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 18
+placeholder_text = "Enter player name..."
+max_length = 16
+
+[node name="SkinHBox" type="HBoxContainer" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/CustomizationCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/CustomizationCard/VBox/SkinHBox"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 20
+text = "Skin Color:"
+
+[node name="PresetsGrid" type="GridContainer" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/CustomizationCard/VBox/SkinHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 8
+
+[node name="ColorPickerButton" type="ColorPickerButton" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/CustomizationCard/VBox/SkinHBox"]
+custom_minimum_size = Vector2(40, 32)
+layout_mode = 2
+color = Color(0.960784, 0.803922, 0.184314, 1)
+
+[node name="HSeparator2" type="HSeparator" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox"]
+layout_mode = 2
+
+[node name="PlayButtonsVBox" type="VBoxContainer" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="SingleplayerBtn" type="TextureButton" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/PlayButtonsVBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+texture_normal = ExtResource("9_btn_green")
+texture_pressed = ExtResource("10_btn_green_p")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/PlayButtonsVBox/SingleplayerBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 26
+text = "▶ PLAY SINGLEPLAYER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MultiplayerBtn" type="TextureButton" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/PlayButtonsVBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+texture_normal = ExtResource("11_btn_peri")
+texture_pressed = ExtResource("12_btn_peri_p")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/PlayButtonsVBox/MultiplayerBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 26
+text = "🌐 MULTIPLAYER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MultiplayerPanel" type="NinePatchRect" parent="UI/MainContainer/HBox/RightColumn"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("8_modal_tex")
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderHBox" type="HBoxContainer" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox"]
+layout_mode = 2
+
+[node name="BackBtn" type="TextureButton" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HeaderHBox"]
+custom_minimum_size = Vector2(100, 42)
+layout_mode = 2
+texture_normal = ExtResource("13_btn_red")
+texture_pressed = ExtResource("14_btn_red_p")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HeaderHBox/BackBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 18
+text = "◀ BACK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.88, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 28
+text = "MULTIPLAYER"
+horizontal_alignment = 1
+
+[node name="HSeparator1" type="HSeparator" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox"]
+layout_mode = 2
+
+[node name="HostCard" type="PanelContainer" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HostCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HostHeader" type="Label" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HostCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.9, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 20
+text = "OPTION 1: CREATE ROOM (HOST)"
+
+[node name="PortHBox" type="HBoxContainer" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HostCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HostCard/VBox/PortHBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 18
+text = "Port:"
+
+[node name="HostPortInput" type="LineEdit" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HostCard/VBox/PortHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_roblox_font")
+text = "7777"
+placeholder_text = "7777"
+
+[node name="HostCreateBtn" type="TextureButton" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HostCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+texture_normal = ExtResource("9_btn_green")
+texture_pressed = ExtResource("10_btn_green_p")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HostCard/VBox/HostCreateBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 22
+text = "👑 CREATE ROOM (HOST)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="JoinCard" type="PanelContainer" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/JoinCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="JoinHeader" type="Label" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/JoinCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.9, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 20
+text = "OPTION 2: JOIN ROOM"
+
+[node name="IPHBox" type="HBoxContainer" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/JoinCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/JoinCard/VBox/IPHBox"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 18
+text = "Host IP:"
+
+[node name="JoinIPInput" type="LineEdit" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/JoinCard/VBox/IPHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_roblox_font")
+text = "127.0.0.1"
+placeholder_text = "127.0.0.1"
+
+[node name="PortHBox" type="HBoxContainer" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/JoinCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/JoinCard/VBox/PortHBox"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 18
+text = "Port:"
+
+[node name="JoinPortInput" type="LineEdit" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/JoinCard/VBox/PortHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_roblox_font")
+text = "7777"
+placeholder_text = "7777"
+
+[node name="JoinConnectBtn" type="TextureButton" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/JoinCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+texture_normal = ExtResource("11_btn_peri")
+texture_pressed = ExtResource("12_btn_peri_p")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/JoinCard/VBox/JoinConnectBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 22
+text = "🔗 CONNECT & JOIN"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ErrorLabel" type="Label" parent="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.28, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 18
+text = "Error message here"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="WaitingPanel" type="NinePatchRect" parent="UI/MainContainer/HBox/RightColumn"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("8_modal_tex")
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="UI/MainContainer/HBox/RightColumn/WaitingPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderHBox" type="HBoxContainer" parent="UI/MainContainer/HBox/RightColumn/WaitingPanel/VBox"]
+layout_mode = 2
+
+[node name="LeaveBtn" type="TextureButton" parent="UI/MainContainer/HBox/RightColumn/WaitingPanel/VBox/HeaderHBox"]
+custom_minimum_size = Vector2(100, 40)
+layout_mode = 2
+texture_normal = ExtResource("13_btn_red")
+texture_pressed = ExtResource("14_btn_red_p")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="UI/MainContainer/HBox/RightColumn/WaitingPanel/VBox/HeaderHBox/LeaveBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 18
+text = "✕ LEAVE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="UI/MainContainer/HBox/RightColumn/WaitingPanel/VBox/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.88, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 26
+text = "WAITING LOBBY"
+horizontal_alignment = 1
+
+[node name="PlayersSubheader" type="Label" parent="UI/MainContainer/HBox/RightColumn/WaitingPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.85, 1, 1)
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 18
+text = "CONNECTED PLAYERS:"
+
+[node name="Scroll" type="ScrollContainer" parent="UI/MainContainer/HBox/RightColumn/WaitingPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PlayersListVBox" type="VBoxContainer" parent="UI/MainContainer/HBox/RightColumn/WaitingPanel/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="BottomHBox" type="HBoxContainer" parent="UI/MainContainer/HBox/RightColumn/WaitingPanel/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+alignment = 1
+
+[node name="HostStartBtn" type="TextureButton" parent="UI/MainContainer/HBox/RightColumn/WaitingPanel/VBox/BottomHBox"]
+custom_minimum_size = Vector2(260, 52)
+layout_mode = 2
+texture_normal = ExtResource("9_btn_green")
+texture_pressed = ExtResource("10_btn_green_p")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="UI/MainContainer/HBox/RightColumn/WaitingPanel/VBox/BottomHBox/HostStartBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 24
+text = "🚀 START GAME"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ClientWaitingLabel" type="Label" parent="UI/MainContainer/HBox/RightColumn/WaitingPanel/VBox/BottomHBox"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 20
+text = "⏳ Waiting for host to start the game..."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="pressed" from="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/PlayButtonsVBox/SingleplayerBtn" to="." method="_on_singleplayer_pressed"]
+[connection signal="pressed" from="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/PlayButtonsVBox/MultiplayerBtn" to="." method="_on_multiplayer_pressed"]
+[connection signal="pressed" from="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HeaderHBox/BackBtn" to="." method="_on_multiplayer_back_pressed"]
+[connection signal="pressed" from="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HostCard/VBox/HostCreateBtn" to="." method="_on_host_create_pressed"]
+[connection signal="pressed" from="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/JoinCard/VBox/JoinConnectBtn" to="." method="_on_join_connect_pressed"]
+[connection signal="pressed" from="UI/MainContainer/HBox/RightColumn/WaitingPanel/VBox/HeaderHBox/LeaveBtn" to="." method="_on_leave_waiting_pressed"]
+[connection signal="pressed" from="UI/MainContainer/HBox/RightColumn/WaitingPanel/VBox/BottomHBox/HostStartBtn" to="." method="_on_host_start_game_pressed"]

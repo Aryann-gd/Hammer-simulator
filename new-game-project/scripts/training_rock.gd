@@ -180,6 +180,10 @@ func _update_visuals() -> void:
 
 func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("player") or body.name == "character":
+		# In multiplayer, only local player triggers local treadmill ticker
+		if body.has_method("is_multiplayer_authority"):
+			if multiplayer.has_multiplayer_peer() and not body.is_multiplayer_authority():
+				return
 		if is_unlocked():
 			is_player_on = true
 			GlobalScript.set_treadmill(true, multiplier_tier)
@@ -198,6 +202,10 @@ func _on_body_entered(body: Node) -> void:
 
 func _on_body_exited(body: Node) -> void:
 	if body.is_in_group("player") or body.name == "character":
+		# In multiplayer, only local player stops local treadmill ticker
+		if body.has_method("is_multiplayer_authority"):
+			if multiplayer.has_multiplayer_peer() and not body.is_multiplayer_authority():
+				return
 		is_player_on = false
 		GlobalScript.set_treadmill(false, 0)
 		if body.has_method("stop_training"):

@@ -217,10 +217,14 @@ func _on_rebirth_pressed() -> void:
 
 
 func _on_return_lobby_pressed() -> void:
-	var player = get_tree().root.find_child("character", true, false)
-	if player:
-		player.global_position = Vector3(0, 0.85, 0)
-		player.velocity = Vector3.ZERO
+	var local_player = null
+	for p in get_tree().get_nodes_in_group("player"):
+		if not multiplayer.has_multiplayer_peer() or (p.has_method("is_multiplayer_authority") and p.is_multiplayer_authority()):
+			local_player = p
+			break
+	if local_player and local_player is CharacterBody3D:
+		local_player.global_position = Vector3(0, 0.85, 0)
+		local_player.velocity = Vector3.ZERO
 	GlobalScript.respawn_all_walls()
 
 

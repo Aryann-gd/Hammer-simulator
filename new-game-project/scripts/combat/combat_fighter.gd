@@ -52,6 +52,8 @@ func _ready() -> void:
 ## Multiplayer-ready authority check.
 ## Offline it returns true. In multiplayer, returns is_multiplayer_authority().
 func has_authority() -> bool:
+	if not multiplayer.has_multiplayer_peer():
+		return true
 	if character_body and character_body.has_method("is_multiplayer_authority"):
 		return character_body.is_multiplayer_authority()
 	return true
@@ -202,8 +204,10 @@ func _apply_hit_to_target(target: Node, forward: Vector3, dir_h: Vector3, attack
 	elif character_body.has_method("get_walk_speed"):
 		run_speed = character_body.get_walk_speed()
 
-	var speed_h = config.launch_speed_horizontal_multiplier * run_speed
-	var speed_v = config.launch_speed_vertical_multiplier * run_speed
+	# Clamp launch speed base to prevent high-level speed upgrades from launching victims out of orbit
+	var clamped_run_speed = clamp(run_speed, 4.0, 7.0)
+	var speed_h = config.launch_speed_horizontal_multiplier * clamped_run_speed
+	var speed_v = config.launch_speed_vertical_multiplier * clamped_run_speed
 
 	# High arc velocity vector scaled with trigonometric launch angle
 	var impulse = Vector3(
@@ -222,7 +226,11 @@ func _apply_hit_to_target(target: Node, forward: Vector3, dir_h: Vector3, attack
 		target.apply_knockback(impulse, attacker)
 
 	if target_hittable:
-		target_hittable.apply_knockback(impulse, attacker)
+		var is_mp = (Engine.has_singleton("NetworkManager") or get_node_or_null("/root/NetworkManager")) and NetworkManager.is_multiplayer
+		if is_mp and target_hittable.has_method("rpc_receive_knockback"):
+			target_hittable.rpc_receive_knockback.rpc(impulse)
+		else:
+			target_hittable.apply_knockback(impulse, attacker)
 
 	emit_signal("swing_hit", target, hit_pos)
 
