@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://dwfdjy3sgblhl"]
+[gd_scene load_steps=20 format=3 uid="uid://dwfdjy3sgblhl"]
 
 [ext_resource type="PackedScene" uid="uid://bn4h8oy76c0ob" path="res://Scenes/boundary rock.tscn" id="1_nvaej"]
 [ext_resource type="PackedScene" uid="uid://xcde8jxahln0" path="res://Scenes/character.tscn" id="2_y0s6v"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://bshopbooth123" path="res://Scenes/shop_booth.tscn" id="15_shop_booth_scn"]
 [ext_resource type="PackedScene" path="res://Scenes/rebirth_ui.tscn" id="16_rebirth_ui_scn"]
 [ext_resource type="PackedScene" path="res://Scenes/upgrades_ui.tscn" id="17_upgrades_ui_scn"]
+[ext_resource type="Script" path="res://scripts/exit_area.gd" id="18_exit_area_script"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_y0s6v"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -32,6 +33,9 @@ albedo_color = Color(0.3015472, 0.29978815, 0.263767, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5ndqc"]
 albedo_color = Color(0.3015472, 0.29978815, 0.263767, 1)
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_1updj"]
+plane = Plane(0.93, 1, 0, 0)
 
 [node name="base" type="Node3D"]
 
@@ -249,6 +253,17 @@ material_override = SubResource("StandardMaterial3D_5ndqc")
 calculate_tangents = false
 use_collision = true
 size = Vector3(100, 10, 1)
+
+[node name="exit area" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.295362, 1.5441802, 0)
+script = ExtResource("18_exit_area_script")
+
+[node name="Area3D" type="Area3D" parent="exit area"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="exit area/Area3D"]
+transform = Transform3D(0.98562694, 0.16893665, 0, -0.16893665, 0.98562694, 0, 0, 0, 1, 0, 8.35496, 0)
+shape = SubResource("WorldBoundaryShape3D_1updj")
+debug_color = Color(0.107093476, 0.08100923, 0.0033581548, 0.41960785)
 
 [connection signal="rebirth_toggle_requested" from="HUD" to="RebirthUI" method="toggle_rebirth"]
 [connection signal="shop_toggle_requested" from="HUD" to="ShopUI" method="toggle_shop"]
