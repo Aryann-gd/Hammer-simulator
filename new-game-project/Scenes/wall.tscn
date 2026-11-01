@@ -1,21 +1,18 @@
-[gd_scene load_steps=10 format=3 uid="uid://cih8g2p7ymwn2"]
+[gd_scene load_steps=15 format=3 uid="uid://cih8g2p7ymwn2"]
 
-[ext_resource type="Script" path="res://scripts/wall.gd" id="1_wall_script"]
-[ext_resource type="AudioStream" path="res://assets/sounds/break.wav" id="2_break_snd"]
-[ext_resource type="AudioStream" path="res://assets/sounds/hit.wav" id="3_hit_snd"]
+[ext_resource type="Script" uid="uid://dhwj7pd8cs134" path="res://scripts/wall.gd" id="1_wall_script"]
+[ext_resource type="FontFile" uid="uid://b4u5vdhu3lbkr" path="res://assets/fonts/LilitaOne-Regular.ttf" id="2_0dv0i"]
+[ext_resource type="AudioStream" uid="uid://cl1aqrpvu3w8v" path="res://assets/sounds/break.wav" id="2_break_snd"]
+[ext_resource type="AudioStream" uid="uid://dir5tqsdu4ixy" path="res://assets/sounds/hit.wav" id="3_hit_snd"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0xsiy"]
+albedo_color = Color(0.55, 0.35, 0.18, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wall"]
 size = Vector3(1.2, 5, 10)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
 size = Vector3(1.4, 5, 10.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_debris"]
-albedo_color = Color(0.6, 0.45, 0.3, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_debris"]
-material = SubResource("StandardMaterial3D_debris")
-size = Vector3(0.2, 0.2, 0.2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hp_bg"]
 albedo_color = Color(0.1, 0.1, 0.12, 1)
@@ -24,6 +21,13 @@ roughness = 0.9
 [sub_resource type="BoxMesh" id="BoxMesh_hp_bg"]
 material = SubResource("StandardMaterial3D_hp_bg")
 size = Vector3(4.2, 0.42, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g4b4r"]
+albedo_color = Color(0.2, 0.85, 0.3, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.2, 0.85, 0.3, 1)
+emission_energy_multiplier = 0.4
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hp_fill"]
 albedo_color = Color(0.2, 0.85, 0.3, 1)
@@ -34,13 +38,21 @@ emission_energy_multiplier = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_hp_fill"]
 material = SubResource("StandardMaterial3D_hp_fill")
-size = Vector3(4.0, 0.36, 0.12)
+size = Vector3(4, 0.36, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_debris"]
+albedo_color = Color(0.6, 0.45, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_debris"]
+material = SubResource("StandardMaterial3D_debris")
+size = Vector3(0.2, 0.2, 0.2)
 
 [node name="Wall" type="StaticBody3D" groups=["walls"]]
 script = ExtResource("1_wall_script")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+material_override = SubResource("StandardMaterial3D_0xsiy")
 mesh = SubResource("BoxMesh_wall")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
@@ -54,20 +66,20 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.65, 1.8, 0)
 mesh = SubResource("BoxMesh_hp_bg")
 
 [node name="HPFillMesh" type="MeshInstance3D" parent="HealthBarRoot"]
+material_override = SubResource("StandardMaterial3D_g4b4r")
 mesh = SubResource("BoxMesh_hp_fill")
 
 [node name="HPLabel" type="Label3D" parent="HealthBarRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.06)
-billboard = 1
-no_depth_test = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.058)
 visibility_range_end = 22.0
 visibility_range_end_margin = 4.0
 visibility_range_fade_mode = 1
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.95)
 text = "Wood Wall
 250 / 250 HP"
+font = ExtResource("2_0dv0i")
 font_size = 38
-outline_size = 12
-outline_modulate = Color(0, 0, 0, 0.95)
 
 [node name="BreakParticles" type="CPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)

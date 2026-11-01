@@ -96,7 +96,16 @@ func _update_nearest_wall_hp() -> void:
 			_display_wall_info(current_target_wall)
 			return
 
-	# Fallback to nearest active wall
+	# Fallback to current active wall
+	for wall in get_tree().get_nodes_in_group("walls"):
+		if is_instance_valid(wall) and wall.visible:
+			var dead: bool = ("is_dead" in wall and wall.is_dead)
+			var active: bool = ("is_active" in wall and wall.is_active)
+			if not dead and active:
+				_display_wall_info(wall)
+				return
+
+	# Fallback to nearest alive wall
 	var player = get_tree().root.find_child("character", true, false)
 	if not player:
 		return

@@ -74,7 +74,12 @@ func _ready() -> void:
 	add_to_group("walls")
 	original_scale = scale
 	setup_tier(tier)
-	is_active = (tier == 0)
+	call_deferred("_init_progression")
+
+
+func _init_progression() -> void:
+	if not Engine.is_editor_hint() and is_inside_tree():
+		update_all_walls_progression(get_tree())
 
 
 ## Allows WallManager to dynamically resize this wall
@@ -278,17 +283,7 @@ func break_wall() -> void:
 	# Spawn reward floating text
 	_spawn_floating_text("+%d Coins!" % coin_reward, Color(1.0, 0.85, 0.1))
 
-	# Shrink and disappear animation
-	var tween = create_tween()
-	tween.tween_property(self, "scale", Vector3(0.01, 0.01, 0.01), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	tween.tween_callback(_on_break_complete)
-
-
-func _on_break_complete() -> void:
-	visible = false
-	wall_broken.emit(self)
-
-	# Sequential progression: unlock the next wall tier
+	# Advance sequential progression: unlock the next wall immediately
 	var next_w = _find_next_wall()
 	if next_w:
 		next_w.is_active = true
@@ -300,17 +295,69 @@ func _on_break_complete() -> void:
 		if player:
 			GlobalScript.request_floating_text("🎉 ALL WALLS BROKEN! Claim Final Win Zone! 🏆", player.global_position + Vector3(0, 2.8, 0), Color(1.0, 0.85, 0.1))
 
+	# Shrink and disappear animation
+	var tween = create_tween()
+	if tween:
+		tween.tween_property(self, "scale", Vector3(0.01, 0.01, 0.01), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		tween.tween_callback(_on_break_complete)
+	else:
+		_on_break_complete()
 
+
+func _on_break_complete() -> void:
+	visible = false
+	wall_broken.emit(self)
+
+
+## Returns all valid progression walls in the scene, sorted in corridor sequence (by tier, then scene tree order)
+static func get_all_progression_walls(tree: SceneTree) -> Array[Node]:
+	var list: Array[Node] = []
+	if not tree:
+		return list
+	for node in tree.get_nodes_in_group("walls"):
+		if is_instance_valid(node) and node is StaticBody3D:
+			list.append(node)
+	list.sort_custom(func(a: Node, b: Node) -> bool:
+		var a_tier: int = a.tier if "tier" in a else 0
+		var b_tier: int = b.tier if "tier" in b else 0
+		if a_tier != b_tier:
+			return a_tier < b_tier
+		# If in the same parent (e.g. $Walls), respect scene tree order
+		if a.get_parent() == b.get_parent():
+			return a.get_index() < b.get_index()
+		# Fallback to corridor progression distance from lobby origin
+		return abs(a.global_position.x) < abs(b.global_position.x)
+	)
+	return list
+
+
+## Enforces that ONLY the first alive (unbroken) wall in corridor sequence is active.
+## All other walls are set inactive until preceding walls are broken.
+static func update_all_walls_progression(tree: SceneTree) -> Node:
+	var walls = get_all_progression_walls(tree)
+	var active_wall: Node = null
+	for w in walls:
+		if not is_instance_valid(w):
+			continue
+		var dead: bool = ("is_dead" in w and w.is_dead) or not w.visible
+		if not dead and active_wall == null:
+			w.is_active = true
+			active_wall = w
+		else:
+			w.is_active = false
+	return active_wall
+
+
+## Finds the next alive wall following this wall in the progression sequence
 func _find_next_wall() -> Node:
-	var candidate: Node = null
-	var min_diff: int = 999999
-	for w in get_tree().get_nodes_in_group("walls"):
-		if is_instance_valid(w) and "tier" in w and w.tier > tier:
-			var diff = w.tier - tier
-			if diff < min_diff:
-				min_diff = diff
-				candidate = w
-	return candidate
+	var walls = get_all_progression_walls(get_tree())
+	var my_idx = walls.find(self)
+	if my_idx != -1:
+		for i in range(my_idx + 1, walls.size()):
+			var candidate = walls[i]
+			if is_instance_valid(candidate) and ("is_dead" not in candidate or not candidate.is_dead) and candidate.visible:
+				return candidate
+	return null
 
 
 ## Spawns 3D floating text above wall
@@ -326,7 +373,6 @@ func _spawn_floating_text(msg: String, col: Color) -> void:
 func respawn() -> void:
 	current_hp = max_hp
 	is_dead = false
-	is_active = (tier == 0)
 	visible = true
 	scale = original_scale
 	if collision_shape:

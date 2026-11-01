@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://dwfdjy3sgblhl"]
+[gd_scene load_steps=18 format=3 uid="uid://dwfdjy3sgblhl"]
 
 [ext_resource type="PackedScene" uid="uid://bn4h8oy76c0ob" path="res://Scenes/boundary rock.tscn" id="1_nvaej"]
 [ext_resource type="PackedScene" uid="uid://xcde8jxahln0" path="res://Scenes/character.tscn" id="2_y0s6v"]
@@ -26,6 +26,12 @@ tonemap_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_evvge"]
 albedo_color = Color(7.2196127e-07, 0.4493385, 4.813075e-07, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1updj"]
+albedo_color = Color(0.3015472, 0.29978815, 0.263767, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5ndqc"]
+albedo_color = Color(0.3015472, 0.29978815, 0.263767, 1)
 
 [node name="base" type="Node3D"]
 
@@ -71,6 +77,9 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.69
 [node name="rocks11" parent="rocks" instance=ExtResource("1_nvaej")]
 transform = Transform3D(-4.371139e-08, 0, 1, -0.047123864, 0.9988891, -2.0598505e-09, -0.9988891, -0.047123864, -4.3662826e-08, 18.197435, 2.3094182, 14.235128)
 
+[node name="rocks12" parent="rocks" instance=ExtResource("1_nvaej")]
+transform = Transform3D(1.8792869, 0, -0.5566701, 0, 1.96, 0, 0.5566701, 0, 1.8792869, -127.51008, 2.4745154, 2.1544933)
+
 [node name="rocks6" parent="rocks" instance=ExtResource("1_nvaej")]
 transform = Transform3D(-0.9997897, 0, 0.020506049, 0, 1.715, 0, -0.020506049, 0, -0.9997897, -22.776413, 3.6262803, -13.178059)
 
@@ -81,57 +90,117 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8316003, 0)
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 1.3)
 
 [node name="Wall_0_Wood" parent="Walls" instance=ExtResource("12_wall_scn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 2.46, 28.805, 0, 1.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.483765, 0, 1.4200001)
 
 [node name="WinZone_0" parent="Walls" instance=ExtResource("13_win_zone_scn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.109, 1.4, 4.546)
 
 [node name="Wall_1_Stone" parent="Walls" instance=ExtResource("12_wall_scn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 2.46, 40, 0, 1.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 1.42)
+tier = 1
+
+[node name="Wall_1_Stone2" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.367622, 0, 1.4200002)
 tier = 1
 
 [node name="WinZone_1" parent="Walls" instance=ExtResource("13_win_zone_scn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.027, 1.4, 4.234)
 tier_index = 1
 wins_reward = 2
 win_coins_reward = 180
 
 [node name="Wall_2_Iron" parent="Walls" instance=ExtResource("12_wall_scn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 2.46, 55, 0, 1.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.84317, 0, 1.4199997)
+tier = 2
+
+[node name="Wall_2_Iron2" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.8425, 0, 1.4199998)
+tier = 2
+
+[node name="Wall_2_Iron3" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.89444, 0, 1.4200001)
 tier = 2
 
 [node name="WinZone_2" parent="Walls" instance=ExtResource("13_win_zone_scn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.5, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.027, 1.4, 4.234)
 tier_index = 2
 wins_reward = 4
 win_coins_reward = 600
 
 [node name="Wall_3_Diamond" parent="Walls" instance=ExtResource("12_wall_scn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 2.46, 70, 0, 1.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.053635, 0, 1.4199997)
+tier = 3
+
+[node name="Wall_3_Diamond2" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.05296, 0, 1.42)
+tier = 3
+
+[node name="Wall_3_Diamond3" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.05229, 0, 1.4200001)
+tier = 3
+
+[node name="Wall_3_Diamond4" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.05161, 0, 1.4200003)
 tier = 3
 
 [node name="WinZone_3" parent="Walls" instance=ExtResource("13_win_zone_scn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.5, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.027, 1.4, 4.234)
 tier_index = 3
 wins_reward = 8
 win_coins_reward = 2000
 
 [node name="Wall_4_Gold" parent="Walls" instance=ExtResource("12_wall_scn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 2.46, 85, 0, 1.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.68466, 0, 1.4199998)
+tier = 4
+
+[node name="Wall_4_Gold2" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.89445, 0, 1.4200001)
+tier = 4
+
+[node name="Wall_4_Gold3" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.89377, 0, 1.4200002)
+tier = 4
+
+[node name="Wall_4_Gold4" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.050934, 0, 1.4200004)
+tier = 4
+
+[node name="Wall_4_Gold5" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.62901, 0, 1.4200007)
 tier = 4
 
 [node name="WinZone_4" parent="Walls" instance=ExtResource("13_win_zone_scn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.5, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98.025, 1.4, 4.234)
 tier_index = 4
 wins_reward = 15
 win_coins_reward = 6000
 
 [node name="Wall_5_Obsidian" parent="Walls" instance=ExtResource("12_wall_scn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 2.46, 100, 0, 1.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 103.840805, 0, 1.4200003)
+tier = 5
+
+[node name="Wall_5_Obsidian2" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105.84013, 0, 1.4200006)
+tier = 5
+
+[node name="Wall_5_Obsidian3" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.04991, 0, 1.4200007)
+tier = 5
+
+[node name="Wall_5_Obsidian4" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110.470146, 0, 1.4200009)
+tier = 5
+
+[node name="Wall_5_Obsidian5" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113.258675, 0, 1.4200011)
+tier = 5
+
+[node name="Wall_5_Obsidian6" parent="Walls" instance=ExtResource("12_wall_scn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115.41585, 0, 1.4200014)
 tier = 5
 
 [node name="WinZone_5" parent="Walls" instance=ExtResource("13_win_zone_scn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107.5, 0, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 120.496, 1.4, 1.235)
 tier_index = 5
 wins_reward = 30
 win_coins_reward = 20000
@@ -157,7 +226,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -8)
 
 [node name="BackgroundMusic" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("11_ambient_snd")
-volume_db = -10.0
 autoplay = true
 
 [node name="HUD" parent="." instance=ExtResource("8_hud_scn")]
@@ -169,11 +237,17 @@ autoplay = true
 [node name="UpgradesUI" parent="." instance=ExtResource("17_upgrades_ui_scn")]
 
 [node name="sideWall1" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.174835, 4.8833256, 12.695589)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.175, 2.035, 4.429)
+material_override = SubResource("StandardMaterial3D_1updj")
+calculate_tangents = false
+use_collision = true
 size = Vector3(100, 10, 1)
 
 [node name="sideWall2" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.174835, 4.8833256, -10.100096)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.175, 1.95, -5.155)
+material_override = SubResource("StandardMaterial3D_5ndqc")
+calculate_tangents = false
+use_collision = true
 size = Vector3(100, 10, 1)
 
 [connection signal="rebirth_toggle_requested" from="HUD" to="RebirthUI" method="toggle_rebirth"]

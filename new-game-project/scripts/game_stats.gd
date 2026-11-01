@@ -291,3 +291,7 @@ func respawn_all_walls() -> void:
 	for w in get_tree().get_nodes_in_group("walls"):
 		if is_instance_valid(w) and w.has_method("respawn"):
 			w.respawn()
+	if ResourceLoader.exists("res://scripts/wall.gd"):
+		var WallScript = load("res://scripts/wall.gd")
+		if WallScript and WallScript.has_method("update_all_walls_progression"):
+			WallScript.update_all_walls_progression(get_tree())

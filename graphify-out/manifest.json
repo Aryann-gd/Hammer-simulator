@@ -352,5 +352,23 @@
     "seen": 1793161626.5905685,
     "ast_hash": "bca5c7274e5e5ba125abec494171cec7",
     "semantic_hash": ""
+  },
+  "new-game-project/assets/models/textures/Image_0.001.png": {
+    "mtime": 1793165131.9428766,
+    "seen": 1793165249.9504957,
+    "ast_hash": "70b65d1b64c4d0b204aa34187d255c70",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/models/textures/Image_0.002.png": {
+    "mtime": 1793165131.9468749,
+    "seen": 1793165249.9504957,
+    "ast_hash": "70b65d1b64c4d0b204aa34187d255c70",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/models/textures/Image_0.png": {
+    "mtime": 1793165131.933015,
+    "seen": 1793165249.9504957,
+    "ast_hash": "70b65d1b64c4d0b204aa34187d255c70",
+    "semantic_hash": ""
   }
 }

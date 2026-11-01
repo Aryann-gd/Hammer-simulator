@@ -448,7 +448,7 @@ func find_wall_in_front() -> Node:
 		var cam_yaw = camera_node.global_rotation.y
 		forward = Vector3(sin(cam_yaw), 0, cos(cam_yaw)).normalized()
 	var best_wall: Node = null
-	var min_distance: float = 4.2
+	var min_distance: float = 4.5
 
 	for wall in get_tree().get_nodes_in_group("walls"):
 		if not is_instance_valid(wall) or not wall.visible:
@@ -458,14 +458,30 @@ func find_wall_in_front() -> Node:
 		if "is_active" in wall and not wall.is_active:
 			continue
 
-		var to_wall = wall.global_position - global_position
+		var target_pos = wall.global_position
+		var col = wall.get_node_or_null("CollisionShape3D")
+		if col and col.shape is BoxShape3D:
+			var half_size = (col.shape as BoxShape3D).size * 0.5
+			var local_p = col.global_transform.affine_inverse() * global_position
+			var clamped_local = Vector3(
+				clamp(local_p.x, -half_size.x, half_size.x),
+				clamp(local_p.y, -half_size.y, half_size.y),
+				clamp(local_p.z, -half_size.z, half_size.z)
+			)
+			target_pos = col.global_transform * clamped_local
+
+		var to_wall = target_pos - global_position
 		to_wall.y = 0.0
 		var dist = to_wall.length()
 		if dist <= min_distance:
-			var dir_to_wall = to_wall.normalized()
-			if forward.dot(dir_to_wall) > 0.15:
+			if dist < 0.3:
 				min_distance = dist
 				best_wall = wall
+			else:
+				var dir_to_wall = to_wall.normalized()
+				if forward.dot(dir_to_wall) > 0.1:
+					min_distance = dist
+					best_wall = wall
 
 	return best_wall
 
