@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://xcde8jxahln0"]
+[gd_scene load_steps=11 format=3 uid="uid://xcde8jxahln0"]
 
 [ext_resource type="Script" uid="uid://buoev61bocv0k" path="res://scripts/character.gd" id="1_char_script"]
 [ext_resource type="PackedScene" uid="uid://e3cyvdqbo65k" path="res://assets/models/roblox_character.glb" id="2_char_mesh"]
@@ -7,13 +7,6 @@
 [ext_resource type="Script" uid="uid://b72gj5revuxvu" path="res://scripts/combat/combat_fighter.gd" id="6_fighter"]
 [ext_resource type="Script" uid="uid://dqak44epb3w83" path="res://scripts/combat/combat_cosmetics.gd" id="7_cosmetics"]
 [ext_resource type="Resource" uid="uid://b2clbf3pivmu7" path="res://scripts/combat/BatConfig.tres" id="8_bat_cfg"]
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
-radius = 0.42
-height = 1.82
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_hitbox"]
-size = Vector3(1.8, 1.6, 2)
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_char"]
 properties/0/path = NodePath(".:position")
@@ -31,6 +24,13 @@ properties/3/replication_mode = 2
 properties/4/path = NodePath(".:is_slashing")
 properties/4/spawn = true
 properties/4/replication_mode = 2
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.42
+height = 1.82
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hitbox"]
+size = Vector3(1.8, 1.7916992, 1.3149414)
 
 [node name="character" type="CharacterBody3D" groups=["hittable", "player"]]
 script = ExtResource("1_char_script")
@@ -78,4 +78,6 @@ collision_layer = 0
 collision_mask = 7
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BatHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09584957, 1.3803799)
 shape = SubResource("BoxShape3D_hitbox")
+debug_color = Color(0.72832286, 0.3082057, 0.9003468, 0.41960785)

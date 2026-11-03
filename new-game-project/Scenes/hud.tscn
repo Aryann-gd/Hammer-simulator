@@ -366,6 +366,7 @@ theme_override_constants/separation = 10
 [node name="UpgradesBtn" type="TextureButton" parent="SafeMargin/BottomHUD/RightLaunchers"]
 custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
+focus_mode = 0
 texture_normal = ExtResource("12_lime_btn")
 texture_pressed = ExtResource("13_lime_btn_p")
 ignore_texture_size = true
@@ -392,6 +393,7 @@ stretch_mode = 5
 [node name="HammersBtn" type="TextureButton" parent="SafeMargin/BottomHUD/RightLaunchers"]
 custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
+focus_mode = 0
 texture_normal = ExtResource("15_peri_btn")
 texture_pressed = ExtResource("16_peri_btn_p")
 ignore_texture_size = true
@@ -418,6 +420,7 @@ stretch_mode = 5
 [node name="RebirthBtn" type="TextureButton" parent="SafeMargin/BottomHUD/RightLaunchers"]
 custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
+focus_mode = 0
 texture_normal = ExtResource("17_mag_btn")
 texture_pressed = ExtResource("18_mag_btn_p")
 ignore_texture_size = true
@@ -473,6 +476,7 @@ vertical_alignment = 1
 [node name="ReturnLobbyBtn" type="TextureButton" parent="SafeMargin/BottomHUD/RightLaunchers"]
 custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
+focus_mode = 0
 texture_normal = ExtResource("19_red_btn")
 texture_pressed = ExtResource("20_red_btn_p")
 ignore_texture_size = true

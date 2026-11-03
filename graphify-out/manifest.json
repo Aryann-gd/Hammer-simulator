@@ -394,5 +394,23 @@
     "seen": 1793682411.328567,
     "ast_hash": "2c594a0033e01ef5e4158a7e019ebf9a",
     "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/gamemodes/mode_koth.png": {
+    "mtime": 1793715723.0946207,
+    "seen": 1793716249.5164943,
+    "ast_hash": "1359c4202a2618624654b330ace8a4fc",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/gamemodes/mode_obby.png": {
+    "mtime": 1793715725.0370178,
+    "seen": 1793716249.5164943,
+    "ast_hash": "8035efffa18835ab12c6af6aa1b47791",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/gamemodes/mode_wall_breaker.png": {
+    "mtime": 1793715721.4892886,
+    "seen": 1793716249.5164943,
+    "ast_hash": "082aab163b54fcca11a27eccd056965c",
+    "semantic_hash": ""
   }
 }

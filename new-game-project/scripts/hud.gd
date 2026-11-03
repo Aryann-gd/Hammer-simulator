@@ -77,13 +77,22 @@ func _ready() -> void:
 		gs.treadmill_status_changed.connect(_on_treadmill_status_changed)
 
 	if upgrades_btn:
+		upgrades_btn.focus_mode = Control.FOCUS_NONE
 		upgrades_btn.pressed.connect(_on_upgrades_pressed)
 	if hammers_btn:
+		hammers_btn.focus_mode = Control.FOCUS_NONE
 		hammers_btn.pressed.connect(_on_hammers_pressed)
 	if rebirth_btn:
+		rebirth_btn.focus_mode = Control.FOCUS_NONE
 		rebirth_btn.pressed.connect(_on_rebirth_pressed)
 	if return_lobby_btn:
-		return_lobby_btn.pressed.connect(_on_return_lobby_pressed)
+		return_lobby_btn.focus_mode = Control.FOCUS_NONE
+		# Disable and hide return lobby button in King of the Hill mode
+		if _is_koth_gamemode():
+			return_lobby_btn.visible = false
+			return_lobby_btn.disabled = true
+		else:
+			return_lobby_btn.pressed.connect(_on_return_lobby_pressed)
 
 	refresh_all_stats()
 	_on_treadmill_status_changed(false, 0)
@@ -278,7 +287,28 @@ func _on_rebirth_pressed() -> void:
 	rebirth_toggle_requested.emit()
 
 
+func _is_koth_gamemode() -> bool:
+	if Engine.has_singleton("NetworkManager") or get_node_or_null("/root/NetworkManager"):
+		if NetworkManager.current_gamemode == NetworkManager.GameMode.KING_OF_THE_HILL:
+			return true
+	var cur_scene = get_tree().current_scene
+	if cur_scene and (cur_scene.name == "KothArena" or cur_scene.name.to_lower().contains("koth")):
+		return true
+	return false
+
+
 func _on_return_lobby_pressed() -> void:
+	# Disabled in King of the Hill mode
+	if _is_koth_gamemode():
+		return
+
+	# Explicitly release UI focus so pressing Space/ui_accept to jump doesn't re-trigger this button
+	if return_lobby_btn:
+		return_lobby_btn.release_focus()
+	var vp = get_viewport()
+	if vp:
+		vp.gui_release_focus()
+
 	var local_player = null
 	for p in get_tree().get_nodes_in_group("player"):
 		if not multiplayer.has_multiplayer_peer() or (p.has_method("is_multiplayer_authority") and p.is_multiplayer_authority()):

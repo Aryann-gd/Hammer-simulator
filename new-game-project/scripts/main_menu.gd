@@ -271,25 +271,25 @@ func _setup_gamemode_panel() -> void:
 			"id": NetworkManager.GameMode.WALL_BREAKER,
 			"title": "WALL BREAKER (CLASSIC)",
 			"icon": "res://assets/ui/icon_hammer.png",
+			"image": "res://assets/ui/gamemodes/mode_wall_breaker.png",
 			"badge": "CLASSIC SIMULATOR",
-			"badge_color": Color("#4ADE80"),
-			"desc": "Smash through 6 progressive wall barrier zones, train strength on rocks & treadmills, unlock hammers, fight the periodic Titan Boss Wall event, and claim trophies!"
+			"badge_color": Color("#4ADE80")
 		},
 		{
 			"id": NetworkManager.GameMode.KING_OF_THE_HILL,
 			"title": "KING OF THE HILL",
 			"icon": "res://assets/ui/icon_crown.png",
+			"image": "res://assets/ui/gamemodes/mode_koth.png",
 			"badge": "PVP SUMO (AI BOTS)",
-			"badge_color": Color("#38BDF8"),
-			"desc": "Wield your Baseball Bat and hold the glowing central hill! Knock rival bots off into the void to score 50 points and win!"
+			"badge_color": Color("#38BDF8")
 		},
 		{
 			"id": NetworkManager.GameMode.OBBY,
 			"title": "PARKOUR OBBY",
 			"icon": "res://assets/ui/icon_runner.png",
+			"image": "res://assets/ui/gamemodes/mode_obby.png",
 			"badge": "OBSTACLE COURSE",
-			"badge_color": Color("#C084FC"),
-			"desc": "Leap across floating platforms, navigate narrow beams, dodge laser hazards, and launch on super trampolines to reach the Golden Summit!"
+			"badge_color": Color("#C084FC")
 		}
 	]
 
@@ -307,20 +307,30 @@ func _setup_gamemode_panel() -> void:
 func _create_gamemode_card(data: Dictionary) -> PanelContainer:
 	var pc = PanelContainer.new()
 	var card_sb = StyleBoxFlat.new()
-	card_sb.bg_color = Color(0.12, 0.15, 0.22, 0.95)
+	card_sb.bg_color = Color(0.10, 0.13, 0.19, 0.95)
 	card_sb.border_color = Color(0.28, 0.38, 0.52, 0.8)
 	card_sb.set_border_width_all(2)
 	card_sb.set_corner_radius_all(10)
-	card_sb.content_margin_left = 14
-	card_sb.content_margin_right = 14
+	card_sb.content_margin_left = 12
+	card_sb.content_margin_right = 12
 	card_sb.content_margin_top = 10
 	card_sb.content_margin_bottom = 10
 	pc.add_theme_stylebox_override("panel", card_sb)
 
 	var card_vbox = VBoxContainer.new()
-	card_vbox.add_theme_constant_override("separation", 6)
+	card_vbox.add_theme_constant_override("separation", 8)
 
-	# Top row: Icon + Title + Badge
+	# 1. High-quality visual image banner
+	if data.has("image") and ResourceLoader.exists(data["image"]):
+		var img_rect = TextureRect.new()
+		img_rect.texture = load(data["image"])
+		img_rect.custom_minimum_size = Vector2(0, 150)
+		img_rect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		img_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		img_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		card_vbox.add_child(img_rect)
+
+	# 2. Header row: Icon + Title + Badge
 	var top_row = HBoxContainer.new()
 	top_row.add_theme_constant_override("separation", 8)
 
@@ -347,20 +357,13 @@ func _create_gamemode_card(data: Dictionary) -> PanelContainer:
 	top_row.add_child(badge_lbl)
 	card_vbox.add_child(top_row)
 
-	# Description
-	var desc_lbl = Label.new()
-	desc_lbl.text = data["desc"]
-	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_lbl.add_theme_color_override("font_color", Color(0.8, 0.85, 0.92, 0.9))
-	desc_lbl.add_theme_font_size_override("font_size", 13)
-	card_vbox.add_child(desc_lbl)
-
-	# Play / Select Button
+	# 3. Select & Play Button
 	var select_btn = Button.new()
 	select_btn.text = "SELECT & PLAY ▶"
-	select_btn.custom_minimum_size = Vector2(0, 36)
+	select_btn.custom_minimum_size = Vector2(0, 42)
 	select_btn.focus_mode = Control.FOCUS_NONE
 	select_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	select_btn.add_theme_font_size_override("font_size", 16)
 	var btn_sb = StyleBoxFlat.new()
 	btn_sb.bg_color = Color(0.18, 0.65, 0.32, 1.0)
 	btn_sb.set_corner_radius_all(6)
@@ -379,6 +382,7 @@ func _create_gamemode_card(data: Dictionary) -> PanelContainer:
 	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
 		if GlobalScript.roblox_font:
 			title_lbl.add_theme_font_override("font", GlobalScript.roblox_font)
+			badge_lbl.add_theme_font_override("font", GlobalScript.roblox_font)
 			select_btn.add_theme_font_override("font", GlobalScript.roblox_font)
 
 	pc.add_child(card_vbox)

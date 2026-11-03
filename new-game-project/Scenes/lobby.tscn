@@ -14,11 +14,11 @@
 [ext_resource type="Script" uid="uid://b8dcsuwlasaw6" path="res://scripts/gamemodes/boss_wall_event.gd" id="20_boss_event_script"]
 [ext_resource type="Script" uid="uid://bt3ntuxva4wb" path="res://scripts/gamemodes/boss_wall.gd" id="21_boss_wall_script"]
 [ext_resource type="FontFile" uid="uid://b4u5vdhu3lbkr" path="res://assets/fonts/LilitaOne-Regular.ttf" id="22_lilita_font"]
-[ext_resource type="PackedScene" path="res://assets/models/decor/cloud.glb" id="23_cloud_mesh"]
-[ext_resource type="PackedScene" path="res://assets/models/decor/tree_lowpoly.glb" id="24_tree_mesh"]
-[ext_resource type="PackedScene" path="res://assets/models/decor/bush_lowpoly.glb" id="25_bush_mesh"]
-[ext_resource type="PackedScene" path="res://assets/models/decor/trampoline.glb" id="26_trampoline_mesh"]
-[ext_resource type="Script" path="res://scripts/trampoline.gd" id="27_trampoline_script"]
+[ext_resource type="PackedScene" uid="uid://b7yji16nktf0d" path="res://assets/models/decor/cloud.glb" id="23_cloud_mesh"]
+[ext_resource type="PackedScene" uid="uid://vqgty2tplput" path="res://assets/models/decor/tree_lowpoly.glb" id="24_tree_mesh"]
+[ext_resource type="PackedScene" uid="uid://dfqprum4gi6jj" path="res://assets/models/decor/bush_lowpoly.glb" id="25_bush_mesh"]
+[ext_resource type="PackedScene" uid="uid://dlpe6u5d3ibn" path="res://assets/models/decor/trampoline.glb" id="26_trampoline_mesh"]
+[ext_resource type="Script" uid="uid://ke1egnnqe3q3" path="res://scripts/trampoline.gd" id="27_trampoline_script"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_y0s6v"]
 sky_top_color = Color(0.28, 0.58, 0.95, 1)
@@ -41,14 +41,9 @@ ambient_light_sky_contribution = 0.5
 ambient_light_energy = 0.65
 tonemap_mode = 2
 tonemap_exposure = 0.95
-glow_enabled = false
-
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_trampoline_bounce"]
-height = 0.8
-radius = 2.2
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_evvge"]
-albedo_color = Color(7.2196127e-07, 0.4493385, 4.813075e-07, 1)
+albedo_color = Color(0, 0.34862852, 0, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1updj"]
 albedo_color = Color(0.3015472, 0.29978815, 0.263767, 1)
@@ -84,6 +79,10 @@ emission_energy_multiplier = 0.5
 material = SubResource("StandardMaterial3D_hp_fill")
 size = Vector3(8, 0.42, 0.18)
 
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_trampoline_bounce"]
+height = 0.8
+radius = 2.2
+
 [sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_1updj"]
 plane = Plane(0.93, 1, 0, 0)
 
@@ -95,12 +94,11 @@ environment = SubResource("Environment_avk8s")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, 0.612372, -0.612372, 0, 15, 0)
-light_color = Color(1, 0.97, 0.91, 1)
+light_color = Color(0.93666816, 0.8205913, 0.32057545, 1)
 light_energy = 0.85
 light_indirect_energy = 0.75
 shadow_enabled = true
 shadow_bias = 0.04
-shadow_blur = 1.0
 directional_shadow_mode = 1
 directional_shadow_max_distance = 60.0
 
@@ -368,7 +366,7 @@ rebirth_requirement = 6
 rock_color = Color(1, 0.82, 0.1, 1)
 
 [node name="ShopBooth" parent="." instance=ExtResource("15_shop_booth_scn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8960447, 0.5, -8)
 
 [node name="HUD" parent="." instance=ExtResource("8_hud_scn")]
 
@@ -379,6 +377,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -8)
 [node name="UpgradesUI" parent="." instance=ExtResource("17_upgrades_ui_scn")]
 
 [node name="Clouds" type="Node3D" parent="."]
+transform = Transform3D(1.075, 0, 0, 0, 1.075, 0, 0, 0, 1.075, -68.839966, 19.327862, 0)
 
 [node name="Cloud1" parent="Clouds" instance=ExtResource("23_cloud_mesh")]
 transform = Transform3D(4, 0, 0, 0, 3.5, 0, 0, 0, 4, 0, 24, -22)
@@ -403,49 +402,50 @@ transform = Transform3D(4.6, 0, 0, 0, 3.7, 0, 0, 0, 4.6, -14, 26, -26)
 [node name="Trees" type="Node3D" parent="Decorations"]
 
 [node name="Tree1" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
-transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 14, 0.5, 14)
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 7.568907, 0.5, 7.462572)
 
 [node name="Tree2" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -6, 0.5, 13.5)
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -18.263208, 0.5, 4.4684143)
 
 [node name="Tree3" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.5, 12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9372683, 0.5, 9.534475)
 
 [node name="Tree4" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
-transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -18, 0.5, -12)
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -17.162569, 0.5, -9.006298)
 
 [node name="Tree5" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
-transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 15, 0.5, -14)
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 15, 0.5, -11.477603)
 
 [node name="Tree6" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 23.5, 0.5, 8.5)
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 16.206263, 0.5, 8.5)
 
 [node name="Tree7" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
-transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 23.5, 0.5, -8.5)
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 9.179512, 0.5, -8.5)
 
 [node name="Bushes" type="Node3D" parent="Decorations"]
 
 [node name="Bush1" parent="Decorations/Bushes" instance=ExtResource("25_bush_mesh")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 12.5, 0.5, 12.5)
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 11.325388, 0.5, 9.571234)
 
 [node name="Bush2" parent="Decorations/Bushes" instance=ExtResource("25_bush_mesh")]
-transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -4, 0.5, 12)
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -11.215035, 0.5, -8.845558)
 
 [node name="Bush3" parent="Decorations/Bushes" instance=ExtResource("25_bush_mesh")]
-transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -14.5, 0.5, 10.5)
+transform = Transform3D(1.1472917, 0, 0.07887839, 0, 1.15, 0, -0.07887839, 0, 1.1472917, -14.5, 0.5, 8.583609)
 
 [node name="Bush4" parent="Decorations/Bushes" instance=ExtResource("25_bush_mesh")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 13.5, 0.5, -12)
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 15.136211, 0.5, -8.003532)
 
 [node name="Bush5" parent="Decorations/Bushes" instance=ExtResource("25_bush_mesh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.5, -8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7063503, 0.5, -8.5)
 
 [node name="Bush6" parent="Decorations/Bushes" instance=ExtResource("25_bush_mesh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, -8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.55473, 0.5, -5.388993)
 
 [node name="Trampoline" type="Node3D" parent="Decorations"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.5, -4.5)
+transform = Transform3D(0.83, 0, 0, 0, 0.83, 0, 0, 0, 0.83, 1.4069443, 0.5, -7.149852)
 script = ExtResource("27_trampoline_script")
+bounce_velocity = 8.0
 
 [node name="TrampolineMesh" parent="Decorations/Trampoline" instance=ExtResource("26_trampoline_mesh")]
 
