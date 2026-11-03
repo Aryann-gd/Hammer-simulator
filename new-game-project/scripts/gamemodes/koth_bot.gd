@@ -23,6 +23,8 @@ var is_dead_in_void: bool = false
 
 var nametag: Label3D = null
 var current_points: int = 0
+var ai_scan_timer: float = 0.0
+var cached_target: Node3D = null
 
 
 func _ready() -> void:
@@ -124,8 +126,13 @@ func _physics_process(delta: float) -> void:
 	to_hill.y = 0.0
 	var dist_to_hill = to_hill.length()
 
-	# Check for nearby opponents to bonk
-	var nearby_opponent = _find_nearest_opponent()
+	# Throttled opponent scan (10Hz instead of 60Hz) to save CPU/physics overhead
+	ai_scan_timer += delta
+	if ai_scan_timer >= 0.1 or not is_instance_valid(cached_target):
+		ai_scan_timer = 0.0
+		cached_target = _find_nearest_opponent()
+
+	var nearby_opponent = cached_target
 
 	if nearby_opponent:
 		var to_opp = (nearby_opponent.global_position - global_position)

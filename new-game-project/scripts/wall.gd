@@ -261,9 +261,8 @@ func break_wall() -> void:
 	if health_bar_root:
 		health_bar_root.visible = false
 
-	# Emit particle explosion
-	if break_particles:
-		break_particles.emitting = true
+	# Emit high-energy brick debris particle burst
+	_spawn_break_particles()
 
 	# Give rewards (Coins only). Player strength is only upgraded via money purchases in the Upgrades menu.
 	GlobalScript.add_coins(coin_reward)
@@ -283,18 +282,84 @@ func break_wall() -> void:
 		if player:
 			GlobalScript.request_floating_text("🎉 ALL WALLS BROKEN! Claim Final Win Zone! 🏆", player.global_position + Vector3(0, 2.8, 0), Color(1.0, 0.85, 0.1))
 
-	# Shrink and disappear animation
-	var tween = create_tween()
-	if tween:
-		tween.tween_property(self, "scale", Vector3(0.01, 0.01, 0.01), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-		tween.tween_callback(_on_break_complete)
+	# Shrink visual mesh smoothly without shrinking the particle debris
+	if mesh_instance:
+		var tween = create_tween()
+		if tween:
+			tween.tween_property(mesh_instance, "scale", Vector3(0.01, 0.01, 0.01), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+			tween.tween_callback(func():
+				if mesh_instance:
+					mesh_instance.visible = false
+				visible = false
+				wall_broken.emit(self)
+			)
+		else:
+			visible = false
+			wall_broken.emit(self)
 	else:
-		_on_break_complete()
+		visible = false
+		wall_broken.emit(self)
 
 
-func _on_break_complete() -> void:
-	visible = false
-	wall_broken.emit(self)
+func _spawn_break_particles() -> void:
+	var w: float = 10.0
+	var h: float = 4.0
+	var t: float = 1.0
+	if mesh_instance and mesh_instance.mesh is BoxMesh:
+		var bsize = mesh_instance.mesh.size
+		t = bsize.x
+		h = bsize.y
+		w = bsize.z
+
+	var particles = CPUParticles3D.new()
+	particles.name = "WallBreakDebris"
+	particles.top_level = true
+	get_parent().add_child(particles)
+	particles.global_position = global_position + Vector3(0, h * 0.5, 0)
+
+	particles.emitting = false
+	particles.amount = 32
+	particles.lifetime = 0.95
+	particles.one_shot = true
+	particles.explosiveness = 0.98
+	particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	particles.emission_box_extents = Vector3(t * 0.45, h * 0.45, w * 0.45)
+	particles.direction = Vector3(0, 1, 0)
+	particles.spread = 75.0
+	particles.initial_velocity_min = 6.0
+	particles.initial_velocity_max = 14.0
+	particles.gravity = Vector3(0, -18.0, 0)
+	particles.angular_velocity_min = -360.0
+	particles.angular_velocity_max = 360.0
+
+	# 3D Box chunk mesh
+	var box = BoxMesh.new()
+	box.size = Vector3(0.35, 0.25, 0.35)
+	particles.mesh = box
+
+	# Tint debris material to match tier color
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = base_color
+	if tier >= 2:
+		mat.metallic = 0.75
+		mat.roughness = 0.25
+	if tier == 3: # Diamond
+		mat.emission_enabled = true
+		mat.emission = Color(0.1, 0.85, 1.0)
+		mat.emission_energy_multiplier = 0.5
+	elif tier == 5: # Obsidian
+		mat.emission_enabled = true
+		mat.emission = Color(0.6, 0.2, 0.8)
+		mat.emission_energy_multiplier = 0.6
+
+	particles.material_override = mat
+	particles.emitting = true
+
+	# Auto-free after burst finishes
+	get_tree().create_timer(1.2).timeout.connect(func():
+		if is_instance_valid(particles):
+			particles.queue_free()
+	)
 
 
 ## Returns all valid progression walls in the scene, sorted in corridor sequence (by tier, then scene tree order)
@@ -363,6 +428,9 @@ func respawn() -> void:
 	is_dead = false
 	visible = true
 	scale = original_scale
+	if mesh_instance:
+		mesh_instance.visible = true
+		mesh_instance.scale = Vector3.ONE
 	if collision_shape:
 		collision_shape.disabled = false
 	if health_bar_root:

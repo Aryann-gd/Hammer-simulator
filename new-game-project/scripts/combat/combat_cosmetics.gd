@@ -51,25 +51,23 @@ func _setup_audio() -> void:
 
 
 func _on_swing_started(_anim_name: String) -> void:
-	# Bat trail visual: enable bat trail during strike frames (0.15s - 0.35s)
-	_activate_bat_trail(0.25)
+	# Avoid runtime material emission toggles on click to prevent shader recompilation stutters
+	pass
 
 
-func _on_swing_hit(target: Node, hit_position: Vector3) -> void:
-	# 1. Hit-stop: 0.06s micro-freeze
-	_trigger_hitstop(config.hitstop_duration)
+func _on_swing_hit(_target: Node, hit_position: Vector3) -> void:
+	# 1. Hit-stop: Freezing feature removed per user request for smooth 60fps combat
+	# (Engine.time_scale is no longer altered)
 
-	# 2. Camera shake: 0.15s duration
-	_trigger_camera_shake(config.camera_shake_duration, config.camera_shake_intensity)
+	# 2. Camera shake: subtle 0.12s responsive impact feel
+	if config and config.camera_shake_duration > 0.0:
+		_trigger_camera_shake(min(0.12, config.camera_shake_duration), config.camera_shake_intensity)
 
-	# 3. Star-burst VFX at contact point
+	# 3. Star-burst VFX at contact point (auto-freed)
 	_spawn_starburst_vfx(hit_position)
 
-	# 4. Target white flash for 0.1s
-	_flash_target_white(target, config.hit_flash_duration)
-
-	# 6. Floating "BONK!" text
-	if config.show_floating_bonk_text:
+	# 4. Floating "BONK!" comic text
+	if config and config.show_floating_bonk_text:
 		_show_bonk_text(hit_position)
 
 
@@ -78,21 +76,14 @@ func _on_swing_missed() -> void:
 
 
 func _on_landed() -> void:
-	# Dust puff on landing
+	# Dust puff on landing (auto-freed)
 	if hittable and hittable.target_body:
 		_spawn_dust_puff(hittable.target_body.global_position)
 
 
-## Hit-stop freeze
-func _trigger_hitstop(duration: float) -> void:
-	if is_hitstopped:
-		return
-	is_hitstopped = true
-	var orig_speed = Engine.time_scale
-	Engine.time_scale = 0.05
-	await get_tree().create_timer(duration * 0.05, true, false, true).timeout
-	Engine.time_scale = orig_speed
-	is_hitstopped = false
+## Hit-stop freeze - removed per user request to eliminate micro-freezes and frame drops
+func _trigger_hitstop(_duration: float) -> void:
+	pass
 
 
 ## Screen / Camera shake
@@ -127,43 +118,26 @@ func _spawn_starburst_vfx(pos: Vector3) -> void:
 	# Create comic starburst spikes using MeshInstance3D
 	var mesh_inst = MeshInstance3D.new()
 	var prism = PrismMesh.new()
-	prism.size = Vector3(0.7, 0.7, 0.1)
+	prism.size = Vector3(0.6, 0.6, 0.08)
 	mesh_inst.mesh = prism
 
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.95, 0.2, 1.0)
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.8, 0.1, 1.0) * 1.5
+	mat.albedo_color = Color(1.0, 0.92, 0.2, 0.95)
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mesh_inst.material_override = mat
 
 	burst.add_child(mesh_inst)
 
-	# Quick expansion and fade out
+	# Quick expansion and fade out with automatic cleanup
 	var tween = burst.create_tween()
-	tween.tween_property(burst, "scale", Vector3(1.8, 1.8, 1.8), 0.12)
-	tween.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.12)
+	tween.tween_property(burst, "scale", Vector3(1.6, 1.6, 1.6), 0.1)
+	tween.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.1)
 	tween.tween_callback(burst.queue_free)
 
 
-## Flash target white for 0.1s
-func _flash_target_white(target: Node, duration: float) -> void:
-	var mesh = target.find_child("RobloxMesh", true, false)
-	if not mesh:
-		mesh = target.find_child("*Mesh*", true, false)
-	if not mesh or not mesh is MeshInstance3D:
-		return
-
-	var white_mat = StandardMaterial3D.new()
-	white_mat.albedo_color = Color(2.0, 2.0, 2.0, 1.0)
-	white_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-
-	var orig_mat = mesh.material_override
-	mesh.material_override = white_mat
-
-	await get_tree().create_timer(duration).timeout
-	if is_instance_valid(mesh):
-		mesh.material_override = orig_mat
+## Target white flash disabled to prevent GPU shader compilation pipeline stalls on hit
+func _flash_target_white(_target: Node, _duration: float) -> void:
+	pass
 
 
 ## Floating "BONK!" comic text
@@ -174,24 +148,9 @@ func _show_bonk_text(pos: Vector3) -> void:
 		gs.request_floating_text("💥 BONK! 🏏", bonk_pos, Color(1.0, 0.85, 0.1))
 
 
-## Bat trail activation
-func _activate_bat_trail(duration: float) -> void:
-	if not bat_trail_mesh:
-		# Auto-locate bat mesh in children or character
-		var bat = get_parent().find_child("BaseballBat", true, false)
-		if bat and bat is MeshInstance3D:
-			bat_trail_mesh = bat
-
-	if bat_trail_mesh:
-		# Flash emission on bat edge during strike
-		var mat = bat_trail_mesh.get_active_material(0)
-		if mat and mat is StandardMaterial3D:
-			var orig_emission = mat.emission_enabled
-			mat.emission_enabled = true
-			mat.emission = Color(0.8, 0.9, 1.0)
-			await get_tree().create_timer(duration).timeout
-			if is_instance_valid(mat):
-				mat.emission_enabled = orig_emission
+## Bat trail activation disabled to prevent GPU shader compilation on swing start
+func _activate_bat_trail(_duration: float) -> void:
+	pass
 
 
 ## Dust puff on landing
@@ -208,7 +167,7 @@ func _spawn_dust_puff(pos: Vector3) -> void:
 	ring.mesh = torus
 
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.85, 0.85, 0.85, 0.7)
+	mat.albedo_color = Color(0.85, 0.85, 0.85, 0.6)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ring.material_override = mat

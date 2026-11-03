@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3 uid="uid://dwfdjy3sgblhl"]
+[gd_scene load_steps=34 format=3 uid="uid://dwfdjy3sgblhl"]
 
 [ext_resource type="PackedScene" uid="uid://bn4h8oy76c0ob" path="res://Scenes/boundary rock.tscn" id="1_nvaej"]
 [ext_resource type="PackedScene" uid="uid://bwhd88p2y2xme" path="res://Scenes/hud.tscn" id="8_hud_scn"]
@@ -11,9 +11,50 @@
 [ext_resource type="PackedScene" path="res://Scenes/upgrades_ui.tscn" id="17_upgrades_ui_scn"]
 [ext_resource type="Script" uid="uid://cyuc86d8trm58" path="res://scripts/exit_area.gd" id="18_exit_area_script"]
 [ext_resource type="Script" uid="uid://ynb3hnhci0vq" path="res://scripts/lobby.gd" id="19_lobby_script"]
-[ext_resource type="Script" path="res://scripts/gamemodes/boss_wall_event.gd" id="20_boss_event_script"]
-[ext_resource type="Script" path="res://scripts/gamemodes/boss_wall.gd" id="21_boss_wall_script"]
+[ext_resource type="Script" uid="uid://b8dcsuwlasaw6" path="res://scripts/gamemodes/boss_wall_event.gd" id="20_boss_event_script"]
+[ext_resource type="Script" uid="uid://bt3ntuxva4wb" path="res://scripts/gamemodes/boss_wall.gd" id="21_boss_wall_script"]
 [ext_resource type="FontFile" uid="uid://b4u5vdhu3lbkr" path="res://assets/fonts/LilitaOne-Regular.ttf" id="22_lilita_font"]
+[ext_resource type="PackedScene" path="res://assets/models/decor/cloud.glb" id="23_cloud_mesh"]
+[ext_resource type="PackedScene" path="res://assets/models/decor/tree_lowpoly.glb" id="24_tree_mesh"]
+[ext_resource type="PackedScene" path="res://assets/models/decor/bush_lowpoly.glb" id="25_bush_mesh"]
+[ext_resource type="PackedScene" path="res://assets/models/decor/trampoline.glb" id="26_trampoline_mesh"]
+[ext_resource type="Script" path="res://scripts/trampoline.gd" id="27_trampoline_script"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_y0s6v"]
+sky_top_color = Color(0.28, 0.58, 0.95, 1)
+sky_horizon_color = Color(0.72, 0.86, 0.98, 1)
+sky_curve = 0.14
+ground_bottom_color = Color(0.18, 0.22, 0.26, 1)
+ground_horizon_color = Color(0.62, 0.78, 0.92, 1)
+ground_curve = 0.08
+sun_angle_max = 28.0
+
+[sub_resource type="Sky" id="Sky_u1o2k"]
+sky_material = SubResource("ProceduralSkyMaterial_y0s6v")
+
+[sub_resource type="Environment" id="Environment_avk8s"]
+background_mode = 2
+sky = SubResource("Sky_u1o2k")
+ambient_light_source = 3
+ambient_light_color = Color(0.85, 0.92, 1, 1)
+ambient_light_sky_contribution = 0.5
+ambient_light_energy = 0.65
+tonemap_mode = 2
+tonemap_exposure = 0.95
+glow_enabled = false
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_trampoline_bounce"]
+height = 0.8
+radius = 2.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_evvge"]
+albedo_color = Color(7.2196127e-07, 0.4493385, 4.813075e-07, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1updj"]
+albedo_color = Color(0.3015472, 0.29978815, 0.263767, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5ndqc"]
+albedo_color = Color(0.3015472, 0.29978815, 0.263767, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_boss"]
 albedo_color = Color(0.85, 0.25, 0.05, 1)
@@ -43,41 +84,6 @@ emission_energy_multiplier = 0.5
 material = SubResource("StandardMaterial3D_hp_fill")
 size = Vector3(8, 0.42, 0.18)
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_y0s6v"]
-sky_top_color = Color(0.28, 0.58, 0.95, 1)
-sky_horizon_color = Color(0.72, 0.86, 0.98, 1)
-sky_curve = 0.14
-ground_bottom_color = Color(0.18, 0.22, 0.26, 1)
-ground_horizon_color = Color(0.62, 0.78, 0.92, 1)
-ground_curve = 0.08
-sun_angle_max = 28.0
-
-[sub_resource type="Sky" id="Sky_u1o2k"]
-sky_material = SubResource("ProceduralSkyMaterial_y0s6v")
-
-[sub_resource type="Environment" id="Environment_avk8s"]
-background_mode = 2
-sky = SubResource("Sky_u1o2k")
-ambient_light_source = 3
-ambient_light_color = Color(0.85, 0.92, 1, 1)
-ambient_light_sky_contribution = 0.5
-ambient_light_energy = 0.65
-tonemap_mode = 2
-tonemap_exposure = 0.95
-glow_enabled = true
-glow_normalized = true
-glow_intensity = 0.2
-glow_bloom = 0.06
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_evvge"]
-albedo_color = Color(7.2196127e-07, 0.4493385, 4.813075e-07, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1updj"]
-albedo_color = Color(0.3015472, 0.29978815, 0.263767, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5ndqc"]
-albedo_color = Color(0.3015472, 0.29978815, 0.263767, 1)
-
 [sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_1updj"]
 plane = Plane(0.93, 1, 0, 0)
 
@@ -94,8 +100,9 @@ light_energy = 0.85
 light_indirect_energy = 0.75
 shadow_enabled = true
 shadow_bias = 0.04
-shadow_blur = 1.2
+shadow_blur = 1.0
 directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="base" type="CSGBox3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.76761, 0, -1)
@@ -278,17 +285,15 @@ wins_reward = 30
 win_coins_reward = 20000
 
 [node name="BossWallEvent" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 18.254623, 0, 0)
 script = ExtResource("20_boss_event_script")
 
 [node name="StatusLabel" type="Label3D" parent="BossWallEvent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+transform = Transform3D(1.429, 0, 0, 0, 1.429, 0, 0, 0, 1.429, 9.9865076e-08, 3, -2.284646)
 billboard = 1
 text = "⏳ Next Titan Boss Wall in 05:00"
 font = ExtResource("22_lilita_font")
 font_size = 38
-outline_size = 12
-outline_modulate = Color(0, 0, 0, 1)
 
 [node name="BossBody" type="StaticBody3D" parent="BossWallEvent" groups=["walls"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -296,7 +301,6 @@ script = ExtResource("21_boss_wall_script")
 
 [node name="WallMesh" type="CSGBox3D" parent="BossWallEvent/BossBody"]
 material_override = SubResource("StandardMaterial3D_boss")
-use_collision = false
 size = Vector3(10, 6, 2.5)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BossWallEvent/BossBody"]
@@ -312,16 +316,14 @@ text = "👹 TITAN WORLD BOSS WALL 👹"
 font = ExtResource("22_lilita_font")
 font_size = 46
 outline_size = 14
-outline_modulate = Color(0, 0, 0, 1)
 
 [node name="TimerLabel" type="Label3D" parent="BossWallEvent/BossBody/HealthBar"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+transform = Transform3D(1.936, 0, 0, 0, 1.936, 0, 0, 0, 1.936, 0, 0.7, 0)
 billboard = 1
 text = "⏱️ 60s remaining!"
 font = ExtResource("22_lilita_font")
 font_size = 34
 outline_size = 10
-outline_modulate = Color(0, 0, 0, 1)
 
 [node name="HPTrackMesh" type="MeshInstance3D" parent="BossWallEvent/BossBody/HealthBar"]
 mesh = SubResource("BoxMesh_hp_track")
@@ -330,13 +332,11 @@ mesh = SubResource("BoxMesh_hp_track")
 mesh = SubResource("BoxMesh_hp_fill")
 
 [node name="HPLabel" type="Label3D" parent="BossWallEvent/BossBody/HealthBar"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.16)
+transform = Transform3D(1.735, 0, 0, 0, 1.735, 0, 0, 0, 1.735, 3.1422587e-08, 0, -0.5588646)
 billboard = 1
 text = "5,000 / 5,000 HP"
 font = ExtResource("22_lilita_font")
-font_size = 32
 outline_size = 10
-outline_modulate = Color(0, 0, 0, 1)
 
 [node name="BreakParticles" type="CPUParticles3D" parent="BossWallEvent/BossBody"]
 emitting = false
@@ -377,6 +377,83 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -8)
 [node name="RebirthUI" parent="." instance=ExtResource("16_rebirth_ui_scn")]
 
 [node name="UpgradesUI" parent="." instance=ExtResource("17_upgrades_ui_scn")]
+
+[node name="Clouds" type="Node3D" parent="."]
+
+[node name="Cloud1" parent="Clouds" instance=ExtResource("23_cloud_mesh")]
+transform = Transform3D(4, 0, 0, 0, 3.5, 0, 0, 0, 4, 0, 24, -22)
+
+[node name="Cloud2" parent="Clouds" instance=ExtResource("23_cloud_mesh")]
+transform = Transform3D(4.8, 0, 0, 0, 4, 0, 0, 0, 4.8, 25, 26, 20)
+
+[node name="Cloud3" parent="Clouds" instance=ExtResource("23_cloud_mesh")]
+transform = Transform3D(4.2, 0, 0, 0, 3.6, 0, 0, 0, 4.2, -18, 25, 12)
+
+[node name="Cloud4" parent="Clouds" instance=ExtResource("23_cloud_mesh")]
+transform = Transform3D(5.2, 0, 0, 0, 4.2, 0, 0, 0, 5.2, 55, 28, -24)
+
+[node name="Cloud5" parent="Clouds" instance=ExtResource("23_cloud_mesh")]
+transform = Transform3D(4.5, 0, 0, 0, 3.8, 0, 0, 0, 4.5, 90, 27, 22)
+
+[node name="Cloud6" parent="Clouds" instance=ExtResource("23_cloud_mesh")]
+transform = Transform3D(4.6, 0, 0, 0, 3.7, 0, 0, 0, 4.6, -14, 26, -26)
+
+[node name="Decorations" type="Node3D" parent="."]
+
+[node name="Trees" type="Node3D" parent="Decorations"]
+
+[node name="Tree1" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 14, 0.5, 14)
+
+[node name="Tree2" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -6, 0.5, 13.5)
+
+[node name="Tree3" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.5, 12)
+
+[node name="Tree4" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -18, 0.5, -12)
+
+[node name="Tree5" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 15, 0.5, -14)
+
+[node name="Tree6" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 23.5, 0.5, 8.5)
+
+[node name="Tree7" parent="Decorations/Trees" instance=ExtResource("24_tree_mesh")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 23.5, 0.5, -8.5)
+
+[node name="Bushes" type="Node3D" parent="Decorations"]
+
+[node name="Bush1" parent="Decorations/Bushes" instance=ExtResource("25_bush_mesh")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 12.5, 0.5, 12.5)
+
+[node name="Bush2" parent="Decorations/Bushes" instance=ExtResource("25_bush_mesh")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -4, 0.5, 12)
+
+[node name="Bush3" parent="Decorations/Bushes" instance=ExtResource("25_bush_mesh")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -14.5, 0.5, 10.5)
+
+[node name="Bush4" parent="Decorations/Bushes" instance=ExtResource("25_bush_mesh")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 13.5, 0.5, -12)
+
+[node name="Bush5" parent="Decorations/Bushes" instance=ExtResource("25_bush_mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.5, -8.5)
+
+[node name="Bush6" parent="Decorations/Bushes" instance=ExtResource("25_bush_mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, -8.5)
+
+[node name="Trampoline" type="Node3D" parent="Decorations"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.5, -4.5)
+script = ExtResource("27_trampoline_script")
+
+[node name="TrampolineMesh" parent="Decorations/Trampoline" instance=ExtResource("26_trampoline_mesh")]
+
+[node name="BounceArea" type="Area3D" parent="Decorations/Trampoline"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Decorations/Trampoline/BounceArea"]
+shape = SubResource("CylinderShape3D_trampoline_bounce")
 
 [node name="exit area" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.295362, 1.5441802, 0)
