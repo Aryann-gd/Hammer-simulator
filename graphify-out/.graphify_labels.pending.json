@@ -1,10 +1,10 @@
 {
   "0": "generate_sounds.py",
   "1": "FEATURES TO IMPLEMENT",
-  "2": "os",
-  "3": "prd.md",
+  "2": "generate_rock_models.py",
+  "3": "🔨 HAMMER SIMULATOR — ROBLOX MASTER DESIGN & ARCHITECTURE SPECIFICATION",
   "4": "🔨 Hammer Simulator (Wall Breaking Simulator)",
   "5": "rule.md",
   "6": "generate_decor_models.py",
-  "7": "generate_rock_models.py"
+  "7": "7. User Interface, Audio & Monetization"
 }
