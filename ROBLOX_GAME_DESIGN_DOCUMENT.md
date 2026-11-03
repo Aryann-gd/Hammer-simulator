@@ -13,9 +13,25 @@
 2. [Architectural Invariants & Core Rules](#2-architectural-invariants--core-rules)
 3. [World Layout: Unified Seamless World](#3-world-layout-unified-seamless-world)
 4. [Core Progression Systems & Economy](#4-core-progression-systems--economy)
+   - 4.1 Leaderstats & Player Attributes
+   - 4.2 Hammer Progression Tiers
+   - 4.3 Rebirth System Formula
+   - 4.4 DataStore & Cloud Persistence Architecture (Anti-Loss Safeguards)
 5. [Weapon & Combat Mechanics](#5-weapon--combat-mechanics)
+   - 5.1 Hammer Smashing (PvE & Wall Breaking)
+   - 5.2 Baseball Bat Bonk & Sumo Knockback (PvP)
+   - 5.3 Server Anti-Cheat & Sanity Validation
 6. [Interactive Gamemodes & Live Events](#6-interactive-gamemodes--live-events)
-7. [User Interface & Visual Design (Stitch / Lilita One)](#7-user-interface--visual-design-stitch--lilita-one)
+   - 6.1 Titan World Boss Wall (Server Event)
+   - 6.2 King of the Hill (Area Mode)
+   - 6.3 Parkour Obby (Obstacle Course)
+7. [User Interface, Audio & Monetization](#7-user-interface-audio--monetization)
+   - 7.1 Visual Style Guidelines (Lilita One)
+   - 7.2 Core HUD Elements & Stitch Layout
+   - 7.3 Mobile Touch Controls & Multi-Resolution Scaling
+   - 7.4 Sound Effects (SFX) Blueprint
+   - 7.5 Promo Code Redemption System
+   - 7.6 Gamepass & Monetization Architecture
 8. [Headless Rojo Project Structure](#8-headless-rojo-project-structure)
 9. [Low-Spec Development Workflow (Anti-Lag Protocol)](#9-low-spec-development-workflow-anti-lag-protocol)
 10. [Step-by-Step Build Order](#10-step-by-step-build-order)
@@ -168,6 +184,50 @@ Every player holds these synchronized leaderstats values:
 - **Cost**: `2,000 * (Rebirths + 1)^1.5` Coins.
 - **Benefit**: Permanent `+50% Strength Gain Multiplier` per rebirth, exclusive Rebirth Chat Tag, and unlocking high-tier training rocks.
 
+### 4.4 DataStore & Cloud Persistence Architecture (Anti-Loss / Disconnect Safeguards)
+Player data safety is critical in simulator economies. The persistence engine utilizes a **4-layer defense architecture**:
+
+1. **Layer 1: Instant Disconnect Save (`Players.PlayerRemoving`)**:
+   - The 5-minute timer is purely a background checkpoint.
+   - The moment a player disconnects for *any* reason (WiFi loss, mobile battery died, Alt+F4, ragequit, or kick), the cloud server instantly fires `PlayerRemoving`.
+   - The server writes their live stats to the DataStore immediately before unloading their session.
+2. **Layer 2: Server Shutdown Protection (`game:BindToClose`)**:
+   - When a server is shutting down (e.g. game update, maintenance, server restart), Roblox yields up to **30 seconds** for `BindToClose`.
+   - The server iterates through all active players and forces a synchronous save for everyone before closing.
+3. **Layer 3: Exponential Backoff Retry Loop (`pcall`)**:
+   - Every DataStore transaction is wrapped in a protected call with a 3-attempt retry loop:
+     ```lua
+     local function safeSave(player, data)
+         for attempt = 1, 3 do
+             local success, err = pcall(function()
+                 PlayerDataStore:SetAsync("UID_" .. player.UserId, data)
+             end)
+             if success then return true end
+             task.wait(attempt * 0.5) -- 0.5s, 1.0s, 1.5s backoff
+         end
+         warn("CRITICAL: Failed to save data for " .. player.Name)
+         return false
+     end
+     ```
+4. **Layer 4: Session-Locking (`ProfileService` Pattern)**:
+   - Prevents item duplication and rollbacks when players rapidly hop servers.
+   - Server 2 cannot load the player's profile until Server 1 has safely saved and released the session lock.
+5. **Data Schema Structure**:
+   ```lua
+   PlayerData = {
+       Version = 1,
+       Strength = 0,
+       Coins = 0,
+       Wins = 0,
+       Rebirths = 0,
+       EquippedHammer = 0,
+       OwnedHammers = { [0] = true },
+       ObbyStage = 0,
+       RedeemedCodes = {},
+       Settings = { SFX = true, Music = true, ScreenShake = true }
+   }
+   ```
+
 ---
 
 ## 5. Weapon & Combat Mechanics
@@ -193,6 +253,29 @@ Every player holds these synchronized leaderstats values:
     ```
   - Target enters a ragdoll / tumbling airborne state for 1.5s until landing, then stands back up.
   - Knocking a target off the island into the void kills/respawns them at the arena perimeter.
+
+### 5.3 Server Anti-Cheat & Sanity Validation
+To ensure fair gameplay and protect the simulator economy from Lua script executors and auto-clicker exploits:
+1. **Never Trust the Client**:
+   - The client never passes damage amounts or stat increments to the server.
+   - The client only fires an intent remote: `Remotes.RequestAttack:FireServer(targetType, targetId)`.
+   - The server computes true damage based on server-stored `EquippedHammer` and active multipliers.
+2. **Attack Rate Limiting**:
+   - Strict 0.22-second cooldown per attack request (~4.5 attacks/second max).
+   - Any remote invocation exceeding this threshold is silently dropped at the server boundary with negligible CPU cost.
+3. **Proximity & Distance Checks**:
+   - For all wall strikes and training rock interactions:
+     ```lua
+     local distance = (character.PrimaryPart.Position - targetPart.Position).Magnitude
+     if distance > 15.0 then
+         return -- Reject remote: Exploiter is too far away
+     end
+     ```
+4. **Obby Sequence Validation**:
+   - Checkpoint updates require sequential progression: `newCheckpoint == currentCheckpoint + 1`.
+   - Direct teleports to the Golden Summit are rejected; the player is snapped back to their last legitimate checkpoint.
+5. **WalkSpeed & Physics Integrity**:
+   - Character `WalkSpeed` is strictly managed server-side. Speed modifications by clients are flagged or clamped.
 
 ---
 
@@ -224,9 +307,9 @@ Every player holds these synchronized leaderstats values:
 
 ---
 
-## 7. User Interface & Visual Design (Stitch / Lilita One)
+## 7. User Interface, Audio & Monetization
 
-### 7.1 Visual Style Guidelines
+### 7.1 Visual Style Guidelines (Lilita One)
 - **Font**: Universal bold rounded font (**`Lilita One`** / `SourceSansBold`).
 - **Color Palette**:
   - Primary Accent: Golden Yellow (`#FFD600`) with hard black outline.
@@ -234,10 +317,10 @@ Every player holds these synchronized leaderstats values:
   - Cash / Success: Mint Green (`#00E676`).
   - Stat Chips: Dark translucent slate (`rgba(20, 24, 32, 0.75)`) with 12px rounded corners.
 
-### 7.2 Core HUD Elements
+### 7.2 Core HUD Elements & Stitch Layout
 ```
 +---------------------------------------------------------------------------------+
-| [LEAVE]                                                    [TAB: LEADERBOARD]   |
+| [CODES] [SETTINGS]                                         [TAB: LEADERBOARD]   |
 |                                                                                 |
 |                        [ Zone 1: Wood District ]                                |
 |                        [========= 250 / 250 HP =========]                       |
@@ -254,7 +337,69 @@ Every player holds these synchronized leaderstats values:
 ```
 - **Contextual Visibility**:
   - Top-Center Wall HP Bar & Zone Banner **only shows up when near corridor walls or attacking walls**. It automatically hides in the Obby and King of the Hill.
-  - Mobile Jump and Attack buttons are placed at bottom-right with large touch hitboxes.
+  - Home button teleports the player back to Central Spawn instantly (disabled during active KotH combat to prevent combat-logging).
+
+### 7.3 Mobile Touch Controls & Multi-Resolution Scaling
+Roblox mobile and tablet players make up over 60% of the player base. The interface is engineered with complete cross-platform parity:
+1. **Dynamic Action Buttons**:
+   - On touch devices (`UserInputService.TouchEnabled`), custom on-screen touch buttons appear:
+     - **Hammer Swing Button**: Generous 72x72 dp circular button placed ergonomically next to the jump button. Supports both rapid taps and continuous hold.
+     - **Weapon Toggle**: Quickly switch between Hammer and Bat when in KotH arena.
+   - Buttons have active spring animation (scales to 0.92 on press, rebounds to 1.0 on release).
+2. **Multi-Resolution UI Scaling**:
+   - Root UI uses `UIAspectRatioConstraint` and scale-based dimensions (`UDim2.new(scaleX, 0, scaleY, 0)`).
+   - Global `UIScale` controller dynamically adjusts interface density based on screen viewport:
+     - Compact Phones (< 700 px width): `UIScale.Scale = 0.85`
+     - Desktop / Console (1080p): `UIScale.Scale = 1.0`
+     - High-Res Tablets & 4K Displays: `UIScale.Scale = 1.25`
+3. **Touch Target Sizing**:
+   - All interactive modal buttons (Close buttons, Buy buttons, Tabs) adhere to a minimum 44x44 dp hitbox to prevent accidental mis-touches.
+
+### 7.4 Sound Effects (SFX) Blueprint
+Sound effects provide vital kinetic satisfaction for a simulator. All audio is triggered via `SoundService` with spatial attenuation:
+
+| Action / Event | Sound Description | Pitch Variation | Volume |
+| :--- | :--- | :---: | :---: |
+| **Hammer Swing** | Quick air whoosh / swish | 0.95 – 1.05 | 0.4 |
+| **Hammer Impact (Wood)** | Solid wooden mallet thud | 0.90 – 1.10 | 0.7 |
+| **Hammer Impact (Stone/Metal)** | Heavy rock crack / metallic clink | 0.95 – 1.05 | 0.8 |
+| **Wall Shatter** | Loud crumbling rubble + glass shatter chime | 1.00 | 0.9 |
+| **Coin Collect** | Crisp chime / cash register ring | 0.98 – 1.05 | 0.6 |
+| **Baseball Bat Bonk** | Cartoon hollow wooden "BONK" | 0.90 – 1.10 | 0.85 |
+| **KotH Launch Impulse** | Gale wind launch whoosh | 1.00 | 0.7 |
+| **Titan Boss Horn** | Deep brass horn (triggers 15s before spawn) | 1.00 | 1.0 |
+| **Titan Boss Defeat** | Echoing victory orchestral sting | 1.00 | 0.9 |
+| **Obby Checkpoint** | Harmonious sparkle arpeggio chime | 1.00 | 0.5 |
+| **Summit Win Trophy** | Confetti cannon pop + triumph fanfare | 1.00 | 0.85 |
+| **Rebirth Fanfare** | Celestial chord burst + chime swell | 1.00 | 0.9 |
+
+- Settings modal allows players to independently toggle **SFX Mute** and **Music Mute**, persisted in their cloud profile.
+
+### 7.5 Promo Code Redemption System
+- **Entry Point**: A prominent Star / Code button in the HUD opens the `CodesUI` modal.
+- **Redemption Flow**:
+  1. Player types code into text box and clicks "REDEEM".
+  2. Client fires `Remotes.RedeemCode:FireServer(codeText)`.
+  3. Server normalizes to uppercase, checks `CodesConfig.luau`, and verifies against `PlayerData.RedeemedCodes`.
+  4. If valid, awards bonuses, marks code as redeemed, and triggers celebratory green floating text `+500 Coins!`.
+  5. If invalid or already claimed, displays red notification `Code Already Redeemed!` or `Invalid Code`.
+- **Default Launch Day Codes**:
+  - `RELEASE`: +500 Coins, +100 Strength
+  - `HAMMER`: +250 Coins
+  - `TITAN`: +500 Strength, +1 Win
+
+### 7.6 Gamepass & Monetization Architecture
+Monetization follows fair, rewarding simulator conventions via Roblox `MarketplaceService`:
+1. **Passive Multiplier Gamepasses**:
+   - `2x Strength` (Gamepass ID placeholder): Permanently doubles all strength gained from training rocks & hammer hits.
+   - `2x Coins` (Gamepass ID placeholder): Permanently doubles coins awarded from wall breaking and KotH score ticks.
+   - `VIP Prestige` (Gamepass ID placeholder): Exclusive golden `[VIP]` chat tag, golden nameplate, unique Golden Mallet skin, and permanent +25% stat boost.
+   - `Fast Auto-Clicker` (Gamepass ID placeholder): Unlocks an in-game HUD toggle that auto-swings the hammer continuously at max rate without finger holding.
+2. **Developer Products (Consumables)**:
+   - Coin Bundles: Small (+5,000), Medium (+50,000), Massive (+500,000).
+   - Win Bundles: +5 Wins, +25 Wins.
+3. **Safe Receipt Processing**:
+   - Uses `MarketplaceService.ProcessReceipt` callback with DataStore transaction logging to ensure players never lose Robux on network drops.
 
 ---
 
@@ -267,34 +412,42 @@ HammerSimulator/
 │   ├── server/                     # ServerScriptService
 │   │   ├── ServerInit.server.luau  # Main server bootstrapping
 │   │   ├── Services/
-│   │   │   ├── DataService.luau    # Player DataStore & auto-saving
+│   │   │   ├── DataService.luau    # Player DataStore & auto-saving (disconnect/shutdown safe)
 │   │   │   ├── StatsService.luau   # Strength, Coins, Wins, Rebirths calculations
 │   │   │   ├── WallService.luau    # Wall barrier verification & rewards
 │   │   │   ├── BossWallService.luau# 5-minute Titan Boss Wall cycle
 │   │   │   ├── KotHService.luau    # King of the Hill zone & sumo scoring
-│   │   │   └── ObbyService.luau    # Checkpoint tracking & Summit rewards
+│   │   │   ├── ObbyService.luau    # Checkpoint tracking & Summit rewards
+│   │   │   ├── CodesService.luau   # Promo code validation & redemption
+│   │   │   └── MonetizationService.luau # Gamepass & developer product processing
 │   │
 │   ├── client/                     # StarterPlayer/StarterPlayerScripts
 │   │   ├── ClientInit.client.luau  # Main client initialization
 │   │   ├── Controllers/
-│   │   │   ├── CharacterController.luau # Smooth attack while walking & input
+│   │   │   ├── CharacterController.luau # Smooth attack while walking & input polling
 │   │   │   ├── CombatController.luau    # Visual swings, sound, debris fx
 │   │   │   ├── WallController.luau      # Local wall instances & break fx
 │   │   │   ├── KotHController.luau      # KotH visual beacon & point HUD
-│   │   │   └── ObbyController.luau      # Checkpoint indicators & hazard detection
+│   │   │   ├── ObbyController.luau      # Checkpoint indicators & hazard detection
+│   │   │   └── SoundController.luau     # Client audio playback & spatial effects
 │   │
 │   ├── gui/                        # StarterGui
-│   │   ├── HUD.luau                # Stitch HUD overlay generator
+│   │   ├── HUD.luau                # Stitch HUD overlay generator (Lilita One)
 │   │   ├── Modals/
 │   │   │   ├── ShopUI.luau         # Hammer purchase shop
 │   │   │   ├── UpgradesUI.luau     # Strength & Speed upgrades
-│   │   │   └── RebirthUI.luau      # Rebirth confirmation modal
+│   │   │   ├── RebirthUI.luau      # Rebirth confirmation modal
+│   │   │   ├── CodesUI.luau        # Promo code redemption modal
+│   │   │   └── SettingsUI.luau     # Audio mute & graphics options
 │   │
 │   └── shared/                     # ReplicatedStorage
 │       ├── Configs/
 │       │   ├── HammerConfig.luau   # Hammer tiers, costs, multipliers
 │       │   ├── WallConfig.luau     # Wall HP, zone names, rewards
-│       │   └── GameConstants.luau  # Timers, cooldowns, jump powers
+│       │   ├── GameConstants.luau  # Timers, cooldowns, jump powers
+│       │   ├── CodesConfig.luau    # Promo codes & reward definitions
+│       │   ├── GamepassConfig.luau # Gamepass IDs, dev products & perks
+│       │   └── SoundConfig.luau    # Sound asset IDs, volume & pitch curves
 │       ├── Modules/
 │       │   ├── Signal.luau         # Lightweight event dispatcher
 │       │   ├── NumberFormatter.luau# Formats numbers (1.2K, 3.5M, 10B)
@@ -350,10 +503,16 @@ When the user initiates the build, execution proceeds in this verified sequence:
 6. **Phase 6: Dedicated King of the Hill & Obby Arenas**
    - Build KotH hill capture zone with point scoring and sumo knock-off perimeter.
    - Build Parkour Obby with checkpoints, laser hazards, and Golden Summit.
-7. **Phase 7: Google Stitch Styled Roblox HUD & Menus**
-   - Generate ScreenGui HUD with Lilita One font, dynamic Wall HP bar, stat chips, and launcher modals (Hammers, Upgrades, Rebirth).
-8. **Phase 8: Validation, Compilation, & Headless Export**
-   - Build into `HammerSimulator.rbxl` and verify 0 errors.
+7. **Phase 7: Google Stitch Styled Roblox HUD, Audio & Modals**
+   - Generate ScreenGui HUD with Lilita One font, dynamic Wall HP bar, stat chips, and mobile touch buttons.
+   - Launcher modals for Hammer Shop, Upgrades, Rebirth, Promo Codes (`CodesUI`), and Settings (`SettingsUI`).
+   - Implement `SoundController` hooked to `SoundConfig` for tactile swing, impact, bonk, and celebration audio.
+8. **Phase 8: Monetization & Community Codes**
+   - Implement `CodesService` (server verification, launch codes `RELEASE`, `HAMMER`, `TITAN`).
+   - Implement `MonetizationService` (2x Strength, 2x Coins, VIP chat perks, developer product receipt validation).
+9. **Phase 9: Validation, Compilation, & Headless Export**
+   - Build into `HammerSimulator.rbxl` via Rojo CLI and verify 0 errors.
 
 ---
 *End of Master Design Specification.*
+
