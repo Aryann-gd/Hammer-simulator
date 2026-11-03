@@ -23,14 +23,14 @@ var score_timer: float = 0.0
 const TARGET_WIN_POINTS: int = 50
 
 const SPAWN_POINTS: Array[Vector3] = [
-	Vector3(0.0, 0.85, 12.0),
-	Vector3(12.0, 0.85, 0.0),
-	Vector3(0.0, 0.85, -12.0),
-	Vector3(-12.0, 0.85, 0.0),
-	Vector3(8.5, 0.85, 8.5),
-	Vector3(-8.5, 0.85, 8.5),
-	Vector3(8.5, 0.85, -8.5),
-	Vector3(-8.5, 0.85, -8.5)
+	Vector3(0.0, 0.85, 12.5),
+	Vector3(12.5, 0.85, 0.0),
+	Vector3(0.0, 0.85, -12.5),
+	Vector3(-12.5, 0.85, 0.0),
+	Vector3(8.8, 0.85, 8.8),
+	Vector3(-8.8, 0.85, 8.8),
+	Vector3(8.8, 0.85, -8.8),
+	Vector3(-8.8, 0.85, -8.8)
 ]
 
 const BOT_CONFIGS = [
@@ -85,6 +85,8 @@ func spawn_player(peer_id: int, spawn_pos: Vector3) -> void:
 	var player = CHARACTER_SCENE.instantiate()
 	player.name = str(peer_id)
 	player.position = spawn_pos
+	if "respawn_checkpoint" in player:
+		player.respawn_checkpoint = spawn_pos
 	player.set_multiplayer_authority(peer_id, true)
 	players_container.add_child(player, true)
 
@@ -129,7 +131,7 @@ func _tick_hill_score() -> void:
 	var occupants: Array[Node] = []
 	for b in bodies:
 		if b.is_in_group("player") or b.is_in_group("koth_competitors") or b.name == "character":
-			if is_instance_valid(b) and b is CharacterBody3D and b.global_position.y >= 0.0:
+			if is_instance_valid(b) and b is CharacterBody3D and b.global_position.y >= 2.0:
 				occupants.append(b)
 
 	if occupants.is_empty():

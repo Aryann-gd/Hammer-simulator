@@ -10,6 +10,7 @@ extends CanvasLayer
 ## - Top-Right: Dynamic sorted multiplayer leaderboard (Total Rebirths, Strength, Cash) with TAB toggle
 ## - Modals: Quit confirmation, Host left notification & auto-redirect, and Player left toast announcements.
 
+@onready var top_center: Control = $SafeMargin/TopCenter
 @onready var zone_banner_label: Label = $SafeMargin/TopCenter/ZoneBanner/ZoneLabel
 @onready var wall_hp_bar: TextureProgressBar = $SafeMargin/TopCenter/WallHPBar
 @onready var wall_hp_label: Label = $SafeMargin/TopCenter/WallHPBar/HPLabel
@@ -98,6 +99,10 @@ func _ready() -> void:
 	_on_treadmill_status_changed(false, 0)
 	_apply_fonts()
 
+	# Hide Wall HP & Zone banner in Obby and King of the Hill modes
+	if not _is_wall_breaker_mode() and top_center:
+		top_center.visible = false
+
 	# Connect to wall signals to update top HP bar dynamically
 	_hook_wall_signals()
 
@@ -112,7 +117,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_update_nearest_wall_hp()
+	if _is_wall_breaker_mode():
+		_update_nearest_wall_hp()
+	else:
+		if top_center and top_center.visible:
+			top_center.visible = false
 
 	fps_update_timer += delta
 	if fps_update_timer >= 0.15:
@@ -134,6 +143,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _hook_wall_signals() -> void:
+	if not _is_wall_breaker_mode():
+		return
 	for wall in get_tree().get_nodes_in_group("walls"):
 		if is_instance_valid(wall) and wall.has_signal("wall_damaged"):
 			if not wall.wall_damaged.is_connected(_on_wall_damaged):
@@ -141,6 +152,8 @@ func _hook_wall_signals() -> void:
 
 
 func _on_wall_damaged(wall_node: Node, _dmg: int) -> void:
+	if not _is_wall_breaker_mode():
+		return
 	current_target_wall = wall_node
 	_display_wall_info(wall_node)
 
@@ -184,8 +197,14 @@ func _update_nearest_wall_hp() -> void:
 
 
 func _display_wall_info(wall: Node) -> void:
+	if not _is_wall_breaker_mode():
+		if top_center and top_center.visible:
+			top_center.visible = false
+		return
 	if not is_instance_valid(wall):
 		return
+	if top_center and not top_center.visible:
+		top_center.visible = true
 	var tier = wall.get("tier") if "tier" in wall else 0
 	var z_name = ZONE_NAMES.get(tier, "Zone %d: Wall Barrier" % (tier + 1))
 	if zone_banner_label:
@@ -295,6 +314,18 @@ func _is_koth_gamemode() -> bool:
 	if cur_scene and (cur_scene.name == "KothArena" or cur_scene.name.to_lower().contains("koth")):
 		return true
 	return false
+
+
+func _is_wall_breaker_mode() -> bool:
+	if Engine.has_singleton("NetworkManager") or get_node_or_null("/root/NetworkManager"):
+		if NetworkManager.current_gamemode != NetworkManager.GameMode.WALL_BREAKER:
+			return false
+	var cur_scene = get_tree().current_scene
+	if cur_scene:
+		var sc_name = cur_scene.name.to_lower()
+		if sc_name.contains("koth") or sc_name.contains("obby"):
+			return false
+	return true
 
 
 func _on_return_lobby_pressed() -> void:

@@ -15,7 +15,7 @@ const HittableScript = preload("res://scripts/combat/hittable.gd")
 @onready var avatar: Node3D = get_node_or_null("RobloxAvatar")
 @onready var anim_player: AnimationPlayer = get_node_or_null("RobloxAvatar/AnimationPlayer")
 
-var hill_target: Vector3 = Vector3(0, 0.85, 0)
+var hill_target: Vector3 = Vector3(0, 2.3, 0)
 var swing_cooldown: float = 0.0
 var is_swinging: bool = false
 var respawn_timer: float = 0.0
@@ -241,8 +241,8 @@ func _play_idle() -> void:
 func respawn_on_arena() -> void:
 	is_dead_in_void = false
 	var angle = randf() * TAU
-	var radius = randf_range(10.0, 13.0)
-	global_position = Vector3(cos(angle) * radius, 1.2, sin(angle) * radius)
+	var radius = randf_range(11.0, 13.5)
+	global_position = Vector3(cos(angle) * radius, 0.85, sin(angle) * radius)
 	velocity = Vector3.ZERO
 	if hittable:
 		hittable.current_state = HittableScript.State.IDLE

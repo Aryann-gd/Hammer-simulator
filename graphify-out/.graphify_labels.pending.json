@@ -1,9 +1,10 @@
 {
   "0": "generate_sounds.py",
   "1": "FEATURES TO IMPLEMENT",
-  "2": "4. Balanced Economy Table",
+  "2": "os",
   "3": "prd.md",
   "4": "🔨 Hammer Simulator (Wall Breaking Simulator)",
   "5": "rule.md",
-  "6": "generate_decor_models.py"
+  "6": "generate_decor_models.py",
+  "7": "generate_rock_models.py"
 }

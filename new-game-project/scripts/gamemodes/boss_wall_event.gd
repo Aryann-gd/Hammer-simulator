@@ -94,7 +94,7 @@ func _update_displays() -> void:
 	if current_state == EventState.COOLDOWN:
 		if status_label:
 			status_label.visible = true
-			var mins = int(state_timer) / 60
+			var mins = int(state_timer / 60.0)
 			var secs = int(state_timer) % 60
 			if state_timer <= 15.0:
 				status_label.text = "TITAN BOSS WALL INCOMING IN %ds!\nPrepare your weapons!" % max(1, int(ceil(state_timer)))
@@ -231,7 +231,7 @@ func _apply_damage_internal(dmg: int, attacker_name: String, peer_id: int) -> vo
 	if gs:
 		gs.request_floating_text("-%d" % dmg, global_position + Vector3(0, 3.5, 0), Color(1.0, 0.9, 0.2))
 		# Small per-hit reward for participation
-		gs.add_coins(max(1, int(dmg / 5)))
+		gs.add_coins(max(1, int(float(dmg) / 5.0)))
 
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
 		rpc_sync_boss_hp.rpc(current_boss_hp)
