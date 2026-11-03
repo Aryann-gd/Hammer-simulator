@@ -16,21 +16,18 @@ signal gamemode_changed(mode: int)
 
 enum GameMode {
 	WALL_BREAKER,
-	WORLD_BOSS,
 	KING_OF_THE_HILL,
 	OBBY
 }
 
 const GAMEMODE_NAMES = {
 	GameMode.WALL_BREAKER: "Wall Breaker (Classic)",
-	GameMode.WORLD_BOSS: "World Boss Wall",
 	GameMode.KING_OF_THE_HILL: "King of the Hill",
 	GameMode.OBBY: "Parkour Obby"
 }
 
 const GAMEMODE_SCENES = {
 	GameMode.WALL_BREAKER: "res://Scenes/lobby.tscn",
-	GameMode.WORLD_BOSS: "res://Scenes/boss_wall_arena.tscn",
 	GameMode.KING_OF_THE_HILL: "res://Scenes/koth_arena.tscn",
 	GameMode.OBBY: "res://Scenes/obby_arena.tscn"
 }

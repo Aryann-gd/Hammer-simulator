@@ -174,9 +174,11 @@ func respawn_player(_reason: String = "") -> void:
 	if visual_pivot:
 		visual_pivot.rotation = original_pivot_rot
 
-	# Determine safe lobby spawn point
+	# Determine safe lobby spawn point (respecting checkpoint if set)
 	var safe_pos = Vector3(0.0, 0.85, 0.0)
-	if target_body.name.is_valid_int():
+	if "respawn_checkpoint" in target_body and target_body.respawn_checkpoint != Vector3.ZERO:
+		safe_pos = target_body.respawn_checkpoint
+	elif target_body.name.is_valid_int():
 		var pid = target_body.name.to_int()
 		var spawn_idx = (pid - 1) % 8
 		var spawn_offsets = [

@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3 uid="uid://b8w7allarena01"]
+[gd_scene load_steps=19 format=3 uid="uid://b8ahkmnhr7e41"]
 
 [ext_resource type="Script" path="res://scripts/gamemodes/boss_wall_arena.gd" id="1_arena_script"]
 [ext_resource type="PackedScene" uid="uid://bn4h8oy76c0ob" path="res://Scenes/boundary rock.tscn" id="2_rock_scn"]

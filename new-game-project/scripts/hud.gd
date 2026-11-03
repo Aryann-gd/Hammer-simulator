@@ -58,6 +58,8 @@ var host_left_custom_msg: String = "The host has ended the match."
 var _host_left_handled: bool = false
 var toast_banner: PanelContainer = null
 var toast_label: Label = null
+var fps_label: Label = null
+var fps_update_timer: float = 0.0
 var toast_tween: Tween = null
 var roblox_font: Font = null
 
@@ -102,6 +104,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_nearest_wall_hp()
+
+	fps_update_timer += delta
+	if fps_update_timer >= 0.15:
+		fps_update_timer = 0.0
+		_update_fps_counter()
 
 	if host_left_timer > 0.0:
 		host_left_timer -= delta
@@ -374,7 +381,54 @@ func _setup_top_left_leave_button() -> void:
 
 	leave_game_btn.pressed.connect(_on_leave_btn_pressed)
 	top_left.add_child(leave_game_btn)
+
+	# Temporary FPS / Frame Counter Pill for diagnostics
+	_setup_fps_counter(top_left)
+
 	safe_margin.add_child(top_left)
+
+
+func _setup_fps_counter(parent_container: HBoxContainer) -> void:
+	var fps_panel = PanelContainer.new()
+	fps_panel.name = "FPSCounterPanel"
+	var sb = StyleBoxFlat.new()
+	sb.bg_color = Color(0.10, 0.13, 0.18, 0.88)
+	sb.border_color = Color(0.24, 0.32, 0.44, 0.85)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	fps_panel.add_theme_stylebox_override("panel", sb)
+
+	fps_label = Label.new()
+	fps_label.name = "FPSLabel"
+	fps_label.text = "FPS: -- (0.0 ms)"
+	var font = _load_roblox_font()
+	if font:
+		fps_label.add_theme_font_override("font", font)
+	fps_label.add_theme_font_size_override("font_size", 13)
+	fps_label.add_theme_color_override("font_color", Color("#4ADE80")) # Green
+	fps_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	fps_label.add_theme_constant_override("shadow_offset_y", 1)
+
+	fps_panel.add_child(fps_label)
+	parent_container.add_child(fps_panel)
+
+
+func _update_fps_counter() -> void:
+	if not fps_label:
+		return
+	var fps = Engine.get_frames_per_second()
+	var msec = 1000.0 / max(1.0, float(fps))
+	fps_label.text = "FPS: %d (%.1f ms)" % [fps, msec]
+	if fps >= 55:
+		fps_label.add_theme_color_override("font_color", Color("#4ADE80")) # Green
+	elif fps >= 30:
+		fps_label.add_theme_color_override("font_color", Color("#FACC15")) # Yellow
+	else:
+		fps_label.add_theme_color_override("font_color", Color("#EF4444")) # Red
 
 
 # ==========================================

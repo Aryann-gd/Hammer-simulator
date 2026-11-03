@@ -272,14 +272,7 @@ func _setup_gamemode_panel() -> void:
 			"title": "🔨 WALL BREAKER (CLASSIC)",
 			"badge": "CLASSIC SIMULATOR",
 			"badge_color": Color("#4ADE80"),
-			"desc": "Smash through 6 progressive wall barrier zones, train strength on rocks & treadmills, unlock hammers, and claim trophies!"
-		},
-		{
-			"id": NetworkManager.GameMode.WORLD_BOSS,
-			"title": "👹 WORLD BOSS WALL",
-			"badge": "CO-OP / RAID",
-			"badge_color": Color("#F97316"),
-			"desc": "Team up or solo against the colossal Titan World Boss with 5,000 HP! Deal massive damage to earn huge cash & strength jackpots!"
+			"desc": "Smash through 6 progressive wall barrier zones, train strength on rocks & treadmills, unlock hammers, fight the periodic Titan Boss Wall event, and claim trophies!"
 		},
 		{
 			"id": NetworkManager.GameMode.KING_OF_THE_HILL,

@@ -126,37 +126,79 @@ outline_modulate = Color(0, 0, 0, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7)
 material_override = SubResource("StandardMaterial3D_stone")
 use_collision = true
-radius = 1.4
+radius = 1.3
 height = 0.8
 
 [node name="Stone2" type="CSGCylinder3D" parent="Stage1_Spawn"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.2, -12.5)
 material_override = SubResource("StandardMaterial3D_stone")
 use_collision = true
-radius = 1.3
+radius = 1.1
 height = 0.8
 
 [node name="Stone3" type="CSGCylinder3D" parent="Stage1_Spawn"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.6, -18)
 material_override = SubResource("StandardMaterial3D_stone")
 use_collision = true
-radius = 1.3
+radius = 1.05
 height = 0.8
 
 [node name="Stone4" type="CSGCylinder3D" parent="Stage1_Spawn"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.3, -23.5)
 material_override = SubResource("StandardMaterial3D_stone")
 use_collision = true
-radius = 1.4
+radius = 1.0
+height = 0.8
+
+[node name="Stone5" type="CSGCylinder3D" parent="Stage1_Spawn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -29)
+material_override = SubResource("StandardMaterial3D_stone")
+use_collision = true
+radius = 0.95
+height = 0.8
+
+[node name="Stone6" type="CSGCylinder3D" parent="Stage1_Spawn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.4, -34.5)
+material_override = SubResource("StandardMaterial3D_stone")
+use_collision = true
+radius = 1.0
+height = 0.8
+
+[node name="Stone7" type="CSGCylinder3D" parent="Stage1_Spawn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.9, -40)
+material_override = SubResource("StandardMaterial3D_stone")
+use_collision = true
+radius = 0.9
+height = 0.8
+
+[node name="Stone8" type="CSGCylinder3D" parent="Stage1_Spawn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.5, -45.5)
+material_override = SubResource("StandardMaterial3D_stone")
+use_collision = true
+radius = 0.95
+height = 0.8
+
+[node name="Stone9" type="CSGCylinder3D" parent="Stage1_Spawn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.9, -51)
+material_override = SubResource("StandardMaterial3D_stone")
+use_collision = true
+radius = 0.9
+height = 0.8
+
+[node name="Stone10" type="CSGCylinder3D" parent="Stage1_Spawn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -56.5)
+material_override = SubResource("StandardMaterial3D_stone")
+use_collision = true
+radius = 1.1
 height = 0.8
 
 [node name="Stage2_Beams" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -62)
 
 [node name="Platform2" type="CSGBox3D" parent="Stage2_Beams"]
 material_override = SubResource("StandardMaterial3D_platform")
 use_collision = true
-size = Vector3(6, 1, 6)
+size = Vector3(5, 1, 5)
 
 [node name="CP2" type="Area3D" parent="Stage2_Beams" groups=["checkpoints"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
@@ -174,38 +216,56 @@ shape = SubResource("BoxShape3D_cp")
 [node name="Title" type="Label3D" parent="Stage2_Beams"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 billboard = 1
-text = "🚩 STAGE 2: BALANCE BEAMS"
+text = "🚩 STAGE 2: NARROW BALANCE PIPES"
 font = ExtResource("4_lilita_font")
 font_size = 36
 outline_size = 10
 outline_modulate = Color(0, 0, 0, 1)
 
-[node name="Beam1" type="CSGBox3D" parent="Stage2_Beams"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7)
+[node name="Pipe1" type="CSGBox3D" parent="Stage2_Beams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.5)
 material_override = SubResource("StandardMaterial3D_beam")
 use_collision = true
-size = Vector3(0.8, 0.8, 6)
+size = Vector3(0.35, 0.35, 8)
 
-[node name="MidBlock" type="CSGBox3D" parent="Stage2_Beams"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -13)
+[node name="MidBlock1" type="CSGBox3D" parent="Stage2_Beams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -12)
 material_override = SubResource("StandardMaterial3D_platform")
 use_collision = true
-size = Vector3(2.5, 1, 2.5)
+size = Vector3(1.8, 0.8, 1.8)
 
-[node name="Beam2" type="CSGBox3D" parent="Stage2_Beams"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -19)
+[node name="Pipe2" type="CSGBox3D" parent="Stage2_Beams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.3, -17.5)
 material_override = SubResource("StandardMaterial3D_beam")
 use_collision = true
-size = Vector3(0.8, 0.8, 6)
+size = Vector3(0.32, 0.32, 8)
 
 [node name="MidBlock2" type="CSGBox3D" parent="Stage2_Beams"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.4, -23)
 material_override = SubResource("StandardMaterial3D_platform")
 use_collision = true
-size = Vector3(2.5, 1, 2.5)
+size = Vector3(1.6, 0.8, 1.6)
+
+[node name="Pipe3" type="CSGBox3D" parent="Stage2_Beams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.6, -29)
+material_override = SubResource("StandardMaterial3D_beam")
+use_collision = true
+size = Vector3(0.28, 0.28, 8.5)
+
+[node name="MidBlock3" type="CSGBox3D" parent="Stage2_Beams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.7, -35)
+material_override = SubResource("StandardMaterial3D_platform")
+use_collision = true
+size = Vector3(1.6, 0.8, 1.6)
+
+[node name="Pipe4" type="CSGBox3D" parent="Stage2_Beams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -41.5)
+material_override = SubResource("StandardMaterial3D_beam")
+use_collision = true
+size = Vector3(0.26, 0.26, 9)
 
 [node name="Stage3_Lasers" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -112)
 
 [node name="Platform3" type="CSGBox3D" parent="Stage3_Lasers"]
 material_override = SubResource("StandardMaterial3D_platform")
@@ -235,10 +295,10 @@ outline_size = 10
 outline_modulate = Color(0, 0, 0, 1)
 
 [node name="PathFloor" type="CSGBox3D" parent="Stage3_Lasers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15)
 material_override = SubResource("StandardMaterial3D_platform")
 use_collision = true
-size = Vector3(4, 0.8, 16)
+size = Vector3(3.5, 0.8, 24)
 
 [node name="Laser1" type="Area3D" parent="Stage3_Lasers" groups=["hazards"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, -8)
@@ -246,7 +306,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, -8)
 [node name="LaserMesh" type="CSGBox3D" parent="Stage3_Lasers/Laser1"]
 material_override = SubResource("StandardMaterial3D_laser")
 use_collision = false
-size = Vector3(5, 0.35, 0.35)
+size = Vector3(4.5, 0.35, 0.35)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stage3_Lasers/Laser1"]
 shape = SubResource("BoxShape3D_laser")
@@ -257,7 +317,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, -14)
 [node name="LaserMesh" type="CSGBox3D" parent="Stage3_Lasers/Laser2"]
 material_override = SubResource("StandardMaterial3D_laser")
 use_collision = false
-size = Vector3(5, 0.35, 0.35)
+size = Vector3(4.5, 0.35, 0.35)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stage3_Lasers/Laser2"]
 shape = SubResource("BoxShape3D_laser")
@@ -268,13 +328,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, -20)
 [node name="LaserMesh" type="CSGBox3D" parent="Stage3_Lasers/Laser3"]
 material_override = SubResource("StandardMaterial3D_laser")
 use_collision = false
-size = Vector3(5, 0.35, 0.35)
+size = Vector3(4.5, 0.35, 0.35)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stage3_Lasers/Laser3"]
 shape = SubResource("BoxShape3D_laser")
 
 [node name="Stage4_Trampoline" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -88)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -144)
 
 [node name="Platform4" type="CSGBox3D" parent="Stage4_Trampoline"]
 material_override = SubResource("StandardMaterial3D_platform")
@@ -317,7 +377,7 @@ sides = 24
 shape = SubResource("CylinderShape3D_trampoline")
 
 [node name="Summit" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -130)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -192)
 
 [node name="SummitPlatform" type="CSGBox3D" parent="Summit"]
 material_override = SubResource("StandardMaterial3D_summit")

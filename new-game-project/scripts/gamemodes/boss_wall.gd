@@ -8,6 +8,9 @@ var is_active: bool = true
 
 func take_damage(dmg: int) -> void:
 	var arena = get_parent()
-	if arena and arena.has_method("take_boss_damage"):
-		arena.take_boss_damage(dmg)
+	if arena:
+		if arena.has_method("take_damage"):
+			arena.take_damage(dmg)
+		elif arena.has_method("take_boss_damage"):
+			arena.take_boss_damage(dmg)
 

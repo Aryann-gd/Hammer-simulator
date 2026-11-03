@@ -15,6 +15,7 @@ var SPEED: float = 4.5
 var on_treadmill: bool = false
 var is_slashing: bool = false
 var slash_cooldown_timer: float = 0.0
+var respawn_checkpoint: Vector3 = Vector3.ZERO
 
 const HittableScript = preload("res://scripts/combat/hittable.gd")
 const CombatFighterScript = preload("res://scripts/combat/combat_fighter.gd")

@@ -1,7 +1,6 @@
-[gd_scene load_steps=21 format=3 uid="uid://dwfdjy3sgblhl"]
+[gd_scene load_steps=28 format=3 uid="uid://dwfdjy3sgblhl"]
 
 [ext_resource type="PackedScene" uid="uid://bn4h8oy76c0ob" path="res://Scenes/boundary rock.tscn" id="1_nvaej"]
-[ext_resource type="PackedScene" uid="uid://xcde8jxahln0" path="res://Scenes/character.tscn" id="2_y0s6v"]
 [ext_resource type="PackedScene" uid="uid://bwhd88p2y2xme" path="res://Scenes/hud.tscn" id="8_hud_scn"]
 [ext_resource type="PackedScene" path="res://Scenes/shop_ui.tscn" id="9_shop_ui_scn"]
 [ext_resource type="PackedScene" uid="uid://cih8g2p7ymwn2" path="res://Scenes/wall.tscn" id="12_wall_scn"]
@@ -10,8 +9,39 @@
 [ext_resource type="PackedScene" uid="uid://bshopbooth123" path="res://Scenes/shop_booth.tscn" id="15_shop_booth_scn"]
 [ext_resource type="PackedScene" path="res://Scenes/rebirth_ui.tscn" id="16_rebirth_ui_scn"]
 [ext_resource type="PackedScene" path="res://Scenes/upgrades_ui.tscn" id="17_upgrades_ui_scn"]
-[ext_resource type="Script" path="res://scripts/exit_area.gd" id="18_exit_area_script"]
-[ext_resource type="Script" path="res://scripts/lobby.gd" id="19_lobby_script"]
+[ext_resource type="Script" uid="uid://cyuc86d8trm58" path="res://scripts/exit_area.gd" id="18_exit_area_script"]
+[ext_resource type="Script" uid="uid://ynb3hnhci0vq" path="res://scripts/lobby.gd" id="19_lobby_script"]
+[ext_resource type="Script" path="res://scripts/gamemodes/boss_wall_event.gd" id="20_boss_event_script"]
+[ext_resource type="Script" path="res://scripts/gamemodes/boss_wall.gd" id="21_boss_wall_script"]
+[ext_resource type="FontFile" uid="uid://b4u5vdhu3lbkr" path="res://assets/fonts/LilitaOne-Regular.ttf" id="22_lilita_font"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_boss"]
+albedo_color = Color(0.85, 0.25, 0.05, 1)
+metallic = 0.3
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.95, 0.3, 0.05, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_boss"]
+size = Vector3(10, 6, 2.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hp_track"]
+albedo_color = Color(0.15, 0.18, 0.22, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hp_track"]
+material = SubResource("StandardMaterial3D_hp_track")
+size = Vector3(8, 0.4, 0.15)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hp_fill"]
+albedo_color = Color(0.95, 0.15, 0.15, 1)
+emission_enabled = true
+emission = Color(0.95, 0.2, 0.2, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_hp_fill"]
+material = SubResource("StandardMaterial3D_hp_fill")
+size = Vector3(8, 0.42, 0.18)
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_y0s6v"]
 sky_top_color = Color(0.28, 0.58, 0.95, 1)
@@ -21,7 +51,6 @@ ground_bottom_color = Color(0.18, 0.22, 0.26, 1)
 ground_horizon_color = Color(0.62, 0.78, 0.92, 1)
 ground_curve = 0.08
 sun_angle_max = 28.0
-sun_curve = 0.15
 
 [sub_resource type="Sky" id="Sky_u1o2k"]
 sky_material = SubResource("ProceduralSkyMaterial_y0s6v")
@@ -109,10 +138,24 @@ transform = Transform3D(1.8792869, 0, -0.5566701, 0, 1.96, 0, 0.5566701, 0, 1.87
 [node name="rocks6" parent="rocks" instance=ExtResource("1_nvaej")]
 transform = Transform3D(-0.9997897, 0, 0.020506049, 0, 1.715, 0, -0.020506049, 0, -0.9997897, -22.776413, 3.6262803, -13.178059)
 
+[node name="sideWall1" type="CSGBox3D" parent="rocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.175, 2.6916277, 4.429)
+material_override = SubResource("StandardMaterial3D_1updj")
+calculate_tangents = false
+use_collision = true
+size = Vector3(100, 10, 1)
+
+[node name="sideWall2" type="CSGBox3D" parent="rocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.175, 2.6066277, -5.155)
+material_override = SubResource("StandardMaterial3D_5ndqc")
+calculate_tangents = false
+use_collision = true
+size = Vector3(100, 10, 1)
+
 [node name="PlayersContainer" type="Node3D" parent="."]
 
 [node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
-_spawnable_scenes = PackedStringArray("res://Scenes/character.tscn")
+_spawnable_scenes = PackedStringArray("uid://xcde8jxahln0")
 spawn_path = NodePath("../PlayersContainer")
 
 [node name="Walls" type="Node3D" parent="."]
@@ -234,6 +277,80 @@ tier_index = 5
 wins_reward = 30
 win_coins_reward = 20000
 
+[node name="BossWallEvent" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 0)
+script = ExtResource("20_boss_event_script")
+
+[node name="StatusLabel" type="Label3D" parent="BossWallEvent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+billboard = 1
+text = "⏳ Next Titan Boss Wall in 05:00"
+font = ExtResource("22_lilita_font")
+font_size = 38
+outline_size = 12
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="BossBody" type="StaticBody3D" parent="BossWallEvent" groups=["walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+script = ExtResource("21_boss_wall_script")
+
+[node name="WallMesh" type="CSGBox3D" parent="BossWallEvent/BossBody"]
+material_override = SubResource("StandardMaterial3D_boss")
+use_collision = false
+size = Vector3(10, 6, 2.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BossWallEvent/BossBody"]
+shape = SubResource("BoxShape3D_boss")
+
+[node name="HealthBar" type="Node3D" parent="BossWallEvent/BossBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+
+[node name="TitleLabel" type="Label3D" parent="BossWallEvent/BossBody/HealthBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+billboard = 1
+text = "👹 TITAN WORLD BOSS WALL 👹"
+font = ExtResource("22_lilita_font")
+font_size = 46
+outline_size = 14
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="TimerLabel" type="Label3D" parent="BossWallEvent/BossBody/HealthBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+billboard = 1
+text = "⏱️ 60s remaining!"
+font = ExtResource("22_lilita_font")
+font_size = 34
+outline_size = 10
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="HPTrackMesh" type="MeshInstance3D" parent="BossWallEvent/BossBody/HealthBar"]
+mesh = SubResource("BoxMesh_hp_track")
+
+[node name="HPFillMesh" type="MeshInstance3D" parent="BossWallEvent/BossBody/HealthBar"]
+mesh = SubResource("BoxMesh_hp_fill")
+
+[node name="HPLabel" type="Label3D" parent="BossWallEvent/BossBody/HealthBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.16)
+billboard = 1
+text = "5,000 / 5,000 HP"
+font = ExtResource("22_lilita_font")
+font_size = 32
+outline_size = 10
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="BreakParticles" type="CPUParticles3D" parent="BossWallEvent/BossBody"]
+emitting = false
+amount = 45
+lifetime = 1.4
+one_shot = true
+explosiveness = 0.95
+emission_shape = 3
+emission_box_extents = Vector3(4.5, 2.8, 1)
+direction = Vector3(0, 1, 0)
+spread = 60.0
+initial_velocity_min = 6.0
+initial_velocity_max = 14.0
+
 [node name="trainingRock_1x" parent="." instance=ExtResource("14_rock_scn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 6)
 multiplier_tier = 3
@@ -260,20 +377,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -8)
 [node name="RebirthUI" parent="." instance=ExtResource("16_rebirth_ui_scn")]
 
 [node name="UpgradesUI" parent="." instance=ExtResource("17_upgrades_ui_scn")]
-
-[node name="sideWall1" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.175, 2.035, 4.429)
-material_override = SubResource("StandardMaterial3D_1updj")
-calculate_tangents = false
-use_collision = true
-size = Vector3(100, 10, 1)
-
-[node name="sideWall2" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.175, 1.95, -5.155)
-material_override = SubResource("StandardMaterial3D_5ndqc")
-calculate_tangents = false
-use_collision = true
-size = Vector3(100, 10, 1)
 
 [node name="exit area" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.295362, 1.5441802, 0)

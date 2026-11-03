@@ -370,5 +370,11 @@
     "seen": 1793165249.9504957,
     "ast_hash": "70b65d1b64c4d0b204aa34187d255c70",
     "semantic_hash": ""
+  },
+  "generate_decor_models.py": {
+    "mtime": 1793678142.487754,
+    "seen": 1793678611.0064766,
+    "ast_hash": "66bf4f763078c67970577c83a5e1a29a",
+    "semantic_hash": ""
   }
 }
