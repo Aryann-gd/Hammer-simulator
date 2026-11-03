@@ -15,6 +15,7 @@ var SPEED: float = 4.5
 var on_treadmill: bool = false
 var is_slashing: bool = false
 var slash_cooldown_timer: float = 0.0
+var slash_duration_timer: float = 0.0
 var respawn_checkpoint: Vector3 = Vector3.ZERO
 
 const HittableScript = preload("res://scripts/combat/hittable.gd")
@@ -260,6 +261,10 @@ func _physics_process(delta: float) -> void:
 	# Cooldown timers
 	if slash_cooldown_timer > 0.0:
 		slash_cooldown_timer -= delta
+	if slash_duration_timer > 0.0:
+		slash_duration_timer -= delta
+		if slash_duration_timer <= 0.0:
+			is_slashing = false
 
 	# Gravity
 	if not is_on_floor():
@@ -296,6 +301,11 @@ func _physics_process(delta: float) -> void:
 				rotation.y = lerp_angle(rotation.y, rock_yaw, ROTATION_SPEED * delta)
 
 	move_and_slide()
+
+	# Attack while walking or standing (continuous holding and auto-attack support)
+	var is_attack_held = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or (InputMap.has_action("slash") and Input.is_action_pressed("slash"))
+	if is_attack_held and not _is_ui_modal_open():
+		_trigger_attack()
 
 	# Animation selection
 	_update_animations()
@@ -405,10 +415,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	# Slash / Bat swing input on Left Mouse Button or custom slash action
 	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed) or (InputMap.has_action("slash") and event.is_action_pressed("slash")):
-		if equipped_weapon == "bat" and combat_fighter:
-			combat_fighter.request_swing()
-		else:
-			try_slash()
+		if not _is_ui_modal_open():
+			_trigger_attack()
 
 	# E key shop toggle fallback
 	if event is InputEventKey and (event.keycode == KEY_E or event.physical_keycode == KEY_E) and event.pressed and not event.echo:
@@ -422,12 +430,34 @@ func _unhandled_input(event: InputEvent) -> void:
 				shop_ui.toggle_shop()
 
 
+func _is_ui_modal_open() -> bool:
+	var shop = get_tree().root.find_child("ShopUI", true, false)
+	if shop and shop.visible: return true
+	var upg = get_tree().root.find_child("UpgradesUI", true, false)
+	if upg and upg.visible: return true
+	var reb = get_tree().root.find_child("RebirthUI", true, false)
+	if reb and reb.visible: return true
+	return false
+
+
+func _trigger_attack() -> void:
+	if slash_cooldown_timer > 0.0:
+		return
+	if equipped_weapon == "bat" and combat_fighter:
+		combat_fighter.request_swing()
+		slash_cooldown_timer = 0.35
+		perform_slash_impact()
+	else:
+		try_slash()
+
+
 ## Attempt to perform an attack swing with current weapon
 func try_slash() -> void:
 	if slash_cooldown_timer > 0.0:
 		return
 
 	is_slashing = true
+	slash_duration_timer = 0.32
 	var gs = get_node_or_null("/root/GlobalScript")
 	var cd = gs.slash_cooldown if (gs and "slash_cooldown" in gs) else 0.35
 	slash_cooldown_timer = 0.3 if equipped_weapon == "bat" else cd
@@ -438,11 +468,13 @@ func try_slash() -> void:
 		_play_anim(anim_to_play, false, 0.05)
 
 	# Steal a Brainrot duel momentum: forward step/lunge on swing
-	var lunge_forward = -transform.basis.z.normalized()
-	if camera_node:
-		var cam_yaw = camera_node.global_rotation.y
-		lunge_forward = Vector3(sin(cam_yaw), 0, cos(cam_yaw)).normalized()
-	velocity += lunge_forward * (3.6 if equipped_weapon == "bat" else 1.2)
+	# Only boost lunge when stationary or moving slowly
+	if velocity.length() < SPEED * 0.5:
+		var lunge_forward = transform.basis.z.normalized()
+		if camera_node:
+			var cam_yaw = camera_node.global_rotation.y
+			lunge_forward = Vector3(sin(cam_yaw), 0, cos(cam_yaw)).normalized()
+		velocity += lunge_forward * (3.6 if equipped_weapon == "bat" else 1.2)
 
 	# Hit detection & impact
 	perform_slash_impact()
@@ -484,23 +516,30 @@ func perform_slash_impact() -> void:
 
 ## Finds other players/targets within reach in front of this player
 func find_player_in_front() -> Node:
-	var forward = -transform.basis.z.normalized()
+	var forward = transform.basis.z.normalized()
+	var cam_fwd = forward
 	if camera_node:
 		var cam_yaw = camera_node.global_rotation.y
-		forward = -Vector3(sin(cam_yaw), 0, cos(cam_yaw)).normalized()
+		cam_fwd = Vector3(sin(cam_yaw), 0, cos(cam_yaw)).normalized()
 
 	var best_target: Node = null
-	var min_distance: float = 3.6
+	var min_distance: float = 3.8
 
-	# Check player group and any dummy/combat targets
-	for node in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("enemies"):
+	# Check player group, enemies, and koth competitors
+	var all_targets = get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("koth_competitors")
+	for node in all_targets:
 		if not is_instance_valid(node) or node == self or not node.is_inside_tree():
 			continue
 		var to_target = node.global_position - global_position
 		to_target.y = 0.0
 		var dist = to_target.length()
 		if dist <= min_distance:
-			if dist < 0.3 or forward.dot(to_target.normalized()) > 0.1:
+			var dir_to_target = to_target.normalized()
+			var dot_char = forward.dot(dir_to_target)
+			var dot_cam = cam_fwd.dot(dir_to_target)
+			var best_dot = max(dot_char, dot_cam)
+			# Hit if close or facing generally towards target
+			if dist < 1.4 or best_dot > -0.2:
 				min_distance = dist
 				best_target = node
 
@@ -510,11 +549,12 @@ func find_player_in_front() -> Node:
 ## Finds the nearest active wall within reach in front of the player
 func find_wall_in_front() -> Node:
 	var forward = transform.basis.z.normalized()
+	var cam_fwd = forward
 	if camera_node:
 		var cam_yaw = camera_node.global_rotation.y
-		forward = Vector3(sin(cam_yaw), 0, cos(cam_yaw)).normalized()
+		cam_fwd = Vector3(sin(cam_yaw), 0, cos(cam_yaw)).normalized()
 	var best_wall: Node = null
-	var min_distance: float = 4.5
+	var min_distance: float = 4.8
 
 	for wall in get_tree().get_nodes_in_group("walls"):
 		if not is_instance_valid(wall) or not wall.visible:
@@ -540,12 +580,15 @@ func find_wall_in_front() -> Node:
 		to_wall.y = 0.0
 		var dist = to_wall.length()
 		if dist <= min_distance:
-			if dist < 0.3:
+			if dist < 1.2:
 				min_distance = dist
 				best_wall = wall
 			else:
 				var dir_to_wall = to_wall.normalized()
-				if forward.dot(dir_to_wall) > 0.1:
+				var dot_char = forward.dot(dir_to_wall)
+				var dot_cam = cam_fwd.dot(dir_to_wall)
+				var best_dot = max(dot_char, dot_cam)
+				if best_dot > -0.2:
 					min_distance = dist
 					best_wall = wall
 
@@ -555,6 +598,7 @@ func find_wall_in_front() -> Node:
 func _on_animation_finished(anim_name: StringName) -> void:
 	if "swing" in str(anim_name) or "slash" in str(anim_name):
 		is_slashing = false
+		slash_duration_timer = 0.0
 		# If still stationary on the training rock, loop the hammering strike
 		if on_treadmill and velocity.length() <= 0.2:
 			is_slashing = true

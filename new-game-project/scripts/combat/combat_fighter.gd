@@ -136,12 +136,17 @@ func resolve_swing(attacker: Node = character_body) -> void:
 			if b and b != character_body and not targets_to_evaluate.has(b):
 				targets_to_evaluate.append(b)
 
-	for node in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("enemies"):
+	for node in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("koth_competitors"):
 		if is_instance_valid(node) and node is Node3D and node != character_body and not targets_to_evaluate.has(node):
 			targets_to_evaluate.append(node)
 
-	# Attacker forward direction
-	var forward: Vector3 = -character_body.global_transform.basis.z.normalized()
+	# Attacker forward direction (basis.z is movement/facing direction)
+	var forward: Vector3 = character_body.global_transform.basis.z.normalized()
+	var cam_node = character_body.get_node_or_null("camera")
+	var cam_fwd: Vector3 = forward
+	if cam_node:
+		var cam_yaw = cam_node.global_rotation.y
+		cam_fwd = Vector3(sin(cam_yaw), 0, cos(cam_yaw)).normalized()
 
 	for target in targets_to_evaluate:
 		if not is_instance_valid(target) or target == character_body or not target is Node3D:
@@ -158,11 +163,13 @@ func resolve_swing(attacker: Node = character_body) -> void:
 		if dist_h > config.hit_range:
 			continue
 
-		# Facing check: must face target
+		# Facing check: allow close melee hit (< 1.4m) or within forward arc
 		var dir_h = Vector3(to_target.x, 0, to_target.z).normalized()
 		if dir_h.length() > 0.01:
-			var dot = forward.dot(dir_h)
-			if dot < 0.15: # Not facing target
+			var dot_char = forward.dot(dir_h)
+			var dot_cam = cam_fwd.dot(dir_h)
+			var best_dot = max(dot_char, dot_cam)
+			if dist_h > 1.4 and best_dot < -0.2:
 				continue
 
 		# Line of sight check (ensure no solid wall is obstructing the swing)
