@@ -1,11 +1,12 @@
 extends Node3D
 
 ## BossWallEvent Controller
-## Manages periodic in-lobby Titan Boss Wall spawn event.
-## Timer runs every 5 minutes (300s). When the timer ends, the Boss Wall spawns.
-## Players have 60s to break it.
-## If broken: players receive huge jackpot rewards and respawn countdown restarts.
-## If 60s expires without breaking: boss wall disappears and countdown restarts.
+## Manages global periodic in-lobby Titan Boss Wall spawn event.
+## Only ONE global Boss Wall exists for all players in multiplayer.
+## - Server/Host drives the authoritative 5-minute countdown and 60-second active window.
+## - Tracks damage contribution per connected player.
+## - The player who dealt the MOST damage wins the Grand Prize (+2,500 Coins & +50 Strength).
+## - Clean Roblox typography using Lilita One across all labels.
 
 const RESPAWN_INTERVAL: float = 300.0 # 5 minutes
 const ACTIVE_DURATION: float = 60.0   # 1 minute to break
@@ -20,6 +21,9 @@ var state_timer: float = RESPAWN_INTERVAL
 
 const MAX_BOSS_HP: int = 5000
 var current_boss_hp: int = 5000
+
+# Damage tracker: peer_id -> { "name": String, "damage": int }
+var damage_tracker: Dictionary = {}
 
 @onready var status_label: Label3D = $StatusLabel
 @onready var boss_body: StaticBody3D = $BossBody
@@ -37,12 +41,38 @@ func _ready() -> void:
 		boss_body.add_to_group("walls")
 		boss_body.set_meta("boss_event", self)
 
+	_apply_roblox_fonts()
 	_despawn_boss_silent()
 	_update_status_display()
 
+	if multiplayer.has_multiplayer_peer():
+		multiplayer.peer_connected.connect(_on_peer_connected)
+
+
+func _apply_roblox_fonts() -> void:
+	var font = null
+	if ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
+		font = load("res://assets/fonts/LilitaOne-Regular.ttf")
+	elif ResourceLoader.exists("res://assets/fonts/Baloo2-VariableFont_wght.ttf"):
+		font = load("res://assets/fonts/Baloo2-VariableFont_wght.ttf")
+
+	if font:
+		if status_label:
+			status_label.font = font
+		if hp_label:
+			hp_label.font = font
+		if timer_label:
+			timer_label.font = font
+
+
+func _on_peer_connected(peer_id: int) -> void:
+	# Authoritative server synchronizes current global boss state to newly joined clients
+	if multiplayer.is_server():
+		rpc_sync_boss_state.rpc_id(peer_id, current_state, state_timer, current_boss_hp)
+
 
 func _process(delta: float) -> void:
-	# Server/singleplayer drives the timer
+	# Server or singleplayer drives the authoritative event timer
 	var is_authority = true
 	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
 		is_authority = false
@@ -67,16 +97,16 @@ func _update_displays() -> void:
 			var mins = int(state_timer) / 60
 			var secs = int(state_timer) % 60
 			if state_timer <= 15.0:
-				status_label.text = "⚠️ TITAN BOSS WALL INCOMING IN %ds! ⚠️\nPrepare your weapons!" % max(1, int(ceil(state_timer)))
+				status_label.text = "TITAN BOSS WALL INCOMING IN %ds!\nPrepare your weapons!" % max(1, int(ceil(state_timer)))
 				status_label.modulate = Color(1.0, 0.3, 0.1)
 			else:
-				status_label.text = "⏳ Next Titan Boss Wall in %02d:%02d\n(5-Minute Periodic Event)" % [mins, secs]
+				status_label.text = "Next Titan Boss Wall in %02d:%02d\n(5-Minute Event)" % [mins, secs]
 				status_label.modulate = Color(1.0, 0.85, 0.25)
 	else:
 		if status_label:
 			status_label.visible = false
 		if timer_label:
-			timer_label.text = "⏱️ %ds remaining!" % max(1, int(ceil(state_timer)))
+			timer_label.text = "%ds remaining!" % max(1, int(ceil(state_timer)))
 			if state_timer <= 10.0:
 				timer_label.modulate = Color(1.0, 0.2, 0.2)
 			else:
@@ -97,6 +127,7 @@ func _spawn_boss() -> void:
 	current_state = EventState.ACTIVE
 	state_timer = ACTIVE_DURATION
 	current_boss_hp = MAX_BOSS_HP
+	damage_tracker.clear()
 
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
 		rpc_sync_boss_state.rpc(EventState.ACTIVE, state_timer, current_boss_hp)
@@ -105,12 +136,13 @@ func _spawn_boss() -> void:
 
 	var gs = get_node_or_null("/root/GlobalScript")
 	if gs:
-		gs.request_floating_text("💥 TITAN WORLD BOSS HAS SPAWNED! 60s TO BREAK! 💥", global_position + Vector3(0, 5, 0), Color(1.0, 0.25, 0.1))
+		gs.request_floating_text("TITAN WORLD BOSS HAS SPAWNED! 60s TO BREAK!", global_position + Vector3(0, 5, 0), Color(1.0, 0.25, 0.1))
 
 
 func _timeout_boss() -> void:
 	current_state = EventState.COOLDOWN
 	state_timer = RESPAWN_INTERVAL
+	damage_tracker.clear()
 
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
 		rpc_sync_boss_state.rpc(EventState.COOLDOWN, state_timer, 0)
@@ -119,40 +151,74 @@ func _timeout_boss() -> void:
 
 	var gs = get_node_or_null("/root/GlobalScript")
 	if gs:
-		gs.request_floating_text("💨 Titan Boss Wall vanished into thin air!", global_position + Vector3(0, 3, 0), Color(0.8, 0.8, 0.9))
+		gs.request_floating_text("Titan Boss Wall vanished into thin air!", global_position + Vector3(0, 3, 0), Color(0.8, 0.8, 0.9))
 
 
 func _defeat_boss() -> void:
 	current_state = EventState.COOLDOWN
 	state_timer = RESPAWN_INTERVAL
 
+	# Determine top damage dealer
+	var winner_peer_id: int = 1
+	var winner_name: String = "Player"
+	var max_damage: int = 0
+
+	for pid in damage_tracker:
+		var rec = damage_tracker[pid]
+		if rec["damage"] > max_damage:
+			max_damage = rec["damage"]
+			winner_peer_id = pid
+			winner_name = rec["name"]
+
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
-		rpc_boss_defeated.rpc()
+		rpc_boss_defeated.rpc(winner_peer_id, winner_name, max_damage)
 	else:
-		_apply_boss_defeat_visuals()
+		_award_boss_prize_and_announce(winner_peer_id, winner_name, max_damage)
 
-	# Give rewards to local player
+
+func _award_boss_prize_and_announce(winner_peer_id: int, winner_name: String, max_damage: int) -> void:
+	_apply_boss_defeat_visuals()
+
+	var local_id: int = multiplayer.get_unique_id() if multiplayer.has_multiplayer_peer() else 1
 	var gs = get_node_or_null("/root/GlobalScript")
-	if gs:
-		gs.add_coins(2500)
-		gs.add_strength(1000)
-		gs.request_floating_text("🎉 BOSS DESTROYED! +2,500 COINS & +1,000 STRENGTH! 🎉", global_position + Vector3(0, 4, 0), Color(0.2, 1.0, 0.4))
+
+	if local_id == winner_peer_id or not multiplayer.has_multiplayer_peer():
+		# WINNER: Award the Jackpot prize (+2,500 Coins & +50 Strength)
+		if gs:
+			gs.add_coins(2500)
+			gs.add_strength(50) # Reduced to 50 Strength as requested
+			var msg = "YOU WON THE JACKPOT! (Top Damage: %d)\n+2,500 Coins & +50 Strength!" % max_damage
+			gs.request_floating_text(msg, global_position + Vector3(0, 4.5, 0), Color(0.2, 1.0, 0.4))
+	else:
+		# Runner-up players: inform who won the prize
+		if gs:
+			var msg = "%s won the Titan Boss! (Dealt %d Damage)" % [winner_name, max_damage]
+			gs.request_floating_text(msg, global_position + Vector3(0, 4.0, 0), Color(1.0, 0.85, 0.2))
+
+	damage_tracker.clear()
 
 
-func take_damage(dmg: int, attacker_name: String = "") -> void:
+func take_damage(dmg: int, attacker_name: String = "", peer_id: int = 1) -> void:
 	if current_state != EventState.ACTIVE or current_boss_hp <= 0:
 		return
 
 	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
-		rpc_request_damage.rpc_id(1, dmg, attacker_name)
+		rpc_request_damage.rpc_id(1, dmg, attacker_name, peer_id)
 		return
 
-	_apply_damage_internal(dmg, attacker_name)
+	_apply_damage_internal(dmg, attacker_name, peer_id)
 
 
-func _apply_damage_internal(dmg: int, attacker_name: String) -> void:
+func _apply_damage_internal(dmg: int, attacker_name: String, peer_id: int) -> void:
 	current_boss_hp = max(0, current_boss_hp - dmg)
 	_update_hp_bar()
+
+	# Track player damage contribution
+	var effective_name = attacker_name if attacker_name != "" else "Player %d" % peer_id
+	if not damage_tracker.has(peer_id):
+		damage_tracker[peer_id] = { "name": effective_name, "damage": 0 }
+	damage_tracker[peer_id]["damage"] += dmg
+	damage_tracker[peer_id]["name"] = effective_name
 
 	# Impact shake
 	if boss_mesh:
@@ -164,8 +230,8 @@ func _apply_damage_internal(dmg: int, attacker_name: String) -> void:
 	var gs = get_node_or_null("/root/GlobalScript")
 	if gs:
 		gs.request_floating_text("-%d" % dmg, global_position + Vector3(0, 3.5, 0), Color(1.0, 0.9, 0.2))
-		# Small hit reward
-		gs.add_coins(max(1, dmg / 5))
+		# Small per-hit reward for participation
+		gs.add_coins(max(1, int(dmg / 5)))
 
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
 		rpc_sync_boss_hp.rpc(current_boss_hp)
@@ -229,9 +295,9 @@ func _update_status_display() -> void:
 # ==========================================
 
 @rpc("any_peer", "call_local", "reliable")
-func rpc_request_damage(dmg: int, attacker_name: String) -> void:
+func rpc_request_damage(dmg: int, attacker_name: String, peer_id: int) -> void:
 	if multiplayer.is_server():
-		_apply_damage_internal(dmg, attacker_name)
+		_apply_damage_internal(dmg, attacker_name, peer_id)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -256,13 +322,8 @@ func rpc_sync_boss_hp(p_hp: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func rpc_boss_defeated() -> void:
+func rpc_boss_defeated(winner_peer_id: int, winner_name: String, max_damage: int) -> void:
 	current_state = EventState.COOLDOWN
 	state_timer = RESPAWN_INTERVAL
 	current_boss_hp = 0
-	_apply_boss_defeat_visuals()
-	var gs = get_node_or_null("/root/GlobalScript")
-	if gs:
-		gs.add_coins(2500)
-		gs.add_strength(1000)
-		gs.request_floating_text("🎉 BOSS DESTROYED! +2,500 COINS & +1,000 STRENGTH! 🎉", global_position + Vector3(0, 4, 0), Color(0.2, 1.0, 0.4))
+	_award_boss_prize_and_announce(winner_peer_id, winner_name, max_damage)

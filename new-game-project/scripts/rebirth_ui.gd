@@ -110,10 +110,10 @@ func _on_rebirth_btn_pressed() -> void:
 
 func _apply_font() -> void:
 	var r_font = null
-	if ResourceLoader.exists("res://assets/fonts/Baloo2-VariableFont_wght.ttf"):
-		r_font = load("res://assets/fonts/Baloo2-VariableFont_wght.ttf")
-	elif ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
+	if ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
 		r_font = load("res://assets/fonts/LilitaOne-Regular.ttf")
+	elif ResourceLoader.exists("res://assets/fonts/Baloo2-VariableFont_wght.ttf"):
+		r_font = load("res://assets/fonts/Baloo2-VariableFont_wght.ttf")
 
 	if r_font:
 		for lbl in find_children("*", "Label", true, false):

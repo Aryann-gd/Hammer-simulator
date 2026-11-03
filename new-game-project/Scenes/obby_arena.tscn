@@ -116,7 +116,7 @@ shape = SubResource("BoxShape3D_cp")
 [node name="Title" type="Label3D" parent="Stage1_Spawn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 billboard = 1
-text = "🚩 STAGE 1: STEPPING STONES"
+text = "STAGE 1: STEPPING STONES"
 font = ExtResource("4_lilita_font")
 font_size = 36
 outline_size = 10
@@ -216,7 +216,7 @@ shape = SubResource("BoxShape3D_cp")
 [node name="Title" type="Label3D" parent="Stage2_Beams"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 billboard = 1
-text = "🚩 STAGE 2: NARROW BALANCE PIPES"
+text = "STAGE 2: NARROW BALANCE PIPES"
 font = ExtResource("4_lilita_font")
 font_size = 36
 outline_size = 10
@@ -288,7 +288,7 @@ shape = SubResource("BoxShape3D_cp")
 [node name="Title" type="Label3D" parent="Stage3_Lasers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 billboard = 1
-text = "🚩 STAGE 3: LAVA LASERS"
+text = "STAGE 3: LAVA LASERS"
 font = ExtResource("4_lilita_font")
 font_size = 36
 outline_size = 10
@@ -357,7 +357,7 @@ shape = SubResource("BoxShape3D_cp")
 [node name="Title" type="Label3D" parent="Stage4_Trampoline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 billboard = 1
-text = "🚩 STAGE 4: SUPER TRAMPOLINE LAUNCH!"
+text = "STAGE 4: SUPER TRAMPOLINE LAUNCH!"
 font = ExtResource("4_lilita_font")
 font_size = 36
 outline_size = 10
@@ -387,7 +387,7 @@ size = Vector3(10, 1.5, 10)
 [node name="Title" type="Label3D" parent="Summit"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
 billboard = 1
-text = "🏆 GOLDEN SUMMIT 🏆
+text = "GOLDEN SUMMIT
 Touch Trophy to Claim +5,000 Coins & +1 Win!"
 font = ExtResource("4_lilita_font")
 font_size = 40

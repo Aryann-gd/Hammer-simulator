@@ -35,7 +35,7 @@ no_depth_test = false
 visibility_range_end = 22.0
 visibility_range_end_margin = 4.0
 visibility_range_fade_mode = 1
-text = "🪨 1x Training Rock
+text = "1x Training Rock
 (+3 Str/s)"
 font_size = 36
 outline_size = 10

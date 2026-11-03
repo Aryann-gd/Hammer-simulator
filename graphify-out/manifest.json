@@ -376,5 +376,23 @@
     "seen": 1793680629.6555772,
     "ast_hash": "2398d4edb617c3df4a42e80fcda0373c",
     "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_crown.png": {
+    "mtime": 1793681253.467863,
+    "seen": 1793682411.328567,
+    "ast_hash": "370492f47017cab85441c3f3ed888f3a",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_door.png": {
+    "mtime": 1793681253.4788566,
+    "seen": 1793682411.328567,
+    "ast_hash": "17cd42324ac7ffcb6982e5535f613358",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/ui/icon_runner.png": {
+    "mtime": 1793681253.4818578,
+    "seen": 1793682411.328567,
+    "ast_hash": "2c594a0033e01ef5e4158a7e019ebf9a",
+    "semantic_hash": ""
   }
 }

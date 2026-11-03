@@ -61,7 +61,9 @@ func _update_label() -> void:
 	if label:
 		if "roblox_font" in GlobalScript and GlobalScript.roblox_font:
 			label.font = GlobalScript.roblox_font
-		label.text = "🏆 WIN ZONE #%d 🏆\n+%d Win%s & +%s Coins\nStep to Claim & Return" % [
+		elif ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
+			label.font = load("res://assets/fonts/LilitaOne-Regular.ttf")
+		label.text = "WIN ZONE #%d\n+%d Win%s & +%s Coins\nStep to Claim & Return" % [
 			tier_index + 1,
 			wins_reward,
 			"s" if wins_reward > 1 else "",
@@ -97,7 +99,7 @@ func _collect_win(player: Node) -> void:
 	GlobalScript.add_coins(win_coins_reward)
 
 	# Floating celebratory announcement
-	var win_txt = "🏆 +%d WIN%s! (+%s Coins) 🏆" % [
+	var win_txt = "+%d WIN%s! (+%s Coins)" % [
 		wins_reward,
 		"S" if wins_reward > 1 else "",
 		_format_number(win_coins_reward)
@@ -108,9 +110,7 @@ func _collect_win(player: Node) -> void:
 		Color(1.0, 0.88, 0.1)
 	)
 
-	# Particle burst
-	if particles:
-		particles.emitting = true
+	# Particle effects disabled from trophies per user request
 
 	# Short pause so player feels the victory chime, then teleport & reset walls
 	await get_tree().create_timer(0.45).timeout

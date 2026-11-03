@@ -280,7 +280,7 @@ func break_wall() -> void:
 		if not player:
 			player = get_tree().root.find_child("character", true, false)
 		if player:
-			GlobalScript.request_floating_text("🎉 ALL WALLS BROKEN! Claim Final Win Zone! 🏆", player.global_position + Vector3(0, 2.8, 0), Color(1.0, 0.85, 0.1))
+			GlobalScript.request_floating_text("ALL WALLS BROKEN! Claim Final Win Zone!", player.global_position + Vector3(0, 2.8, 0), Color(1.0, 0.85, 0.1))
 
 	# Shrink visual mesh smoothly without shrinking the particle debris
 	if mesh_instance:

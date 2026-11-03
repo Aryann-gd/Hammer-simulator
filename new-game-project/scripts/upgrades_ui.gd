@@ -38,10 +38,10 @@ func _ready() -> void:
 	if buy_speed_btn:
 		buy_speed_btn.pressed.connect(_on_buy_speed)
 
-	if ResourceLoader.exists("res://assets/fonts/Baloo2-VariableFont_wght.ttf"):
-		ui_font = load("res://assets/fonts/Baloo2-VariableFont_wght.ttf")
-	elif ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
+	if ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
 		ui_font = load("res://assets/fonts/LilitaOne-Regular.ttf")
+	elif ResourceLoader.exists("res://assets/fonts/Baloo2-VariableFont_wght.ttf"):
+		ui_font = load("res://assets/fonts/Baloo2-VariableFont_wght.ttf")
 
 	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
 		GlobalScript.coins_changed.connect(func(_val): if visible: refresh_ui())
@@ -79,7 +79,7 @@ func refresh_ui() -> void:
 		coins_label.text = "$%s" % _format_number(GlobalScript.coins)
 
 	if current_stats_label:
-		current_stats_label.text = "Strength: ⚡ %s   |   Speed: 👟 %.1f" % [
+		current_stats_label.text = "Strength: %s   |   Speed: %.1f" % [
 			_format_number(GlobalScript.strength),
 			GlobalScript.get_walk_speed()
 		]
@@ -92,7 +92,7 @@ func refresh_ui() -> void:
 		buy_1_btn.texture_normal = btn_green_norm if can_afford_1 else btn_disabled
 		buy_1_btn.texture_pressed = btn_green_press if can_afford_1 else btn_disabled
 	if buy_1_label:
-		buy_1_label.text = "💰 %s" % _format_number(cost_1)
+		buy_1_label.text = "$ %s" % _format_number(cost_1)
 
 	# +3 Button
 	var cost_3 = GlobalScript.get_strength_upgrade_cost(3)
@@ -102,7 +102,7 @@ func refresh_ui() -> void:
 		buy_3_btn.texture_normal = btn_green_norm if can_afford_3 else btn_disabled
 		buy_3_btn.texture_pressed = btn_green_press if can_afford_3 else btn_disabled
 	if buy_3_label:
-		buy_3_label.text = "💰 %s" % _format_number(cost_3)
+		buy_3_label.text = "$ %s" % _format_number(cost_3)
 
 	# Speed Button
 	var cost_spd = GlobalScript.get_speed_upgrade_cost()
@@ -112,7 +112,7 @@ func refresh_ui() -> void:
 		buy_speed_btn.texture_normal = btn_green_norm if can_afford_spd else btn_disabled
 		buy_speed_btn.texture_pressed = btn_green_press if can_afford_spd else btn_disabled
 	if buy_speed_label:
-		buy_speed_label.text = "💰 %s" % _format_number(cost_spd)
+		buy_speed_label.text = "$ %s" % _format_number(cost_spd)
 
 
 func _on_buy_plus_1() -> void:

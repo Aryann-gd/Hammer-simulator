@@ -37,10 +37,10 @@ func _ready() -> void:
 	if close_btn:
 		close_btn.pressed.connect(close_shop)
 
-	if ResourceLoader.exists("res://assets/fonts/Baloo2-VariableFont_wght.ttf"):
-		ui_font = load("res://assets/fonts/Baloo2-VariableFont_wght.ttf")
-	elif ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
+	if ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
 		ui_font = load("res://assets/fonts/LilitaOne-Regular.ttf")
+	elif ResourceLoader.exists("res://assets/fonts/Baloo2-VariableFont_wght.ttf"):
+		ui_font = load("res://assets/fonts/Baloo2-VariableFont_wght.ttf")
 
 	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
 		GlobalScript.coins_changed.connect(_on_coins_changed)
@@ -249,7 +249,7 @@ func _create_shop_card(tier: int, item_name: String, rarity: String, mult: int, 
 		else:
 			btn.texture_normal = btn_disabled
 			btn.disabled = true
-		btn_lbl.text = "💰 %s" % _format_number(cost)
+		btn_lbl.text = "$ %s" % _format_number(cost)
 		btn.pressed.connect(func(): _buy_hammer(tier))
 
 	hbox.add_child(btn)

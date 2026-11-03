@@ -53,6 +53,8 @@ func _setup_visuals() -> void:
 	nametag.outline_size = 8
 	nametag.outline_modulate = Color(0, 0, 0, 1)
 	nametag.modulate = Color(1.0, 0.9, 0.3)
+	if ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
+		nametag.font = load("res://assets/fonts/LilitaOne-Regular.ttf")
 	add_child(nametag)
 
 	# Tint skin material

@@ -39,7 +39,7 @@ visibility_range_end_margin = 3.0
 visibility_range_fade_mode = 1
 billboard = 1
 outline_modulate = Color(0, 0, 0, 0.95)
-text = "🛒 UPGRADE SHOP
+text = "UPGRADE SHOP
 Press [E] to Open"
 font = ExtResource("4_esnow")
 font_size = 40

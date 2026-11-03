@@ -269,21 +269,24 @@ func _setup_gamemode_panel() -> void:
 	var modes_data = [
 		{
 			"id": NetworkManager.GameMode.WALL_BREAKER,
-			"title": "🔨 WALL BREAKER (CLASSIC)",
+			"title": "WALL BREAKER (CLASSIC)",
+			"icon": "res://assets/ui/icon_hammer.png",
 			"badge": "CLASSIC SIMULATOR",
 			"badge_color": Color("#4ADE80"),
 			"desc": "Smash through 6 progressive wall barrier zones, train strength on rocks & treadmills, unlock hammers, fight the periodic Titan Boss Wall event, and claim trophies!"
 		},
 		{
 			"id": NetworkManager.GameMode.KING_OF_THE_HILL,
-			"title": "👑 KING OF THE HILL",
+			"title": "KING OF THE HILL",
+			"icon": "res://assets/ui/icon_crown.png",
 			"badge": "PVP SUMO (AI BOTS)",
 			"badge_color": Color("#38BDF8"),
 			"desc": "Wield your Baseball Bat and hold the glowing central hill! Knock rival bots off into the void to score 50 points and win!"
 		},
 		{
 			"id": NetworkManager.GameMode.OBBY,
-			"title": "🏃 PARKOUR OBBY",
+			"title": "PARKOUR OBBY",
+			"icon": "res://assets/ui/icon_runner.png",
 			"badge": "OBSTACLE COURSE",
 			"badge_color": Color("#C084FC"),
 			"desc": "Leap across floating platforms, navigate narrow beams, dodge laser hazards, and launch on super trampolines to reach the Golden Summit!"
@@ -317,8 +320,19 @@ func _create_gamemode_card(data: Dictionary) -> PanelContainer:
 	var card_vbox = VBoxContainer.new()
 	card_vbox.add_theme_constant_override("separation", 6)
 
-	# Top row: Title + Badge
+	# Top row: Icon + Title + Badge
 	var top_row = HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 8)
+
+	if data.has("icon") and ResourceLoader.exists(data["icon"]):
+		var icon_rect = TextureRect.new()
+		icon_rect.texture = load(data["icon"])
+		icon_rect.custom_minimum_size = Vector2(24, 24)
+		icon_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		top_row.add_child(icon_rect)
+
 	var title_lbl = Label.new()
 	title_lbl.text = data["title"]
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -382,7 +396,7 @@ func _setup_waiting_gamemode_indicator() -> void:
 	waiting_gamemode_label = Label.new()
 	var cur_mode = NetworkManager.current_gamemode if (Engine.has_singleton("NetworkManager") or get_node_or_null("/root/NetworkManager")) else 0
 	var mode_name = NetworkManager.GAMEMODE_NAMES.get(cur_mode, "Wall Breaker (Classic)")
-	waiting_gamemode_label.text = "🎮 GAMEMODE: %s" % mode_name
+	waiting_gamemode_label.text = "GAMEMODE: %s" % mode_name
 	waiting_gamemode_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	waiting_gamemode_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2, 1.0))
 	waiting_gamemode_label.add_theme_font_size_override("font_size", 16)
@@ -454,7 +468,7 @@ func _on_gamemode_back_pressed() -> void:
 func _update_waiting_gamemode_display(mode: int) -> void:
 	if waiting_gamemode_label:
 		var mode_name = NetworkManager.GAMEMODE_NAMES.get(mode, "Wall Breaker (Classic)")
-		waiting_gamemode_label.text = "🎮 GAMEMODE: %s" % mode_name
+		waiting_gamemode_label.text = "GAMEMODE: %s" % mode_name
 
 
 func _on_gamemode_changed(mode: int) -> void:

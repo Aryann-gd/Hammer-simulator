@@ -51,6 +51,10 @@ camReset={
 ]
 }
 
+[gui]
+
+theme/custom_font="res://assets/fonts/LilitaOne-Regular.ttf"
+
 [input_devices]
 
 pointing/android/enable_pan_and_scale_gestures=true

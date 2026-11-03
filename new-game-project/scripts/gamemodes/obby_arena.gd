@@ -119,7 +119,7 @@ func _on_checkpoint_entered(player: Node, stage_idx: int, cp_node: Node3D) -> vo
 
 	var gs = get_node_or_null("/root/GlobalScript")
 	if gs:
-		gs.request_floating_text("🚩 Checkpoint %d Reached!" % (stage_idx + 1), cp_node.global_position + Vector3(0, 2, 0), Color("#00E676"))
+		gs.request_floating_text("Checkpoint %d Reached!" % (stage_idx + 1), cp_node.global_position + Vector3(0, 2, 0), Color("#00E676"))
 
 
 func respawn_at_checkpoint(player: CharacterBody3D) -> void:
@@ -165,7 +165,7 @@ func _hook_trampolines() -> void:
 					body.velocity = Vector3(0, 19.5, -28.0)
 					var gs = get_node_or_null("/root/GlobalScript")
 					if gs:
-						gs.request_floating_text("🚀 BOING!", tramp.global_position + Vector3(0, 1.5, 0), Color(1.0, 0.9, 0.2))
+						gs.request_floating_text("BOING!", tramp.global_position + Vector3(0, 1.5, 0), Color(1.0, 0.9, 0.2))
 			)
 
 
@@ -187,7 +187,7 @@ func _on_summit_claimed(player: Node) -> void:
 	if gs:
 		gs.add_coins(5000)
 		gs.add_win(1)
-		gs.request_floating_text("🏆 OBBY COMPLETED! +5,000 Coins & +1 Win! 🏆", Vector3(0, 11, -130), Color(1.0, 0.88, 0.15))
+		gs.request_floating_text("OBBY COMPLETED! +5,000 Coins & +1 Win!", Vector3(0, 11, -130), Color(1.0, 0.88, 0.15))
 
 	# Return player to Stage 1 spawn after 1.5 seconds
 	get_tree().create_timer(1.5).timeout.connect(func():

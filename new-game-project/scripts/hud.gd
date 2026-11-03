@@ -251,7 +251,7 @@ func _on_treadmill_status_changed(active: bool, rate: int) -> void:
 		var gs = get_node_or_null("/root/GlobalScript")
 		var mult = gs.get_rebirth_multiplier() if gs else 1.0
 		var gain = int(rate * mult)
-		treadmill_label.text = "🏃 Treadmill Active: +%d Coins/s" % gain
+		treadmill_label.text = "Treadmill Active: +%d Coins/s" % gain
 
 
 func _update_rebirth_badge() -> void:
@@ -295,10 +295,10 @@ func _on_return_lobby_pressed() -> void:
 func _load_roblox_font() -> Font:
 	if roblox_font:
 		return roblox_font
-	if ResourceLoader.exists("res://assets/fonts/Baloo2-VariableFont_wght.ttf"):
-		roblox_font = load("res://assets/fonts/Baloo2-VariableFont_wght.ttf")
-	elif ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
+	if ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
 		roblox_font = load("res://assets/fonts/LilitaOne-Regular.ttf")
+	elif ResourceLoader.exists("res://assets/fonts/Baloo2-VariableFont_wght.ttf"):
+		roblox_font = load("res://assets/fonts/Baloo2-VariableFont_wght.ttf")
 	return roblox_font
 
 
@@ -357,7 +357,10 @@ func _setup_top_left_leave_button() -> void:
 
 	leave_game_btn = Button.new()
 	leave_game_btn.name = "LeaveGameBtn"
-	leave_game_btn.text = "🚪 LEAVE"
+	leave_game_btn.text = " LEAVE"
+	if ResourceLoader.exists("res://assets/ui/icon_door.png"):
+		leave_game_btn.icon = load("res://assets/ui/icon_door.png")
+		leave_game_btn.expand_icon = true
 	leave_game_btn.custom_minimum_size = Vector2(96, 36)
 	leave_game_btn.focus_mode = Control.FOCUS_NONE
 	leave_game_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -457,8 +460,16 @@ func _setup_leaderboard() -> void:
 	var header_bar = HBoxContainer.new()
 	header_bar.add_theme_constant_override("separation", 6)
 
+	if ResourceLoader.exists("res://assets/ui/icon_trophy.png"):
+		var tr_icon = TextureRect.new()
+		tr_icon.texture = load("res://assets/ui/icon_trophy.png")
+		tr_icon.custom_minimum_size = Vector2(18, 18)
+		tr_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		header_bar.add_child(tr_icon)
+
 	var title_lbl = Label.new()
-	title_lbl.text = "🏆 LEADERBOARD"
+	title_lbl.text = "LEADERBOARD"
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.84, 0.25, 1.0))
 	title_lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
@@ -612,11 +623,21 @@ func refresh_leaderboard() -> void:
 		swatch.color = pinfo["color"]
 		row.add_child(swatch)
 
+		# Crown icon for host
+		if pinfo["is_host"] and ResourceLoader.exists("res://assets/ui/icon_crown.png"):
+			var cr_icon = TextureRect.new()
+			cr_icon.texture = load("res://assets/ui/icon_crown.png")
+			cr_icon.custom_minimum_size = Vector2(14, 14)
+			cr_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			cr_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			cr_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			row.add_child(cr_icon)
+
 		# Name label
 		var name_lbl = Label.new()
 		var disp_name = pinfo["name"]
-		if pinfo["is_host"]:
-			disp_name = "👑 " + disp_name
+		if pinfo["is_host"] and not ResourceLoader.exists("res://assets/ui/icon_crown.png"):
+			disp_name = "[HOST] " + disp_name
 		if is_local:
 			disp_name += " (You)"
 		name_lbl.text = disp_name
@@ -802,7 +823,7 @@ func _setup_modals_and_toast() -> void:
 	h_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
 
 	var h_title = Label.new()
-	h_title.text = "⚠️ HOST LEFT THE GAME"
+	h_title.text = "HOST LEFT THE GAME"
 	h_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h_title.add_theme_color_override("font_color", Color(1.0, 0.80, 0.20, 1.0))
 	h_title.add_theme_font_size_override("font_size", 22)
@@ -862,7 +883,7 @@ func _setup_modals_and_toast() -> void:
 	toast_banner.add_theme_stylebox_override("panel", toast_box)
 
 	toast_label = Label.new()
-	toast_label.text = "👋 Player has left the game"
+	toast_label.text = "Player has left the game"
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	toast_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
@@ -956,7 +977,7 @@ func _on_lobby_updated(_players: Dictionary) -> void:
 
 
 func _on_player_left_announced(p_name: String) -> void:
-	show_toast("👋 %s has left the game" % p_name)
+	show_toast("%s has left the game" % p_name)
 	refresh_leaderboard()
 
 

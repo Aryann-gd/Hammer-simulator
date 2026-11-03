@@ -341,7 +341,7 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 15
-text = "🏃 Treadmill Active: +3 Strength/s"
+text = "Treadmill Active: +3 Strength/s"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -353,7 +353,7 @@ theme_override_constants/shadow_offset_y = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 15
-text = "🖱️ Left-Click: Slash Walls | [E] Shop | WASD: Move"
+text = "Left-Click: Slash Walls | [E] Shop | WASD: Move"
 horizontal_alignment = 1
 vertical_alignment = 1
 

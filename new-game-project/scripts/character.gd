@@ -170,7 +170,7 @@ func _ready() -> void:
 func equip_weapon(weapon_type: String) -> void:
 	equipped_weapon = weapon_type
 	_update_equipped_visual()
-	var weapon_name = "Baseball Bat 🏏" if weapon_type == "bat" else "Hammer 🔨"
+	var weapon_name = "Baseball Bat" if weapon_type == "bat" else "Hammer"
 	var gs = get_node_or_null("/root/GlobalScript")
 	if gs and gs.has_method("request_floating_text"):
 		gs.request_floating_text("Equipped: %s" % weapon_name, global_position + Vector3(0, 2.2, 0), Color(1.0, 0.9, 0.3))
@@ -457,7 +457,7 @@ func perform_slash_impact() -> void:
 		var base_dmg = gs.get_slash_damage() if (gs and gs.has_method("get_slash_damage")) else 25
 		var dmg = max(25, base_dmg)
 		var hit_pos = target_player.global_position + Vector3(0, 1.2, 0)
-		var txt = "CRACK! 🏏 -%d HP" % dmg if equipped_weapon == "bat" else "SMASH! 🔨 -%d HP" % dmg
+		var txt = "CRACK! -%d HP" % dmg if equipped_weapon == "bat" else "SMASH! -%d HP" % dmg
 		if gs and gs.has_method("request_floating_text"):
 			gs.request_floating_text(txt, hit_pos, Color(1.0, 0.25, 0.25))
 		if target_player.has_method("take_damage"):
@@ -470,9 +470,16 @@ func perform_slash_impact() -> void:
 
 	# 2. Wall break check
 	var target_wall = find_wall_in_front()
-	if target_wall and target_wall.has_method("take_damage"):
+	if target_wall:
 		var dmg = gs.get_slash_damage() if (gs and gs.has_method("get_slash_damage")) else 25
-		target_wall.take_damage(dmg)
+		var my_name = player_display_name
+		var my_id = multiplayer.get_unique_id() if multiplayer.has_multiplayer_peer() else 1
+		if target_wall.has_meta("boss_event"):
+			var boss = target_wall.get_meta("boss_event")
+			if boss and boss.has_method("take_damage"):
+				boss.take_damage(dmg, my_name, my_id)
+		elif target_wall.has_method("take_damage"):
+			target_wall.take_damage(dmg)
 
 
 ## Finds other players/targets within reach in front of this player

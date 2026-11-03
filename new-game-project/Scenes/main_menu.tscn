@@ -323,7 +323,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("6_roblox_font")
 theme_override_font_sizes/font_size = 26
-text = "🌐 MULTIPLAYER"
+text = "MULTIPLAYER"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -444,7 +444,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("6_roblox_font")
 theme_override_font_sizes/font_size = 22
-text = "👑 CREATE ROOM (HOST)"
+text = "CREATE ROOM (HOST)"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -518,7 +518,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("6_roblox_font")
 theme_override_font_sizes/font_size = 22
-text = "🔗 CONNECT & JOIN"
+text = "CONNECT & JOIN"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -582,7 +582,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("6_roblox_font")
 theme_override_font_sizes/font_size = 18
-text = "✕ LEAVE"
+text = "LEAVE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -636,7 +636,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("6_roblox_font")
 theme_override_font_sizes/font_size = 24
-text = "🚀 START GAME"
+text = "START GAME"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -649,7 +649,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("6_roblox_font")
 theme_override_font_sizes/font_size = 20
-text = "⏳ Waiting for host to start the game..."
+text = "Waiting for host to start the game..."
 horizontal_alignment = 1
 vertical_alignment = 1
 

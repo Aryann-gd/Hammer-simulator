@@ -204,7 +204,7 @@ func respawn_player(_reason: String = "") -> void:
 
 	var gs = get_node_or_null("/root/GlobalScript")
 	if gs and gs.has_method("request_floating_text"):
-		gs.request_floating_text("✨ Respawned! ✨", safe_pos + Vector3(0, 2.2, 0), Color(0.4, 0.9, 1.0))
+		gs.request_floating_text("Respawned!", safe_pos + Vector3(0, 2.2, 0), Color(0.4, 0.9, 1.0))
 
 	emit_signal("recovered")
 

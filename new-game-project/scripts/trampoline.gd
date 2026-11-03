@@ -18,4 +18,5 @@ func _on_body_entered(body: Node) -> void:
 		body.velocity.y = bounce_velocity
 		var gs = get_node_or_null("/root/GlobalScript")
 		if gs and gs.has_method("request_floating_text"):
-			gs.request_floating_text("🚀 BOING!", global_position + Vector3(0, 2.0, 0), Color(1.0, 0.9, 0.2))
+			gs.request_floating_text("BOING!", global_position + Vector3(0, 2.0, 0), Color(1.0, 0.9, 0.2))
+

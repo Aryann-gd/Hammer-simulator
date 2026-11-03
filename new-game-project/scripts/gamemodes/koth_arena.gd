@@ -156,14 +156,14 @@ func _tick_hill_score() -> void:
 		comp_name = NetworkManager.player_name
 
 	if hill_status_label:
-		hill_status_label.text = "👑 %s is King! (%d / %d Points)" % [comp_name, score, TARGET_WIN_POINTS]
+		hill_status_label.text = "%s is King! (%d / %d Points)" % [comp_name, score, TARGET_WIN_POINTS]
 		hill_status_label.modulate = Color(1.0, 0.88, 0.15)
 
 	# Award cash rewards if local player
 	var gs = get_node_or_null("/root/GlobalScript")
 	if occupant.is_in_group("player") and gs:
 		gs.add_coins(20)
-		gs.request_floating_text("+1 👑 ($20)", occupant.global_position + Vector3(0, 2.8, 0), Color(1.0, 0.85, 0.1))
+		gs.request_floating_text("+1 Point ($20)", occupant.global_position + Vector3(0, 2.8, 0), Color(1.0, 0.85, 0.1))
 
 	# Check Round Win
 	if score >= TARGET_WIN_POINTS:
@@ -173,7 +173,7 @@ func _tick_hill_score() -> void:
 func _on_round_won(winner: Node, comp_name: String) -> void:
 	var gs = get_node_or_null("/root/GlobalScript")
 	if gs:
-		var win_banner = "🏆 %s WON KING OF THE HILL! (+3,000 Coins) 🏆" % comp_name
+		var win_banner = "%s WON KING OF THE HILL! (+3,000 Coins)" % comp_name
 		gs.request_floating_text(win_banner, Vector3(0, 5, 0), Color(1.0, 0.85, 0.1))
 		if winner.is_in_group("player"):
 			gs.add_coins(3000)

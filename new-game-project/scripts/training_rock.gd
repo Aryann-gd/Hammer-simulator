@@ -171,10 +171,10 @@ func _update_visuals() -> void:
 		elif multiplier_tier >= 3:
 			tier_name = "Granite Training Rock"
 
-		label.text = "🪨 %s\n(+%d Coins/s)" % [tier_name, multiplier_tier]
+		label.text = "%s\n(+%d Coins/s)" % [tier_name, multiplier_tier]
 		label.modulate = rock_color
 	else:
-		label.text = "🔒 Locked\n(Requires %d Rebirths)" % rebirth_requirement
+		label.text = "LOCKED\n(Requires %d Rebirths)" % rebirth_requirement
 		label.modulate = Color(1.0, 0.4, 0.4)
 
 

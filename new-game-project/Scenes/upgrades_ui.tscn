@@ -283,7 +283,7 @@ theme_override_constants/shadow_offset_y = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 16
-text = "💰 10"
+text = "$ 10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -380,7 +380,7 @@ theme_override_constants/shadow_offset_y = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 16
-text = "💰 25"
+text = "$ 25"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -477,7 +477,7 @@ theme_override_constants/shadow_offset_y = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 16
-text = "💰 15"
+text = "$ 15"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -503,4 +503,4 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 15
-text = "Strength: ⚡ 0   |   Speed: 👟 4.5"
+text = "Strength: 0   |   Speed: 4.5"

@@ -1,20 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/win_zone.gd" id="1_win_script"]
+[ext_resource type="FontFile" uid="uid://b4u5vdhu3lbkr" path="res://assets/fonts/LilitaOne-Regular.ttf" id="2_lilita_font"]
 [ext_resource type="PackedScene" path="res://assets/models/trophy.glb" id="3_trophy_mesh"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_win_trigger"]
 size = Vector3(2.5, 3.5, 3)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sparkle"]
-albedo_color = Color(1, 0.9, 0.3, 1)
-emission_enabled = true
-emission = Color(1, 0.9, 0.3, 1)
-emission_energy_multiplier = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_sparkle"]
-material = SubResource("StandardMaterial3D_sparkle")
-size = Vector3(0.12, 0.12, 0.12)
 
 [node name="WinZone" type="Node3D"]
 script = ExtResource("1_win_script")
@@ -38,25 +29,10 @@ no_depth_test = false
 visibility_range_end = 24.0
 visibility_range_end_margin = 4.0
 visibility_range_fade_mode = 1
-text = "🏆 WIN TROPHY 🏆
+font = ExtResource("2_lilita_font")
+text = "WIN TROPHY
 +1 Win & +5,000 Coins!
 Touch to Claim & Teleport"
 font_size = 40
 outline_size = 12
 outline_modulate = Color(0, 0, 0, 0.95)
-
-[node name="CPUParticles3D" type="CPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-amount = 20
-lifetime = 1.2
-mesh = SubResource("BoxMesh_sparkle")
-emission_shape = 3
-emission_box_extents = Vector3(1.2, 0.2, 1.2)
-direction = Vector3(0, 1, 0)
-spread = 20.0
-initial_velocity_min = 2.0
-initial_velocity_max = 4.0
-angular_velocity_min = -90.0
-angular_velocity_max = 90.0
-
-

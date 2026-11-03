@@ -90,7 +90,7 @@ func _handle_player_crossed(player_node: Node, transition_type: String) -> void:
 	if is_instance_valid(player_node) and player_node is Node3D:
 		if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
 			GlobalScript.request_floating_text(
-				"🔄 Walls Reset!",
+				"Walls Reset!",
 				(player_node as Node3D).global_position + Vector3(0, 2.5, 0),
 				Color(0.35, 0.85, 1.0)
 			)

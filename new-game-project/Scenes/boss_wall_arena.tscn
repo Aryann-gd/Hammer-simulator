@@ -128,7 +128,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
 [node name="TitleLabel" type="Label3D" parent="BossWall/HealthBar"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 billboard = 1
-text = "👹 TITAN WORLD BOSS WALL 👹"
+text = "TITAN WORLD BOSS WALL"
 font = ExtResource("8_lilita_font")
 font_size = 46
 outline_size = 14

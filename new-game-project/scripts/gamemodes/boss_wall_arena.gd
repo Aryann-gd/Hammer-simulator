@@ -171,8 +171,8 @@ func defeat_boss_wall() -> void:
 	var gs = get_node_or_null("/root/GlobalScript")
 	if gs:
 		gs.add_coins(2500)
-		gs.add_strength(1000)
-		var win_txt = "🎉 TITAN BOSS DEFEATED! +2,500 Coins & +1,000 Strength! 🎉"
+		gs.add_strength(50)
+		var win_txt = "TITAN BOSS DEFEATED! +2,500 Coins & +50 Strength!"
 		gs.request_floating_text(win_txt, $BossWall.global_position + Vector3(0, 4, 0), Color(1.0, 0.88, 0.1))
 
 	# Start 10-second respawn timer
@@ -197,5 +197,5 @@ func respawn_boss_wall() -> void:
 
 	var gs = get_node_or_null("/root/GlobalScript")
 	if gs:
-		gs.request_floating_text("👹 TITAN WORLD BOSS HAS RISEN! 👹", $BossWall.global_position + Vector3(0, 4, 0), Color(1.0, 0.4, 0.1))
+		gs.request_floating_text("TITAN WORLD BOSS HAS RISEN!", $BossWall.global_position + Vector3(0, 4, 0), Color(1.0, 0.4, 0.1))
 

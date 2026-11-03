@@ -291,7 +291,7 @@ script = ExtResource("20_boss_event_script")
 [node name="StatusLabel" type="Label3D" parent="BossWallEvent"]
 transform = Transform3D(1.429, 0, 0, 0, 1.429, 0, 0, 0, 1.429, 9.9865076e-08, 3, -2.284646)
 billboard = 1
-text = "⏳ Next Titan Boss Wall in 05:00"
+text = "Next Titan Boss Wall in 05:00"
 font = ExtResource("22_lilita_font")
 font_size = 38
 
@@ -312,7 +312,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
 [node name="TitleLabel" type="Label3D" parent="BossWallEvent/BossBody/HealthBar"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 billboard = 1
-text = "👹 TITAN WORLD BOSS WALL 👹"
+text = "TITAN WORLD BOSS WALL"
 font = ExtResource("22_lilita_font")
 font_size = 46
 outline_size = 14
@@ -320,7 +320,7 @@ outline_size = 14
 [node name="TimerLabel" type="Label3D" parent="BossWallEvent/BossBody/HealthBar"]
 transform = Transform3D(1.936, 0, 0, 0, 1.936, 0, 0, 0, 1.936, 0, 0.7, 0)
 billboard = 1
-text = "⏱️ 60s remaining!"
+text = "60s remaining!"
 font = ExtResource("22_lilita_font")
 font_size = 34
 outline_size = 10

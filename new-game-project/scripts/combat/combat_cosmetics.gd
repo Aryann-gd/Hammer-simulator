@@ -145,7 +145,7 @@ func _show_bonk_text(pos: Vector3) -> void:
 	var gs = get_node_or_null("/root/GlobalScript")
 	if gs and gs.has_method("request_floating_text"):
 		var bonk_pos = pos + Vector3(randf_range(-0.3, 0.3), 0.8, randf_range(-0.3, 0.3))
-		gs.request_floating_text("💥 BONK! 🏏", bonk_pos, Color(1.0, 0.85, 0.1))
+		gs.request_floating_text("BONK!", bonk_pos, Color(1.0, 0.85, 0.1))
 
 
 ## Bat trail activation disabled to prevent GPU shader compilation on swing start

@@ -112,7 +112,7 @@ omni_range = 10.0
 [node name="TitleLabel" type="Label3D" parent="Hill"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
 billboard = 1
-text = "👑 THE HILL 👑"
+text = "THE HILL"
 font = ExtResource("3_lilita_font")
 font_size = 46
 outline_size = 14
