@@ -1,0 +1,139 @@
+[gd_scene load_steps=13 format=3 uid="uid://kotharena001"]
+
+[ext_resource type="Script" path="res://scripts/gamemodes/koth_arena.gd" id="1_koth_script"]
+[ext_resource type="PackedScene" uid="uid://bwhd88p2y2xme" path="res://Scenes/hud.tscn" id="2_hud_scn"]
+[ext_resource type="FontFile" uid="uid://b4u5vdhu3lbkr" path="res://assets/fonts/LilitaOne-Regular.ttf" id="3_lilita_font"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_koth"]
+sky_top_color = Color(0.25, 0.55, 0.95, 1)
+sky_horizon_color = Color(0.70, 0.85, 0.98, 1)
+sky_curve = 0.14
+ground_bottom_color = Color(0.15, 0.18, 0.24, 1)
+ground_horizon_color = Color(0.60, 0.75, 0.90, 1)
+
+[sub_resource type="Sky" id="Sky_koth"]
+sky_material = SubResource("ProceduralSkyMaterial_koth")
+
+[sub_resource type="Environment" id="Environment_koth"]
+background_mode = 2
+sky = SubResource("Sky_koth")
+ambient_light_source = 3
+ambient_light_color = Color(0.85, 0.92, 1, 1)
+ambient_light_sky_contribution = 0.5
+ambient_light_energy = 0.65
+tonemap_mode = 2
+tonemap_exposure = 0.95
+glow_enabled = true
+glow_intensity = 0.25
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_platform"]
+albedo_color = Color(0.14, 0.17, 0.22, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_edge_glow"]
+albedo_color = Color(1, 0.82, 0.15, 1)
+emission_enabled = true
+emission = Color(1, 0.82, 0.15, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_platform"]
+height = 1.5
+radius = 18.0
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_hill"]
+height = 3.0
+radius = 4.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hill_ring"]
+transparency = 1
+albedo_color = Color(0.25, 0.85, 1, 0.45)
+emission_enabled = true
+emission = Color(0.25, 0.85, 1, 1)
+emission_energy_multiplier = 0.6
+
+[node name="KothArena" type="Node3D"]
+script = ExtResource("1_koth_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_koth")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, 0.612372, -0.612372, 0, 18, 0)
+light_color = Color(1, 0.97, 0.91, 1)
+light_energy = 0.85
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_blur = 1.2
+
+[node name="BattlePlatform" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
+
+[node name="PlatformMesh" type="CSGCylinder3D" parent="BattlePlatform"]
+material_override = SubResource("StandardMaterial3D_platform")
+use_collision = false
+radius = 18.0
+height = 1.5
+sides = 32
+
+[node name="EdgeGlowRing" type="CSGTorus3D" parent="BattlePlatform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+material_override = SubResource("StandardMaterial3D_edge_glow")
+inner_radius = 17.7
+outer_radius = 18.0
+sides = 32
+ring_sides = 6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BattlePlatform"]
+shape = SubResource("CylinderShape3D_platform")
+
+[node name="Hill" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+
+[node name="HillArea" type="Area3D" parent="Hill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hill/HillArea"]
+shape = SubResource("CylinderShape3D_hill")
+
+[node name="RingMesh" type="CSGCylinder3D" parent="Hill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+material_override = SubResource("StandardMaterial3D_hill_ring")
+use_collision = false
+radius = 4.0
+height = 0.2
+sides = 28
+
+[node name="BeaconLight" type="OmniLight3D" parent="Hill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+light_color = Color(0.3, 0.9, 1, 1)
+light_energy = 1.8
+omni_range = 10.0
+
+[node name="TitleLabel" type="Label3D" parent="Hill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+billboard = 1
+text = "👑 THE HILL 👑"
+font = ExtResource("3_lilita_font")
+font_size = 46
+outline_size = 14
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="StatusLabel" type="Label3D" parent="Hill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, 0)
+billboard = 1
+text = "Claim the Hill for Points!"
+font = ExtResource("3_lilita_font")
+font_size = 32
+outline_size = 10
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="PlayersContainer" type="Node3D" parent="."]
+
+[node name="BotsContainer" type="Node3D" parent="."]
+
+[node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("res://Scenes/character.tscn")
+spawn_path = NodePath("../PlayersContainer")
+
+[node name="HUD" parent="." instance=ExtResource("2_hud_scn")]
+

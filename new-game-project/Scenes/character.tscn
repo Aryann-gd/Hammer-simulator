@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://buoev61bocv0k" path="res://scripts/character.gd" id="1_char_script"]
 [ext_resource type="PackedScene" uid="uid://e3cyvdqbo65k" path="res://assets/models/roblox_character.glb" id="2_char_mesh"]
 [ext_resource type="Script" uid="uid://cg0k82hvvveq7" path="res://scripts/camPivot.gd" id="3_cam_pivot"]
-[ext_resource type="AudioStream" uid="uid://ch1lnedokis1v" path="res://assets/sounds/walking.wav" id="4_walk_snd"]
 [ext_resource type="Script" uid="uid://bu7irotwo42te" path="res://scripts/combat/hittable.gd" id="5_hittable"]
 [ext_resource type="Script" uid="uid://b72gj5revuxvu" path="res://scripts/combat/combat_fighter.gd" id="6_fighter"]
 [ext_resource type="Script" uid="uid://dqak44epb3w83" path="res://scripts/combat/combat_cosmetics.gd" id="7_cosmetics"]
@@ -53,9 +52,6 @@ transform = Transform3D(-1, 0, -1.50996e-07, 0, 1, 0, 1.50996e-07, 0, -1, 0, 1.2
 spring_length = 3.5
 
 [node name="Camera3D" type="Camera3D" parent="camera/springarm"]
-
-[node name="walk" type="AudioStreamPlayer3D" parent="."]
-stream = ExtResource("4_walk_snd")
 
 [node name="Hittable" type="Node" parent="." node_paths=PackedStringArray("target_body", "visual_pivot")]
 script = ExtResource("5_hittable")

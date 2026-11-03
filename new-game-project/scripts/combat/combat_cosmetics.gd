@@ -47,36 +47,11 @@ func _ready() -> void:
 
 
 func _setup_audio() -> void:
-	whoosh_player = AudioStreamPlayer3D.new()
-	whoosh_player.name = "WhooshSound"
-	var whoosh_stream = load("res://assets/sounds/swing.wav")
-	if ResourceLoader.exists("res://assets/sounds/swing_whoosh.wav"):
-		var custom_w = load("res://assets/sounds/swing_whoosh.wav")
-		if custom_w:
-			whoosh_stream = custom_w
-	whoosh_player.stream = whoosh_stream
-	whoosh_player.volume_db = 1.0
-	add_child(whoosh_player)
-
-	bonk_player = AudioStreamPlayer3D.new()
-	bonk_player.name = "BonkSound"
-	var bonk_stream = load("res://assets/sounds/hit.wav")
-	if ResourceLoader.exists("res://assets/sounds/hit_bonk.wav"):
-		var custom_b = load("res://assets/sounds/hit_bonk.wav")
-		if custom_b:
-			bonk_stream = custom_b
-	bonk_player.stream = bonk_stream
-	bonk_player.volume_db = 3.0
-	add_child(bonk_player)
+	pass
 
 
 func _on_swing_started(_anim_name: String) -> void:
-	# 1. Play whoosh sound with 0.9 - 1.1 pitch variation
-	if whoosh_player and whoosh_player.stream:
-		whoosh_player.pitch_scale = randf_range(0.9, 1.1)
-		whoosh_player.play()
-
-	# 2. Bat trail visual: enable bat trail during strike frames (0.15s - 0.35s)
+	# Bat trail visual: enable bat trail during strike frames (0.15s - 0.35s)
 	_activate_bat_trail(0.25)
 
 
@@ -84,19 +59,13 @@ func _on_swing_hit(target: Node, hit_position: Vector3) -> void:
 	# 1. Hit-stop: 0.06s micro-freeze
 	_trigger_hitstop(config.hitstop_duration)
 
-	# 2. Play BONK sound with 0.9 - 1.1 pitch variation
-	if bonk_player and bonk_player.stream:
-		bonk_player.global_position = hit_position
-		bonk_player.pitch_scale = randf_range(0.9, 1.1)
-		bonk_player.play()
-
-	# 3. Camera shake: 0.15s duration
+	# 2. Camera shake: 0.15s duration
 	_trigger_camera_shake(config.camera_shake_duration, config.camera_shake_intensity)
 
-	# 4. Star-burst VFX at contact point
+	# 3. Star-burst VFX at contact point
 	_spawn_starburst_vfx(hit_position)
 
-	# 5. Target white flash for 0.1s
+	# 4. Target white flash for 0.1s
 	_flash_target_white(target, config.hit_flash_duration)
 
 	# 6. Floating "BONK!" text

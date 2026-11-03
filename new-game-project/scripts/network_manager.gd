@@ -12,6 +12,30 @@ signal game_started()
 signal player_stats_updated(peer_id: int, strength: int, coins: int, rebirths: int)
 signal player_left_announced(player_name: String)
 signal host_left_game(message: String)
+signal gamemode_changed(mode: int)
+
+enum GameMode {
+	WALL_BREAKER,
+	WORLD_BOSS,
+	KING_OF_THE_HILL,
+	OBBY
+}
+
+const GAMEMODE_NAMES = {
+	GameMode.WALL_BREAKER: "Wall Breaker (Classic)",
+	GameMode.WORLD_BOSS: "World Boss Wall",
+	GameMode.KING_OF_THE_HILL: "King of the Hill",
+	GameMode.OBBY: "Parkour Obby"
+}
+
+const GAMEMODE_SCENES = {
+	GameMode.WALL_BREAKER: "res://Scenes/lobby.tscn",
+	GameMode.WORLD_BOSS: "res://Scenes/boss_wall_arena.tscn",
+	GameMode.KING_OF_THE_HILL: "res://Scenes/koth_arena.tscn",
+	GameMode.OBBY: "res://Scenes/obby_arena.tscn"
+}
+
+var current_gamemode: int = GameMode.WALL_BREAKER
 
 var player_name: String = "Robloxian"
 var player_skin_color: Color = Color(0.96, 0.80, 0.18, 1.0) # Classic Roblox yellow
@@ -61,10 +85,24 @@ func _get_local_stats() -> Dictionary:
 	}
 
 
-func start_singleplayer() -> void:
+func set_gamemode(mode: int) -> void:
+	current_gamemode = mode
+	gamemode_changed.emit(mode)
+	if is_multiplayer and is_host:
+		rpc_set_gamemode.rpc(mode)
+
+
+@rpc("authority", "call_local", "reliable")
+func rpc_set_gamemode(mode: int) -> void:
+	current_gamemode = mode
+	gamemode_changed.emit(mode)
+
+
+func start_singleplayer(mode: int = GameMode.WALL_BREAKER) -> void:
 	leave_lobby()
 	is_multiplayer = false
 	is_host = true
+	current_gamemode = mode
 	var stats = _get_local_stats()
 	players = {
 		1: {
@@ -76,7 +114,8 @@ func start_singleplayer() -> void:
 			"rebirths": stats["rebirths"]
 		}
 	}
-	get_tree().change_scene_to_file("res://Scenes/lobby.tscn")
+	var scene_path = GAMEMODE_SCENES.get(mode, "res://Scenes/lobby.tscn")
+	get_tree().change_scene_to_file(scene_path)
 
 
 func create_host_room(port: int = DEFAULT_PORT) -> Error:
@@ -134,7 +173,7 @@ func leave_lobby() -> void:
 func start_game_as_host() -> void:
 	if not is_host:
 		return
-	rpc_start_game.rpc()
+	rpc_start_game.rpc(current_gamemode)
 
 
 # ==========================================
@@ -288,18 +327,21 @@ func rpc_sync_players(synced_players: Dictionary) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func rpc_start_game() -> void:
+func rpc_start_game(mode: int = -1) -> void:
+	if mode >= 0:
+		current_gamemode = mode
 	game_started.emit()
-	get_tree().change_scene_to_file("res://Scenes/lobby.tscn")
+	var scene_path = GAMEMODE_SCENES.get(current_gamemode, "res://Scenes/lobby.tscn")
+	get_tree().change_scene_to_file(scene_path)
 
 
 # ==========================================
 # Network Signal Handlers
 # ==========================================
 
-func _on_peer_connected(_id: int) -> void:
-	# Host waits for incoming rpc_register_player
-	pass
+func _on_peer_connected(id: int) -> void:
+	if multiplayer.is_server():
+		rpc_set_gamemode.rpc_id(id, current_gamemode)
 
 
 func _on_peer_disconnected(id: int) -> void:

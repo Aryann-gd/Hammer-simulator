@@ -23,8 +23,6 @@ signal wall_damaged(wall_node: Node, dmg: int)
 @onready var hp_fill_mesh: MeshInstance3D = $HealthBarRoot/HPFillMesh
 @onready var hp_label: Label3D = $HealthBarRoot/HPLabel
 @onready var break_particles: CPUParticles3D = $BreakParticles
-@onready var hit_sound: AudioStreamPlayer3D = get_node_or_null("HitSound")
-@onready var break_sound: AudioStreamPlayer3D = get_node_or_null("BreakSound")
 
 var max_hp: int = 250
 var current_hp: int = 250
@@ -240,11 +238,6 @@ func take_damage(dmg: int) -> void:
 	_update_health_bar()
 	wall_damaged.emit(self, dmg)
 
-	# Play impact hit sound
-	if hit_sound:
-		hit_sound.pitch_scale = randf_range(0.92, 1.08)
-		hit_sound.play()
-
 	# Spawn floating damage number
 	_spawn_floating_text("-%d" % dmg, Color(1.0, 0.25, 0.25))
 
@@ -271,11 +264,6 @@ func break_wall() -> void:
 	# Emit particle explosion
 	if break_particles:
 		break_particles.emitting = true
-
-	# Play break sound effect
-	if break_sound:
-		break_sound.pitch_scale = randf_range(0.95, 1.05)
-		break_sound.play()
 
 	# Give rewards (Coins only). Player strength is only upgraded via money purchases in the Upgrades menu.
 	GlobalScript.add_coins(coin_reward)

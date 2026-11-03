@@ -27,7 +27,6 @@ extends Node3D
 @onready var area: Area3D = get_node_or_null("Area3D")
 @onready var trophy_model: Node3D = get_node_or_null("TrophyModel")
 @onready var label: Label3D = get_node_or_null("Label3D")
-@onready var win_sound: AudioStreamPlayer3D = get_node_or_null("WinSound")
 @onready var particles: CPUParticles3D = get_node_or_null("CPUParticles3D")
 
 var is_collecting: bool = false
@@ -93,10 +92,6 @@ func _on_body_entered(body: Node) -> void:
 
 
 func _collect_win(player: Node) -> void:
-	# Play win fanfare audio
-	if win_sound:
-		win_sound.play()
-
 	# Award stats
 	GlobalScript.add_win(wins_reward)
 	GlobalScript.add_coins(win_coins_reward)

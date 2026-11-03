@@ -1,7 +1,6 @@
 [gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/win_zone.gd" id="1_win_script"]
-[ext_resource type="AudioStream" path="res://assets/sounds/win.wav" id="2_win_snd"]
 [ext_resource type="PackedScene" path="res://assets/models/trophy.glb" id="3_trophy_mesh"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_win_trigger"]
@@ -60,6 +59,4 @@ initial_velocity_max = 4.0
 angular_velocity_min = -90.0
 angular_velocity_max = 90.0
 
-[node name="WinSound" type="AudioStreamPlayer3D" parent="."]
-stream = ExtResource("2_win_snd")
-volume_db = 4.0
+

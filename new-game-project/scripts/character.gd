@@ -4,11 +4,9 @@ extends CharacterBody3D
 ## Handles WASD movement relative to camera, smooth rotation, hammer swing animations,
 ## slash stamina/cooldown logic, forward wall detection, dynamic hammer visuals, and audio.
 
-@onready var walk_audio: AudioStreamPlayer3D = get_node_or_null("walk")
 @onready var camera_node: Node3D = get_node_or_null("camera")
 
 var animPlayer: AnimationPlayer = null
-var swing_sound: AudioStreamPlayer3D = null
 
 var SPEED: float = 4.5
 @export var ROTATION_SPEED: float = 8.0
@@ -92,14 +90,6 @@ func _ready() -> void:
 		_play_anim("bat_hold" if equipped_weapon == "bat" else "idle")
 		if not animPlayer.animation_finished.is_connected(_on_animation_finished):
 			animPlayer.animation_finished.connect(_on_animation_finished)
-
-	# Setup swing sound player
-	swing_sound = AudioStreamPlayer3D.new()
-	var swing_stream = load("res://assets/sounds/swing.wav")
-	if swing_stream:
-		swing_sound.stream = swing_stream
-		swing_sound.volume_db = 1.0
-		add_child(swing_sound)
 
 	# Locate HammerSocket (New modular system) or auto-create under Skeleton3D
 	hammer_socket = find_child("HammerSocket", true, false)
@@ -346,8 +336,6 @@ func _update_animations() -> void:
 			is_slashing = true
 			var anim_to_play = "bat_swing"
 			_play_anim(anim_to_play, false)
-			if swing_sound:
-				swing_sound.play()
 		_set_walking_sound(false)
 		return
 
@@ -377,12 +365,8 @@ func _update_animations() -> void:
 	_play_anim(base_loco)
 
 
-func _set_walking_sound(play_snd: bool) -> void:
-	if walk_audio:
-		if play_snd and not walk_audio.playing:
-			walk_audio.play()
-		elif not play_snd and walk_audio.playing:
-			walk_audio.stop()
+func _set_walking_sound(_play_snd: bool) -> void:
+	pass
 
 
 func _play_anim(anim_name: String, backwards: bool = false, custom_blend: float = 0.15) -> void:
@@ -451,11 +435,6 @@ func try_slash() -> void:
 	if animPlayer:
 		animPlayer.stop()
 		_play_anim(anim_to_play, false, 0.05)
-
-	# Dynamic pitch variation for snappy swing sound
-	if swing_sound:
-		swing_sound.pitch_scale = randf_range(1.08, 1.25) if equipped_weapon == "bat" else randf_range(0.9, 1.05)
-		swing_sound.play()
 
 	# Steal a Brainrot duel momentum: forward step/lunge on swing
 	var lunge_forward = -transform.basis.z.normalized()
@@ -573,8 +552,6 @@ func _on_animation_finished(anim_name: StringName) -> void:
 			is_slashing = true
 			var anim_to_play = "bat_swing"
 			_play_anim(anim_to_play, false)
-			if swing_sound:
-				swing_sound.play()
 
 
 # --- Training Rock & Treadmill Detection Signals ---
@@ -585,8 +562,6 @@ func start_training(rock: Node3D) -> void:
 		is_slashing = true
 		var anim_to_play = "bat_swing"
 		_play_anim(anim_to_play, false)
-		if swing_sound:
-			swing_sound.play()
 
 
 func stop_training(_rock: Node3D = null) -> void:

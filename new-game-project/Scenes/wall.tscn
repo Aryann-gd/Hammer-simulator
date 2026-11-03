@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dhwj7pd8cs134" path="res://scripts/wall.gd" id="1_wall_script"]
 [ext_resource type="FontFile" uid="uid://b4u5vdhu3lbkr" path="res://assets/fonts/LilitaOne-Regular.ttf" id="2_0dv0i"]
-[ext_resource type="AudioStream" uid="uid://cl1aqrpvu3w8v" path="res://assets/sounds/break.wav" id="2_break_snd"]
-[ext_resource type="AudioStream" uid="uid://dir5tqsdu4ixy" path="res://assets/sounds/hit.wav" id="3_hit_snd"]
+
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0xsiy"]
 albedo_color = Color(0.55, 0.35, 0.18, 1)
@@ -98,10 +97,4 @@ initial_velocity_max = 8.0
 angular_velocity_min = -180.0
 angular_velocity_max = 180.0
 
-[node name="HitSound" type="AudioStreamPlayer3D" parent="."]
-stream = ExtResource("3_hit_snd")
-volume_db = 2.0
 
-[node name="BreakSound" type="AudioStreamPlayer3D" parent="."]
-stream = ExtResource("2_break_snd")
-volume_db = 4.0
