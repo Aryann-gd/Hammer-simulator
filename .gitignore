@@ -11,3 +11,4 @@ builds/
 *.jks
 *.env
 !*.env.example
+itch_banner.jpg
