@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ce7fcsemfwkit"
 path.s3tc="res://.godot/imported/shop_planks_albedo.png-c4c081a80d2f8189d14d499e34652b7e.s3tc.ctex"
+path.etc2="res://.godot/imported/shop_planks_albedo.png-c4c081a80d2f8189d14d499e34652b7e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/shop_planks_albedo.png"
-dest_files=["res://.godot/imported/shop_planks_albedo.png-c4c081a80d2f8189d14d499e34652b7e.s3tc.ctex"]
+dest_files=["res://.godot/imported/shop_planks_albedo.png-c4c081a80d2f8189d14d499e34652b7e.s3tc.ctex", "res://.godot/imported/shop_planks_albedo.png-c4c081a80d2f8189d14d499e34652b7e.etc2.ctex"]
 
 [params]
 

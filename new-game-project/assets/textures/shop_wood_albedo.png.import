@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://l6daht583ufu"
 path.s3tc="res://.godot/imported/shop_wood_albedo.png-a563dfcd55a7a061c673357f72ec73b5.s3tc.ctex"
+path.etc2="res://.godot/imported/shop_wood_albedo.png-a563dfcd55a7a061c673357f72ec73b5.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/shop_wood_albedo.png"
-dest_files=["res://.godot/imported/shop_wood_albedo.png-a563dfcd55a7a061c673357f72ec73b5.s3tc.ctex"]
+dest_files=["res://.godot/imported/shop_wood_albedo.png-a563dfcd55a7a061c673357f72ec73b5.s3tc.ctex", "res://.godot/imported/shop_wood_albedo.png-a563dfcd55a7a061c673357f72ec73b5.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cql0dsp15i678"
 path.s3tc="res://.godot/imported/roblox_character_roblox_face_smirk_skin.png-db884e9d50951d383d0a5200f2db26bd.s3tc.ctex"
+path.etc2="res://.godot/imported/roblox_character_roblox_face_smirk_skin.png-db884e9d50951d383d0a5200f2db26bd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/roblox_character_roblox_face_smirk_skin.png"
-dest_files=["res://.godot/imported/roblox_character_roblox_face_smirk_skin.png-db884e9d50951d383d0a5200f2db26bd.s3tc.ctex"]
+dest_files=["res://.godot/imported/roblox_character_roblox_face_smirk_skin.png-db884e9d50951d383d0a5200f2db26bd.s3tc.ctex", "res://.godot/imported/roblox_character_roblox_face_smirk_skin.png-db884e9d50951d383d0a5200f2db26bd.etc2.ctex"]
 
 [params]
 
