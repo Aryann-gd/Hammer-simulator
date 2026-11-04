@@ -4,6 +4,10 @@ __pycache__/
 *.blend1
 builds/
 *.apk
+*.idsig
 *.exe
 *.x86_64
-
+*.keystore
+*.jks
+*.env
+!*.env.example

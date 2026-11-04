@@ -1,17 +1,17 @@
 # Graph Report - robloxcopy  (2026-11-04)
 
 ## Corpus Check
-- 7 files · ~361,303 words
+- 8 files · ~310,972 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 213 file(s) not represented in the graph (top: .import 88, .uid 34, .gd 34)
+- Unclassified: 213 file(s) not represented in the graph (top: .import 88, .uid 34, .gd 32)
 
 ## Summary
-- 93 nodes · 122 edges · 10 communities
+- 94 nodes · 122 edges · 11 communities (10 shown, 1 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `71819871`
+- Built from commit: `41ccff8d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -48,7 +48,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (10 total, 0 thin omitted)
+## Communities (11 total, 1 thin omitted)
 
 ### Community 0 - "generate_hill_model.py"
 Cohesion: 0.53
@@ -90,16 +90,19 @@ Nodes (5): CURRENT PROJECT STATE (from inspection), FILE STRUCTURE TO CREATE/MOD
 Cohesion: 0.40
 Nodes (5): 4.1 Leaderstats & Player Attributes, 4.2 Hammer Progression Tiers, 4.3 Rebirth System Formula, 4.4 DataStore & Cloud Persistence Architecture (Anti-Loss / Disconnect Safeguards), 4. Core Progression Systems & Economy
 
+## Knowledge Gaps
+- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `🔨 HAMMER SIMULATOR — ROBLOX MASTER DESIGN & ARCHITECTURE SPECIFICATION` connect `🔨 HAMMER SIMULATOR — ROBLOX MASTER DESIGN & ARCHITECTURE SPECIFICATION` to `4. Core Progression Systems & Economy`, `7. User Interface, Audio & Monetization`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **Should `🔨 HAMMER SIMULATOR — ROBLOX MASTER DESIGN & ARCHITECTURE SPECIFICATION` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `7. User Interface, Audio & Monetization` connect `7. User Interface, Audio & Monetization` to `🔨 HAMMER SIMULATOR — ROBLOX MASTER DESIGN & ARCHITECTURE SPECIFICATION`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Should `🔨 Hammer Simulator (Wall Breaking Simulator)` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Why does `FEATURES TO IMPLEMENT` connect `FEATURES TO IMPLEMENT` to `prd.md`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
