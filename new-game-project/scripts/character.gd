@@ -347,6 +347,8 @@ func _update_animations() -> void:
 			is_slashing = true
 			var anim_to_play = "bat_swing"
 			_play_anim(anim_to_play, false)
+			var sm_t = get_node_or_null("/root/SoundManager")
+			if sm_t: sm_t.play_sfx("hammer")
 		_set_walking_sound(false)
 		return
 
@@ -468,7 +470,11 @@ func try_slash() -> void:
 		_play_anim(anim_to_play, false, 0.05)
 
 	var sm = get_node_or_null("/root/SoundManager")
-	if sm: sm.play_sfx("bat_swing", 0.08)
+	if sm:
+		if equipped_weapon == "hammer":
+			sm.play_sfx("hammer")
+		else:
+			sm.play_sfx("bat_swing")
 
 	# Steal a Brainrot duel momentum: forward step/lunge on swing
 	# Only boost lunge when stationary or moving slowly
@@ -609,6 +615,8 @@ func _on_animation_finished(anim_name: StringName) -> void:
 			is_slashing = true
 			var anim_to_play = "bat_swing"
 			_play_anim(anim_to_play, false)
+			var sm_loop = get_node_or_null("/root/SoundManager")
+			if sm_loop: sm_loop.play_sfx("hammer")
 
 
 # --- Training Rock & Treadmill Detection Signals ---
@@ -619,6 +627,8 @@ func start_training(rock: Node3D) -> void:
 		is_slashing = true
 		var anim_to_play = "bat_swing"
 		_play_anim(anim_to_play, false)
+		var sm_st = get_node_or_null("/root/SoundManager")
+		if sm_st: sm_st.play_sfx("hammer")
 
 
 func stop_training(_rock: Node3D = null) -> void:

@@ -260,6 +260,10 @@ func _apply_boss_active_visuals() -> void:
 		boss_col.disabled = false
 	_update_hp_bar()
 
+	# Play 2-second alert siren to alarm players
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_sfx("siren", 0.0, 2.0)
+
 
 func _apply_boss_cooldown_visuals() -> void:
 	if boss_body:
@@ -273,6 +277,8 @@ func _apply_boss_cooldown_visuals() -> void:
 
 
 func _apply_boss_defeat_visuals() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_sfx("wall_crumble")
 	if break_particles:
 		break_particles.restart()
 		break_particles.emitting = true

@@ -210,3 +210,4 @@ func _on_swap_pressed() -> void:
 		var cur = local_char.equipped_weapon if "equipped_weapon" in local_char else "hammer"
 		var next_wep = "bat" if cur == "hammer" else "hammer"
 		local_char.equip_weapon(next_wep)
+

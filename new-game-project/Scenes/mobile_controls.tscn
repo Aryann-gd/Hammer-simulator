@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://c6mobctrls482a"]
+[gd_scene load_steps=12 format=3 uid="uid://c0hjlfsbo3d35"]
 
 [ext_resource type="Script" path="res://scripts/mobile_controls.gd" id="1_ctrl_script"]
 [ext_resource type="FontFile" uid="uid://b4u5vdhu3lbkr" path="res://assets/fonts/LilitaOne-Regular.ttf" id="2_font"]
@@ -82,9 +82,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -250.0
-offset_top = -220.0
+offset_top = -330.0
 offset_right = -10.0
-offset_bottom = -10.0
+offset_bottom = -110.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
@@ -205,3 +205,4 @@ text = "SWAP
 🔄"
 horizontal_alignment = 1
 vertical_alignment = 1
+

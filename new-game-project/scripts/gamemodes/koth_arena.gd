@@ -41,6 +41,15 @@ const BOT_CONFIGS = [
 
 
 func _ready() -> void:
+	if Engine.has_singleton("NetworkManager") or get_node_or_null("/root/NetworkManager"):
+		NetworkManager.current_gamemode = NetworkManager.GameMode.KING_OF_THE_HILL
+
+	var hud_node = get_node_or_null("HUD")
+	if hud_node:
+		var tc = hud_node.get_node_or_null("SafeMargin/TopCenter")
+		if tc:
+			tc.visible = false
+
 	var is_mp: bool = false
 	if Engine.has_singleton("NetworkManager") or get_node_or_null("/root/NetworkManager"):
 		is_mp = NetworkManager.is_multiplayer

@@ -271,7 +271,7 @@ func break_wall() -> void:
 	GlobalScript.add_coins(coin_reward)
 
 	var sm_b = get_node_or_null("/root/SoundManager")
-	if sm_b: sm_b.play_sfx("collect", 0.05)
+	if sm_b: sm_b.play_sfx("wall_crumble")
 
 	# Spawn reward floating text
 	_spawn_floating_text("+%d Coins!" % coin_reward, Color(1.0, 0.85, 0.1))

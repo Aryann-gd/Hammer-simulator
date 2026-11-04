@@ -424,5 +424,17 @@
     "seen": 1793767368.06763,
     "ast_hash": "9943c288e76a6536b328f0455fa26cd0",
     "semantic_hash": ""
+  },
+  "new-game-project/assets/sounds/siren.wav": {
+    "mtime": 1793768005.8543196,
+    "seen": 1793769509.954685,
+    "ast_hash": "077cf61fbaeb8f6bbad79bdadbacbab7",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/sounds/wall_crumble.wav": {
+    "mtime": 1793768011.509173,
+    "seen": 1793769509.954685,
+    "ast_hash": "83217a9536d470427632d31d85c626f0",
+    "semantic_hash": ""
   }
 }

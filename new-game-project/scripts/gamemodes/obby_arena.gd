@@ -22,6 +22,15 @@ var player_checkpoints: Dictionary = {} # player_node -> Vector3
 
 
 func _ready() -> void:
+	if Engine.has_singleton("NetworkManager") or get_node_or_null("/root/NetworkManager"):
+		NetworkManager.current_gamemode = NetworkManager.GameMode.OBBY
+
+	var hud_node = get_node_or_null("HUD")
+	if hud_node:
+		var tc = hud_node.get_node_or_null("SafeMargin/TopCenter")
+		if tc:
+			tc.visible = false
+
 	# Hook checkpoint area triggers
 	_hook_checkpoints()
 	_hook_hazards()

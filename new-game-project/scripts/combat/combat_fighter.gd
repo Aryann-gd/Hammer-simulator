@@ -165,13 +165,14 @@ func resolve_swing(attacker: Node = character_body) -> void:
 		if dist_h > config.hit_range:
 			continue
 
-		# Facing check: allow close melee hit (< 1.4m) or within forward arc
+		# Facing check: allow close melee hit (< 1.6m) or within forward arc
 		var dir_h = Vector3(to_target.x, 0, to_target.z).normalized()
 		if dir_h.length() > 0.01:
 			var dot_char = forward.dot(dir_h)
 			var dot_cam = cam_fwd.dot(dir_h)
-			var best_dot = max(dot_char, dot_cam)
-			if dist_h > 1.4 and best_dot < -0.2:
+			var dot_inv = (-character_body.global_transform.basis.z.normalized()).dot(dir_h)
+			var best_dot = max(dot_char, max(dot_cam, dot_inv))
+			if dist_h > 1.6 and best_dot < -0.2:
 				continue
 
 		# Line of sight check (ensure no solid wall is obstructing the swing)

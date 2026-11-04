@@ -162,6 +162,11 @@ func _on_wall_damaged(wall_node: Node, _dmg: int) -> void:
 
 
 func _update_nearest_wall_hp() -> void:
+	if not _is_wall_breaker_mode():
+		if top_center and top_center.visible:
+			top_center.visible = false
+		return
+
 	if current_target_wall and is_instance_valid(current_target_wall):
 		if "is_dead" in current_target_wall and current_target_wall.is_dead:
 			current_target_wall = null
@@ -181,6 +186,8 @@ func _update_nearest_wall_hp() -> void:
 	# Fallback to nearest alive wall
 	var player = get_tree().root.find_child("character", true, false)
 	if not player:
+		if top_center and top_center.visible:
+			top_center.visible = false
 		return
 
 	var best_dist: float = 99999.0
@@ -197,6 +204,9 @@ func _update_nearest_wall_hp() -> void:
 
 	if nearest_wall:
 		_display_wall_info(nearest_wall)
+	else:
+		if top_center and top_center.visible:
+			top_center.visible = false
 
 
 func _display_wall_info(wall: Node) -> void:
@@ -332,10 +342,34 @@ func _is_koth_gamemode() -> bool:
 	var cur_scene = get_tree().current_scene
 	if cur_scene and (cur_scene.name == "KothArena" or cur_scene.name.to_lower().contains("koth")):
 		return true
+	if owner and (owner.name == "KothArena" or owner.name.to_lower().contains("koth")):
+		return true
+	if get_parent() and (get_parent().name == "KothArena" or get_parent().name.to_lower().contains("koth")):
+		return true
+	if is_inside_tree() and get_tree().root.find_child("KothArena", true, false) != null:
+		return true
+	return false
+
+
+func _is_obby_gamemode() -> bool:
+	if Engine.has_singleton("NetworkManager") or get_node_or_null("/root/NetworkManager"):
+		if NetworkManager.current_gamemode == NetworkManager.GameMode.OBBY:
+			return true
+	var cur_scene = get_tree().current_scene
+	if cur_scene and (cur_scene.name == "ObbyArena" or cur_scene.name.to_lower().contains("obby")):
+		return true
+	if owner and (owner.name == "ObbyArena" or owner.name.to_lower().contains("obby")):
+		return true
+	if get_parent() and (get_parent().name == "ObbyArena" or get_parent().name.to_lower().contains("obby")):
+		return true
+	if is_inside_tree() and get_tree().root.find_child("ObbyArena", true, false) != null:
+		return true
 	return false
 
 
 func _is_wall_breaker_mode() -> bool:
+	if _is_koth_gamemode() or _is_obby_gamemode():
+		return false
 	if Engine.has_singleton("NetworkManager") or get_node_or_null("/root/NetworkManager"):
 		if NetworkManager.current_gamemode != NetworkManager.GameMode.WALL_BREAKER:
 			return false

@@ -41,6 +41,19 @@ var current_bgm_index: int = 0
 # SFX AudioStream Library
 var sfx_library: Dictionary = {}
 
+# Default Pitch Variation Table for repetitive kinetic SFX (BGM is strictly unaffected)
+const DEFAULT_PITCH_RANGES = {
+	"hammer": 0.14,       # Generous pitch variation (0.86 - 1.14) for repetitive hammering
+	"bat_swing": 0.12,    # Distinct air whoosh variation (0.88 - 1.12)
+	"bat_hit": 0.14,      # Cartoon bonk variation (0.86 - 1.14)
+	"boing": 0.12,        # Trampoline spring variation (0.88 - 1.12)
+	"wall_crumble": 0.08, # Heavy rubble variation (0.92 - 1.08)
+	"siren": 0.0,         # Pure alert siren tone (no pitch distortion)
+	"collect": 0.03,      # Reward chime
+	"levelup": 0.02,      # Level-up fanfare chord
+	"ui_click": 0.04
+}
+
 # Active Mobile Touch Zones (used by camPivot to ignore camera drags over UI controls)
 var active_mobile_zones: Array[Rect2] = []
 
@@ -104,7 +117,9 @@ func _load_audio_streams() -> void:
 		"boing": "res://assets/sounds/boing_sound.wav",
 		"collect": "res://assets/sounds/collect.wav",
 		"levelup": "res://assets/sounds/levelup.wav",
-		"ui_click": "res://assets/sounds/ui_click.wav"
+		"ui_click": "res://assets/sounds/ui_click.wav",
+		"wall_crumble": "res://assets/sounds/wall_crumble.wav",
+		"siren": "res://assets/sounds/siren.wav"
 	}
 
 	for sfx_key in sfx_paths:
@@ -168,13 +183,18 @@ func toggle_mobile_controls() -> bool:
 	return mobile_controls_enabled
 
 
-## Play SFX with pitch variation to avoid repetitive fatigue
-func play_sfx(sound_name: String, pitch_range: float = 0.05, vol_offset_db: float = 0.0) -> void:
+## Play SFX with pitch variation to avoid repetitive fatigue (BGM is strictly unaffected)
+func play_sfx(sound_name: String, pitch_range: float = -1.0, vol_offset_db: float = 0.0) -> void:
 	if not sfx_enabled or not sfx_library.has(sound_name):
 		return
 	var stream = sfx_library[sound_name]
 	if not stream:
 		return
+
+	# Determine pitch variance
+	var p_range = pitch_range
+	if p_range < 0.0:
+		p_range = DEFAULT_PITCH_RANGES.get(sound_name, 0.08)
 
 	# Locate idle player in pool
 	var player: AudioStreamPlayer = null
@@ -188,7 +208,10 @@ func play_sfx(sound_name: String, pitch_range: float = 0.05, vol_offset_db: floa
 	if player:
 		player.stream = stream
 		player.volume_db = -2.0 + vol_offset_db
-		player.pitch_scale = randf_range(1.0 - pitch_range, 1.0 + pitch_range)
+		if p_range > 0.0:
+			player.pitch_scale = randf_range(1.0 - p_range, 1.0 + p_range)
+		else:
+			player.pitch_scale = 1.0
 		player.play()
 
 
@@ -237,3 +260,4 @@ func load_settings() -> void:
 		bgm_enabled = cfg.get_value("audio", "bgm_enabled", true)
 		sfx_enabled = cfg.get_value("audio", "sfx_enabled", true)
 		mobile_controls_enabled = cfg.get_value("controls", "mobile_controls_enabled", mobile_controls_enabled)
+
