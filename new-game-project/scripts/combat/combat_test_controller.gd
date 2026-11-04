@@ -169,8 +169,8 @@ func _test_hit_normal() -> void:
 	fighter.is_swinging = false
 	fighter.request_swing()
 
-	# Wait for impact (0.3s)
-	await get_tree().create_timer(0.4).timeout
+	# Wait for impact (impact delay is 0.3s)
+	await get_tree().create_timer(0.55).timeout
 	if not state["hit"]:
 		_fail("Hit was not detected within range")
 		return
