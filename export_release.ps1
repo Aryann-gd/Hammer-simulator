@@ -11,13 +11,14 @@
 [CmdletBinding()]
 param(
     [ValidateSet("all", "windows", "linux", "android")]
-    [string]$Target = "all"
+    [string]$Target = "all",
+    [string]$OutputDir = "D:\finished projects"
 )
 
 $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $ProjectDir = Join-Path $ScriptDir "new-game-project"
-$BuildsDir = Join-Path $ScriptDir "builds"
+$BuildsDir = if ($OutputDir) { $OutputDir } else { Join-Path $ScriptDir "builds" }
 
 # Locate Godot Engine executable
 $GodotExe = "C:\Program Files\Godot\Godot.exe"
@@ -91,6 +92,7 @@ if ($Target -in @("all", "windows")) {
     if (Test-Path $WinOut) {
         $sizeMb = [math]::Round((Get-Item $WinOut).Length / 1MB, 2)
         Write-Host "  -> SUCCESS: $WinOut ($sizeMb MB)" -ForegroundColor Green
+        Copy-Item -Path $WinOut -Destination (Join-Path $BuildsDir "HammerSimulator.exe") -Force
     } else {
         Write-Host "  -> FAILED to export Windows binary" -ForegroundColor Red
     }
@@ -104,6 +106,7 @@ if ($Target -in @("all", "linux")) {
     if (Test-Path $LinuxOut) {
         $sizeMb = [math]::Round((Get-Item $LinuxOut).Length / 1MB, 2)
         Write-Host "  -> SUCCESS: $LinuxOut ($sizeMb MB)" -ForegroundColor Green
+        Copy-Item -Path $LinuxOut -Destination (Join-Path $BuildsDir "HammerSimulator.x86_64") -Force
     } else {
         Write-Host "  -> FAILED to export Linux binary" -ForegroundColor Red
     }
@@ -117,6 +120,7 @@ if ($Target -in @("all", "android")) {
     if (Test-Path $AndroidOut) {
         $sizeMb = [math]::Round((Get-Item $AndroidOut).Length / 1MB, 2)
         Write-Host "  -> SUCCESS: $AndroidOut ($sizeMb MB)" -ForegroundColor Green
+        Copy-Item -Path $AndroidOut -Destination (Join-Path $BuildsDir "HammerSimulator_Release.apk") -Force
 
         # Verify signature if apksigner is present
         $ApkSigner = "C:\Users\Dell\AppData\Local\Android\Sdk\build-tools\35.0.0\apksigner.bat"
@@ -130,5 +134,5 @@ if ($Target -in @("all", "android")) {
 }
 
 Write-Host "`n==========================================================" -ForegroundColor Cyan
-Write-Host "   Export Complete! Check the 'builds/' folder." -ForegroundColor Cyan
+Write-Host "   Export Complete! Check '$BuildsDir'." -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan

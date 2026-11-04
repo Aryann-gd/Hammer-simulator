@@ -24,6 +24,9 @@ var bgm_toggle_btn: Button = null
 var sfx_toggle_btn: Button = null
 var mobile_toggle_btn: Button = null
 
+# Help Panel (Created dynamically)
+var help_panel: NinePatchRect = null
+
 # Main Panel inputs
 @onready var name_input: LineEdit = $UI/MainContainer/HBox/RightColumn/MainPanel/VBox/CustomizationCard/VBox/NameHBox/NameInput
 @onready var color_picker_btn: ColorPickerButton = $UI/MainContainer/HBox/RightColumn/MainPanel/VBox/CustomizationCard/VBox/SkinHBox/ColorPickerButton
@@ -85,6 +88,7 @@ func _ready() -> void:
 
 	_setup_gamemode_panel()
 	_setup_settings_panel()
+	_setup_help_panel()
 	_setup_waiting_gamemode_indicator()
 
 	_show_panel(main_panel)
@@ -199,6 +203,8 @@ func _show_panel(active_panel: Control) -> void:
 		gamemode_panel.visible = (active_panel == gamemode_panel)
 	if settings_panel:
 		settings_panel.visible = (active_panel == settings_panel)
+	if help_panel:
+		help_panel.visible = (active_panel == help_panel)
 	if multi_error_label:
 		multi_error_label.visible = false
 
@@ -710,6 +716,170 @@ func _on_settings_back_pressed() -> void:
 	if sm:
 		sm.play_ui_click()
 	_show_panel(main_panel)
+
+
+func _on_help_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm:
+		sm.play_ui_click()
+	_show_panel(help_panel)
+
+
+func _on_help_back_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm:
+		sm.play_ui_click()
+	_show_panel(main_panel)
+
+
+# ==========================================
+# Help / Controls System
+# ==========================================
+
+func _setup_help_panel() -> void:
+	if not right_column:
+		return
+
+	help_panel = NinePatchRect.new()
+	help_panel.name = "HelpPanel"
+	help_panel.anchors_preset = Control.PRESET_FULL_RECT
+	help_panel.anchor_right = 1.0
+	help_panel.anchor_bottom = 1.0
+	help_panel.visible = false
+
+	var modal_tex = load("res://assets/ui/modal_charcoal.png")
+	if modal_tex:
+		help_panel.texture = modal_tex
+		help_panel.patch_margin_left = 16
+		help_panel.patch_margin_top = 16
+		help_panel.patch_margin_right = 16
+		help_panel.patch_margin_bottom = 16
+
+	var vbox = VBoxContainer.new()
+	vbox.anchors_preset = Control.PRESET_FULL_RECT
+	vbox.anchor_right = 1.0
+	vbox.anchor_bottom = 1.0
+	vbox.offset_left = 20
+	vbox.offset_top = 16
+	vbox.offset_right = -20
+	vbox.offset_bottom = -16
+	vbox.add_theme_constant_override("separation", 10)
+
+	# Header with Back button and Title
+	var header_hbox = HBoxContainer.new()
+	header_hbox.add_theme_constant_override("separation", 12)
+
+	var back_btn = Button.new()
+	back_btn.text = "◀ BACK"
+	back_btn.custom_minimum_size = Vector2(90, 36)
+	back_btn.focus_mode = Control.FOCUS_NONE
+	back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var b_box = StyleBoxFlat.new()
+	b_box.bg_color = Color(0.85, 0.22, 0.22, 1.0)
+	b_box.set_corner_radius_all(6)
+	back_btn.add_theme_stylebox_override("normal", b_box)
+	var b_box_h = StyleBoxFlat.new()
+	b_box_h.bg_color = Color(0.95, 0.3, 0.3, 1.0)
+	b_box_h.set_corner_radius_all(6)
+	back_btn.add_theme_stylebox_override("hover", b_box_h)
+	back_btn.pressed.connect(_on_help_back_pressed)
+	header_hbox.add_child(back_btn)
+
+	var title_lbl = Label.new()
+	title_lbl.text = "HOW TO PLAY & CONTROLS"
+	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.2, 1.0))
+	title_lbl.add_theme_font_size_override("font_size", 22)
+	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
+		if GlobalScript.roblox_font:
+			title_lbl.add_theme_font_override("font", GlobalScript.roblox_font)
+			back_btn.add_theme_font_override("font", GlobalScript.roblox_font)
+	header_hbox.add_child(title_lbl)
+	vbox.add_child(header_hbox)
+
+	var sep = HSeparator.new()
+	vbox.add_child(sep)
+
+	# Scrollable container for instructions
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+
+	var content_vbox = VBoxContainer.new()
+	content_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content_vbox.add_theme_constant_override("separation", 12)
+
+	# Card 1: Game Modes & Progression
+	content_vbox.add_child(_create_help_card(
+		"🎮 GAME MODES & OBJECTIVES",
+		"• WALL BREAKER (CLASSIC): Strike progressive district walls (Wood ➔ Obsidian) to earn Coins & Strength. Buy upgrades and new hammers at the shop booth. Rebirth resets strength for permanent multiplier boosts (+25% per rebirth)!\n• KING OF THE HILL: Sumo duel at high altitude! Knock out opponents with your baseball bat, conquer the central crown hill, and hold it to reach 50 points to win!\n• PARKOUR OBBY: Jump across platform hurdles and treacherous gaps to reach the finish line for huge trophy rewards!",
+		Color(0.2, 0.85, 0.4)
+	))
+
+	# Card 2: PC Controls
+	content_vbox.add_child(_create_help_card(
+		"⌨️ PC KEYBOARD & MOUSE CONTROLS",
+		"• W / A / S / D or Arrow Keys : Move Character\n• Spacebar : Jump\n• Left Mouse Button : Hammer Strike / Bat Swing\n• Q Key : Quick-Swap Weapon (Hammer ⇄ Bat)\n• Right Mouse Button (Hold & Drag) : Rotate Camera View\n• Mouse Scroll Wheel : Zoom In / Out\n• Shift Key : Toggle Shift-Lock (Camera Lock)\n• R Key : Reset Camera View behind character\n• Tab Key : Toggle Multiplayer Match Leaderboard\n• Esc Key : Pause / Free Mouse Cursor",
+		Color(0.4, 0.7, 1.0)
+	))
+
+	# Card 3: Mobile Touch Controls
+	content_vbox.add_child(_create_help_card(
+		"📱 MOBILE & TOUCH CONTROLS",
+		"• Virtual Joystick (Bottom-Left) : Touch & drag to move character\n• SLAM 👊 (Bottom-Right) : Attack walls & enemies with equipped weapon\n• JUMP ⬆ (Right) : Jump over walls and gaps\n• SWAP 🔄 (Right) : Switch between Hammer and Baseball Bat\n• RESET 🎥 (Right) : Instantly align camera view behind character\n• Touch & Drag Anywhere : Swipe the screen to rotate and pitch camera\n• Enable Mobile Controls in Settings to play on touchscreen devices!",
+		Color(1.0, 0.6, 0.2)
+	))
+
+	# Card 4: Singleplayer vs Multiplayer Save Data
+	content_vbox.add_child(_create_help_card(
+		"💾 SAVE DATA & MULTIPLAYER",
+		"• Singleplayer progression (Strength, Coins, Wins, Rebirths, Hammers) is saved automatically to your device.\n• Multiplayer matches start on a clean, fair playing field — singleplayer data is hidden from multiplayer matches to keep competition balanced!",
+		Color(0.85, 0.45, 1.0)
+	))
+
+	scroll.add_child(content_vbox)
+	vbox.add_child(scroll)
+
+	help_panel.add_child(vbox)
+	right_column.add_child(help_panel)
+
+
+func _create_help_card(title_text: String, body_text: String, accent_color: Color) -> PanelContainer:
+	var pc = PanelContainer.new()
+	var pc_sb = StyleBoxFlat.new()
+	pc_sb.bg_color = Color(0.12, 0.16, 0.22, 0.92)
+	pc_sb.set_corner_radius_all(8)
+	pc_sb.set_border_width_all(1)
+	pc_sb.border_color = accent_color * 0.7
+	pc_sb.content_margin_left = 14
+	pc_sb.content_margin_top = 10
+	pc_sb.content_margin_right = 14
+	pc_sb.content_margin_bottom = 10
+	pc.add_theme_stylebox_override("panel", pc_sb)
+
+	var v = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+
+	var t_lbl = Label.new()
+	t_lbl.text = title_text
+	t_lbl.add_theme_color_override("font_color", accent_color)
+	t_lbl.add_theme_font_size_override("font_size", 16)
+
+	var b_lbl = Label.new()
+	b_lbl.text = body_text
+	b_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b_lbl.add_theme_color_override("font_color", Color(0.9, 0.94, 1.0, 0.9))
+	b_lbl.add_theme_font_size_override("font_size", 13)
+
+	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
+		if GlobalScript.roblox_font:
+			t_lbl.add_theme_font_override("font", GlobalScript.roblox_font)
+
+	v.add_child(t_lbl)
+	v.add_child(b_lbl)
+	pc.add_child(v)
+	return pc
 
 
 func _on_bgm_toggle_pressed() -> void:

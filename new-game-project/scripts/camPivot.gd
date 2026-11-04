@@ -120,7 +120,18 @@ func _input(event):
 		springarm.rotation.x = clamp(springarm.rotation.x, MIN_TILT, MAX_TILT)
 
 	if Input.is_action_just_pressed("camReset"):
-		springarm.rotation = initial_rotation
+		reset_camera()
+
+
+## Resets camera orientation directly behind the character and resets pitch and zoom
+func reset_camera() -> void:
+	springarm.rotation = initial_rotation
+	if character and is_instance_valid(character):
+		camera_yaw = character.global_rotation.y
+	else:
+		camera_yaw = 0.0
+	_apply_camera_yaw()
+	target_zoom = 3.5
 
 
 func _process(delta):

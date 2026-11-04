@@ -74,6 +74,9 @@ func set_local_player(p_name: String, p_color: Color) -> void:
 
 
 func _get_local_stats() -> Dictionary:
+	# Singleplayer save data is completely hidden from multiplayer modes
+	if not is_multiplayer:
+		return {"strength": 0, "coins": 0, "rebirths": 0}
 	var gs = get_node_or_null("/root/GlobalScript")
 	return {
 		"strength": gs.strength if (gs and "strength" in gs) else 0,
@@ -100,7 +103,17 @@ func start_singleplayer(mode: int = GameMode.WALL_BREAKER) -> void:
 	is_multiplayer = false
 	is_host = true
 	current_gamemode = mode
-	var stats = _get_local_stats()
+
+	# Load persistent singleplayer progression data
+	var gs = get_node_or_null("/root/GlobalScript")
+	if gs and gs.has_method("load_singleplayer_data"):
+		gs.load_singleplayer_data()
+
+	var stats = {
+		"strength": gs.strength if (gs and "strength" in gs) else 0,
+		"coins": gs.coins if (gs and "coins" in gs) else 0,
+		"rebirths": gs.rebirths if (gs and "rebirths" in gs) else 0
+	}
 	players = {
 		1: {
 			"name": player_name,
@@ -117,9 +130,19 @@ func start_singleplayer(mode: int = GameMode.WALL_BREAKER) -> void:
 
 func create_host_room(port: int = DEFAULT_PORT) -> Error:
 	leave_lobby()
+
+	# Save any singleplayer progress before entering multiplayer, then reset match stats
+	var gs = get_node_or_null("/root/GlobalScript")
+	if gs and gs.has_method("save_singleplayer_data"):
+		gs.save_singleplayer_data()
+	if gs and gs.has_method("reset_multiplayer_match_stats"):
+		gs.reset_multiplayer_match_stats()
+
 	peer = ENetMultiplayerPeer.new()
 	var err = peer.create_server(port, 8)
 	if err != OK:
+		if gs and gs.has_method("load_singleplayer_data"):
+			gs.load_singleplayer_data()
 		return err
 
 	multiplayer.multiplayer_peer = peer
@@ -142,6 +165,14 @@ func create_host_room(port: int = DEFAULT_PORT) -> Error:
 
 func join_room(ip: String = "127.0.0.1", port: int = DEFAULT_PORT) -> Error:
 	leave_lobby()
+
+	# Save singleplayer progress and reset match stats for clean multiplayer match
+	var gs = get_node_or_null("/root/GlobalScript")
+	if gs and gs.has_method("save_singleplayer_data"):
+		gs.save_singleplayer_data()
+	if gs and gs.has_method("reset_multiplayer_match_stats"):
+		gs.reset_multiplayer_match_stats()
+
 	var target_ip = ip.strip_edges()
 	if target_ip.is_empty():
 		target_ip = "127.0.0.1"
@@ -149,6 +180,8 @@ func join_room(ip: String = "127.0.0.1", port: int = DEFAULT_PORT) -> Error:
 	peer = ENetMultiplayerPeer.new()
 	var err = peer.create_client(target_ip, port)
 	if err != OK:
+		if gs and gs.has_method("load_singleplayer_data"):
+			gs.load_singleplayer_data()
 		return err
 
 	multiplayer.multiplayer_peer = peer
@@ -158,11 +191,19 @@ func join_room(ip: String = "127.0.0.1", port: int = DEFAULT_PORT) -> Error:
 
 
 func leave_lobby() -> void:
+	var was_mp = is_multiplayer
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()
 		multiplayer.multiplayer_peer = null
 	peer = null
 	players.clear()
+	is_multiplayer = false
+
+	# Restore singleplayer save data when leaving multiplayer
+	if was_mp:
+		var gs = get_node_or_null("/root/GlobalScript")
+		if gs and gs.has_method("load_singleplayer_data"):
+			gs.load_singleplayer_data()
 	is_multiplayer = false
 	is_host = false
 

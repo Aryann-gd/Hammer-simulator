@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://c0hjlfsbo3d35"]
+[gd_scene load_steps=14 format=3 uid="uid://c0hjlfsbo3d35"]
 
 [ext_resource type="Script" path="res://scripts/mobile_controls.gd" id="1_ctrl_script"]
 [ext_resource type="FontFile" uid="uid://b4u5vdhu3lbkr" path="res://assets/fonts/LilitaOne-Regular.ttf" id="2_font"]
@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/btn_periwinkle_square_pressed.png" id="6_btn_peri_p"]
 [ext_resource type="Texture2D" path="res://assets/ui/btn_magenta_square.png" id="7_btn_mag"]
 [ext_resource type="Texture2D" path="res://assets/ui/btn_magenta_square_pressed.png" id="8_btn_mag_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_lime_square.png" id="9_btn_lime"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_lime_square_pressed.png" id="10_btn_lime_p"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_base"]
 bg_color = Color(0.08, 0.12, 0.18, 0.45)
@@ -203,6 +205,45 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 14
 text = "SWAP
 🔄"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ResetCamBtn" type="TextureButton" parent="ActionButtons"]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -175.0
+offset_top = -160.0
+offset_right = -110.0
+offset_bottom = -95.0
+grow_horizontal = 0
+grow_vertical = 0
+pivot_offset = Vector2(32.5, 32.5)
+focus_mode = 0
+texture_normal = ExtResource("9_btn_lime")
+texture_pressed = ExtResource("10_btn_lime_p")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="ActionButtons/ResetCamBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "RESET
+🎥"
 horizontal_alignment = 1
 vertical_alignment = 1
 

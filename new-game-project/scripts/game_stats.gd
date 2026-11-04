@@ -23,7 +23,8 @@ signal hammer_changed(tier: int)
 signal treadmill_status_changed(active: bool, rate: int)
 signal floating_text_requested(text: String, world_pos: Vector3, color: Color)
 
-const SAVE_PATH = "user://save_data.cfg"
+const SINGLEPLAYER_SAVE_PATH = "user://singleplayer_save.cfg"
+const LEGACY_SAVE_PATH = "user://save_data.cfg"
 
 # --- Balanced Economy Tier Configurations ---
 const HAMMER_DATA = {
@@ -257,8 +258,17 @@ func perform_rebirth() -> bool:
 	return true
 
 
-## Save data to disk
+## Save data to disk (Only saves when in singleplayer mode)
 func save_game() -> void:
+	var nm = get_node_or_null("/root/NetworkManager")
+	if nm and nm.is_multiplayer:
+		# Do NOT save multiplayer session stats into singleplayer save data
+		return
+	save_singleplayer_data()
+
+
+## Saves persistent singleplayer progression
+func save_singleplayer_data() -> void:
 	var config = ConfigFile.new()
 	config.set_value("player", "strength", strength)
 	config.set_value("player", "coins", coins)
@@ -268,15 +278,24 @@ func save_game() -> void:
 	config.set_value("upgrades", "owned_hammers", owned_hammers)
 	config.set_value("upgrades", "strength_purchases", strength_purchases)
 	config.set_value("upgrades", "speed_purchases", speed_purchases)
-	var err = config.save(SAVE_PATH)
+	var err = config.save(SINGLEPLAYER_SAVE_PATH)
 	if err != OK:
-		push_warning("Failed to save game data: %d" % err)
+		push_warning("Failed to save singleplayer data: %d" % err)
 
 
-## Load data from disk
+## Load data from disk (Loads singleplayer progression)
 func load_game() -> void:
+	load_singleplayer_data()
+
+
+## Loads persistent singleplayer progression
+func load_singleplayer_data() -> void:
 	var config = ConfigFile.new()
-	var err = config.load(SAVE_PATH)
+	var path_to_load = SINGLEPLAYER_SAVE_PATH
+	if not FileAccess.file_exists(SINGLEPLAYER_SAVE_PATH) and FileAccess.file_exists(LEGACY_SAVE_PATH):
+		path_to_load = LEGACY_SAVE_PATH
+
+	var err = config.load(path_to_load)
 	if err != OK:
 		return
 	strength = config.get_value("player", "strength", 0)
@@ -301,6 +320,30 @@ func load_game() -> void:
 	strength_purchases = config.get_value("upgrades", "strength_purchases", strength)
 	speed_purchases = config.get_value("upgrades", "speed_purchases", 0)
 	speed_changed.emit(get_walk_speed())
+	hammer_changed.emit(hammer_tier)
+	strength_changed.emit(strength)
+	coins_changed.emit(coins)
+	wins_changed.emit(wins)
+	rebirths_changed.emit(rebirths)
+	stats_updated.emit()
+
+
+## Resets runtime match stats for multiplayer (multiplayer starts fresh and never sees or touches singleplayer data)
+func reset_multiplayer_match_stats() -> void:
+	strength = 0
+	coins = 0
+	wins = 0
+	rebirths = 0
+	hammer_tier = 0
+	owned_hammers = [0]
+	strength_purchases = 0
+	speed_purchases = 0
+	speed_changed.emit(get_walk_speed())
+	hammer_changed.emit(0)
+	strength_changed.emit(0)
+	coins_changed.emit(0)
+	wins_changed.emit(0)
+	rebirths_changed.emit(0)
 	stats_updated.emit()
 
 

@@ -49,6 +49,8 @@ var current_target_wall: Node = null
 
 # UI Elements for Leaderboard, Leave, Modals & Toast
 var leave_game_btn: Button = null
+var help_modal_btn: Button = null
+var in_game_help_modal: Control = null
 var leaderboard_panel: PanelContainer = null
 var leaderboard_rows_vbox: VBoxContainer = null
 var quit_confirm_modal: Control = null
@@ -495,6 +497,32 @@ func _setup_top_left_leave_button() -> void:
 
 	leave_game_btn.pressed.connect(_on_leave_btn_pressed)
 	top_left.add_child(leave_game_btn)
+
+	# In-game Help Button
+	help_modal_btn = Button.new()
+	help_modal_btn.name = "HelpModalBtn"
+	help_modal_btn.text = "❓ HELP"
+	help_modal_btn.custom_minimum_size = Vector2(86, 36)
+	help_modal_btn.focus_mode = Control.FOCUS_NONE
+	help_modal_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if font:
+		help_modal_btn.add_theme_font_override("font", font)
+	help_modal_btn.add_theme_font_size_override("font_size", 13)
+	help_modal_btn.add_theme_color_override("font_color", Color.WHITE)
+	help_modal_btn.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	help_modal_btn.add_theme_constant_override("shadow_offset_y", 1)
+
+	var h_norm_box = _make_flat_box(Color(0.18, 0.40, 0.75, 0.95), Color(0.10, 0.25, 0.50, 1.0), 8, 1, 4, 1, 1, 10, 10, 6, 6)
+	var h_hover_box = _make_flat_box(Color(0.24, 0.50, 0.90, 1.0), Color(0.15, 0.32, 0.60, 1.0), 8, 1, 4, 1, 1, 10, 10, 6, 6)
+	var h_press_box = _make_flat_box(Color(0.14, 0.30, 0.60, 1.0), Color(0.08, 0.18, 0.38, 1.0), 8, 3, 1, 1, 1, 10, 10, 8, 4)
+
+	help_modal_btn.add_theme_stylebox_override("normal", h_norm_box)
+	help_modal_btn.add_theme_stylebox_override("hover", h_hover_box)
+	help_modal_btn.add_theme_stylebox_override("pressed", h_press_box)
+	help_modal_btn.add_theme_stylebox_override("focus", h_norm_box)
+
+	help_modal_btn.pressed.connect(_on_hud_help_pressed)
+	top_left.add_child(help_modal_btn)
 
 	# Temporary FPS / Frame Counter Pill for diagnostics
 	_setup_fps_counter(top_left)
@@ -1005,6 +1033,149 @@ func _setup_modals_and_toast() -> void:
 		toast_label.add_theme_font_override("font", font)
 	toast_banner.add_child(toast_label)
 	add_child(toast_banner)
+
+	# 4. In-Game Help & Controls Modal
+	in_game_help_modal = Control.new()
+	in_game_help_modal.name = "InGameHelpModal"
+	in_game_help_modal.anchors_preset = Control.PRESET_FULL_RECT
+	in_game_help_modal.anchor_right = 1.0
+	in_game_help_modal.anchor_bottom = 1.0
+	in_game_help_modal.visible = false
+	in_game_help_modal.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	var help_backdrop = ColorRect.new()
+	help_backdrop.anchors_preset = Control.PRESET_FULL_RECT
+	help_backdrop.anchor_right = 1.0
+	help_backdrop.anchor_bottom = 1.0
+	help_backdrop.color = Color(0, 0, 0, 0.72)
+	in_game_help_modal.add_child(help_backdrop)
+
+	var help_panel = PanelContainer.new()
+	help_panel.custom_minimum_size = Vector2(560, 480)
+	help_panel.anchors_preset = Control.PRESET_CENTER
+	help_panel.anchor_left = 0.5
+	help_panel.anchor_top = 0.5
+	help_panel.anchor_right = 0.5
+	help_panel.anchor_bottom = 0.5
+	help_panel.offset_left = -280
+	help_panel.offset_top = -240
+	help_panel.offset_right = 280
+	help_panel.offset_bottom = 240
+	var hp_box = _make_flat_box(Color(0.10, 0.12, 0.16, 0.98), Color(0.35, 0.55, 0.85, 0.9), 12, 3, 4, 3, 3, 20, 20, 16, 16)
+	help_panel.add_theme_stylebox_override("panel", hp_box)
+
+	var hp_vbox = VBoxContainer.new()
+	hp_vbox.add_theme_constant_override("separation", 10)
+
+	var hp_title = Label.new()
+	hp_title.text = "HOW TO PLAY & CONTROLS"
+	hp_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hp_title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25, 1.0))
+	hp_title.add_theme_font_size_override("font_size", 20)
+	hp_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	hp_title.add_theme_constant_override("shadow_offset_y", 2)
+	if font:
+		hp_title.add_theme_font_override("font", font)
+	hp_vbox.add_child(hp_title)
+
+	var hp_scroll = ScrollContainer.new()
+	hp_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	hp_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+
+	var hp_content = VBoxContainer.new()
+	hp_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hp_content.add_theme_constant_override("separation", 10)
+
+	hp_content.add_child(_create_help_card(
+		"🎮 GAME MODES & OBJECTIVES",
+		"• WALL BREAKER: Strike progressive district walls (Wood ➔ Obsidian) to earn Coins & Strength. Buy upgrades and new hammers at the shop booth. Rebirth resets strength for permanent multiplier boosts (+25% per rebirth)!\n• KING OF THE HILL: Sumo duel at high altitude! Knock out opponents with your baseball bat, conquer the central crown hill, and hold it to reach 50 points to win!\n• PARKOUR OBBY: Jump across platform hurdles and treacherous gaps to reach the finish line for huge trophy rewards!",
+		Color(0.2, 0.85, 0.4)
+	))
+
+	hp_content.add_child(_create_help_card(
+		"⌨️ PC KEYBOARD & MOUSE CONTROLS",
+		"• W / A / S / D or Arrow Keys : Move Character\n• Spacebar : Jump\n• Left Mouse Button : Hammer Strike / Bat Swing\n• Q Key : Quick-Swap Weapon (Hammer ⇄ Bat)\n• Right Mouse Button (Hold & Drag) : Rotate Camera View\n• Mouse Scroll Wheel : Zoom In / Out\n• Shift Key : Toggle Shift-Lock (Camera Lock)\n• R Key : Reset Camera View behind character\n• Tab Key : Toggle Multiplayer Match Leaderboard\n• Esc Key : Pause / Free Mouse Cursor",
+		Color(0.4, 0.7, 1.0)
+	))
+
+	hp_content.add_child(_create_help_card(
+		"📱 MOBILE & TOUCH CONTROLS",
+		"• Virtual Joystick (Bottom-Left) : Touch & drag to move character\n• SLAM 👊 (Bottom-Right) : Attack walls & enemies with equipped weapon\n• JUMP ⬆ (Right) : Jump over walls and gaps\n• SWAP 🔄 (Right) : Switch between Hammer and Baseball Bat\n• RESET 🎥 (Right) : Instantly align camera view behind character\n• Touch & Drag Anywhere : Swipe the screen to rotate and pitch camera\n• Enable Mobile Controls in Settings to play on touchscreen devices!",
+		Color(1.0, 0.6, 0.2)
+	))
+
+	hp_content.add_child(_create_help_card(
+		"💾 SAVE DATA & MULTIPLAYER",
+		"• Singleplayer progression (Strength, Coins, Wins, Rebirths, Hammers) is saved automatically to your device.\n• Multiplayer matches start on a clean, fair playing field — singleplayer data is hidden from multiplayer matches to keep competition balanced!",
+		Color(0.85, 0.45, 1.0)
+	))
+
+	hp_scroll.add_child(hp_content)
+	hp_vbox.add_child(hp_scroll)
+
+	var close_btn = Button.new()
+	close_btn.text = "CLOSE"
+	close_btn.custom_minimum_size = Vector2(160, 38)
+	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_btn.focus_mode = Control.FOCUS_NONE
+	close_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if font:
+		close_btn.add_theme_font_override("font", font)
+	close_btn.add_theme_font_size_override("font_size", 14)
+	var cl_box = _make_flat_box(Color(0.20, 0.55, 0.85, 1.0), Color(0.12, 0.35, 0.60, 1.0), 8, 1, 4, 1, 1, 16, 16, 6, 6)
+	var cl_h_box = _make_flat_box(Color(0.25, 0.65, 0.95, 1.0), Color(0.15, 0.42, 0.70, 1.0), 8, 1, 4, 1, 1, 16, 16, 6, 6)
+	close_btn.add_theme_stylebox_override("normal", cl_box)
+	close_btn.add_theme_stylebox_override("hover", cl_h_box)
+	close_btn.add_theme_stylebox_override("pressed", cl_box)
+	close_btn.pressed.connect(func():
+		var sm = get_node_or_null("/root/SoundManager")
+		if sm: sm.play_ui_click()
+		in_game_help_modal.visible = false
+	)
+	hp_vbox.add_child(close_btn)
+
+	help_panel.add_child(hp_vbox)
+	in_game_help_modal.add_child(help_panel)
+	add_child(in_game_help_modal)
+
+
+func _create_help_card(title_text: String, body_text: String, accent_color: Color) -> PanelContainer:
+	var pc = PanelContainer.new()
+	var pc_sb = _make_flat_box(Color(0.12, 0.16, 0.22, 0.95), accent_color * 0.7, 8, 1, 1, 1, 1, 14, 14, 10, 10)
+	pc.add_theme_stylebox_override("panel", pc_sb)
+
+	var v = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+
+	var t_lbl = Label.new()
+	t_lbl.text = title_text
+	t_lbl.add_theme_color_override("font_color", accent_color)
+	t_lbl.add_theme_font_size_override("font_size", 14)
+	var font = _load_roblox_font()
+	if font:
+		t_lbl.add_theme_font_override("font", font)
+	v.add_child(t_lbl)
+
+	var b_lbl = Label.new()
+	b_lbl.text = body_text
+	b_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b_lbl.add_theme_color_override("font_color", Color(0.88, 0.92, 0.96, 1.0))
+	b_lbl.add_theme_font_size_override("font_size", 12)
+	b_lbl.add_theme_constant_override("line_spacing", 3)
+	if font:
+		b_lbl.add_theme_font_override("font", font)
+	v.add_child(b_lbl)
+
+	pc.add_child(v)
+	return pc
+
+
+func _on_hud_help_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm:
+		sm.play_ui_click()
+	if in_game_help_modal:
+		in_game_help_modal.visible = not in_game_help_modal.visible
 
 
 func show_toast(msg: String) -> void:

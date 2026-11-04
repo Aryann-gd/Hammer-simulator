@@ -318,8 +318,8 @@ func _get_camera_relative_direction() -> Vector3:
 	if raw == Vector2.ZERO:
 		var x = 0.0
 		var y = 0.0
-		if Input.is_key_pressed(KEY_A): x -= 1.0
-		if Input.is_key_pressed(KEY_D): x += 1.0
+		if Input.is_key_pressed(KEY_A): x += 1.0
+		if Input.is_key_pressed(KEY_D): x -= 1.0
 		if Input.is_key_pressed(KEY_W): y -= 1.0
 		if Input.is_key_pressed(KEY_S): y += 1.0
 		raw = Vector2(x, y).normalized()

@@ -10,6 +10,7 @@ extends Control
 @onready var attack_btn: TextureButton = $ActionButtons/AttackBtn
 @onready var jump_btn: TextureButton = $ActionButtons/JumpBtn
 @onready var swap_btn: TextureButton = $ActionButtons/SwapBtn
+@onready var reset_cam_btn: TextureButton = $ActionButtons/ResetCamBtn
 
 const JOYSTICK_MAX_RADIUS: float = 60.0
 const JOYSTICK_DEADZONE: float = 0.15
@@ -55,6 +56,8 @@ func _setup_buttons() -> void:
 		jump_btn.button_up.connect(_on_jump_up)
 	if swap_btn:
 		swap_btn.pressed.connect(_on_swap_pressed)
+	if reset_cam_btn:
+		reset_cam_btn.pressed.connect(_on_reset_cam_pressed)
 
 
 func _update_registered_zones() -> void:
@@ -210,4 +213,34 @@ func _on_swap_pressed() -> void:
 		var cur = local_char.equipped_weapon if "equipped_weapon" in local_char else "hammer"
 		var next_wep = "bat" if cur == "hammer" else "hammer"
 		local_char.equip_weapon(next_wep)
+
+
+func _on_reset_cam_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm:
+		sm.play_ui_click()
+
+	if reset_cam_btn:
+		var tw = create_tween()
+		tw.tween_property(reset_cam_btn, "scale", Vector2(0.92, 0.92), 0.05)
+		tw.tween_property(reset_cam_btn, "scale", Vector2(1.0, 1.0), 0.05)
+
+	# Find local character and reset its camera
+	var local_char = null
+	for node in get_tree().get_nodes_in_group("player"):
+		if node.has_method("is_multiplayer_authority"):
+			if not multiplayer.has_multiplayer_peer() or node.is_multiplayer_authority():
+				local_char = node
+				break
+	if not local_char:
+		local_char = get_tree().get_first_node_in_group("player")
+
+	if local_char and local_char.has_node("camPivot"):
+		var cam = local_char.get_node("camPivot")
+		if cam.has_method("reset_camera"):
+			cam.reset_camera()
+	elif InputMap.has_action("camReset"):
+		Input.action_press("camReset")
+		Input.action_release("camReset")
+
 
