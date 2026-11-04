@@ -3,6 +3,16 @@ extends Node
 ## Centralized GameStats Singleton
 ## Manages player stats, balanced economy tiers, save/load, and signals.
 
+## Formats integer into standard shorthand string (e.g. 1.2K, 3.4M, 5.0B)
+static func format_number(n: int) -> String:
+	if n >= 1000000000:
+		return "%.1fB" % (float(n) / 1000000000.0)
+	elif n >= 1000000:
+		return "%.1fM" % (float(n) / 1000000.0)
+	elif n >= 1000:
+		return "%.1fK" % (float(n) / 1000.0)
+	return str(n)
+
 signal stats_updated
 signal strength_changed(new_val: int)
 signal speed_changed(new_speed: float)

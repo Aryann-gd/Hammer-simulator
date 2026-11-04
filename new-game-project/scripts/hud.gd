@@ -410,12 +410,12 @@ func _on_return_lobby_pressed() -> void:
 
 
 func _load_roblox_font() -> Font:
-	if roblox_font:
-		return roblox_font
-	if ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
-		roblox_font = load("res://assets/fonts/LilitaOne-Regular.ttf")
-	elif ResourceLoader.exists("res://assets/fonts/Baloo2-VariableFont_wght.ttf"):
-		roblox_font = load("res://assets/fonts/Baloo2-VariableFont_wght.ttf")
+	if not roblox_font:
+		var gs = get_node_or_null("/root/GlobalScript")
+		if gs and gs.has_method("get_font"):
+			roblox_font = gs.get_font()
+		if not roblox_font and ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
+			roblox_font = load("res://assets/fonts/LilitaOne-Regular.ttf")
 	return roblox_font
 
 
@@ -429,13 +429,7 @@ func _apply_fonts() -> void:
 
 
 func _format_number(n: int) -> String:
-	if n >= 1000000000:
-		return "%.1fB" % (float(n) / 1000000000.0)
-	elif n >= 1000000:
-		return "%.1fM" % (float(n) / 1000000.0)
-	elif n >= 1000:
-		return "%.1fK" % (float(n) / 1000.0)
-	return str(n)
+	return GlobalScript.format_number(n)
 
 
 func _make_flat_box(bg: Color, border: Color = Color.TRANSPARENT, radius: int = 6, b_top: int = 0, b_bottom: int = 0, b_left: int = 0, b_right: int = 0, m_left: int = 6, m_right: int = 6, m_top: int = 4, m_bottom: int = 4) -> StyleBoxFlat:

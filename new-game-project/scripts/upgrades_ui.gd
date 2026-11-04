@@ -150,10 +150,4 @@ func _apply_font() -> void:
 
 
 func _format_number(n: int) -> String:
-	if n >= 1000000000:
-		return "%.1fB" % (float(n) / 1000000000.0)
-	elif n >= 1000000:
-		return "%.1fM" % (float(n) / 1000000.0)
-	elif n >= 1000:
-		return "%.1fK" % (float(n) / 1000.0)
-	return str(n)
+	return GlobalScript.format_number(n)

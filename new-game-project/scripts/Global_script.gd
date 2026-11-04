@@ -30,3 +30,11 @@ func _ready() -> void:
 		var ev_k = InputEventKey.new()
 		ev_k.keycode = KEY_E
 		InputMap.action_add_event("interact", ev_k)
+
+
+func get_font() -> Font:
+	if roblox_font:
+		return roblox_font
+	if ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
+		roblox_font = load("res://assets/fonts/LilitaOne-Regular.ttf")
+	return roblox_font
