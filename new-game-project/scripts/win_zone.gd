@@ -98,6 +98,9 @@ func _collect_win(player: Node) -> void:
 	GlobalScript.add_win(wins_reward)
 	GlobalScript.add_coins(win_coins_reward)
 
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_sfx("collect", 0.05)
+
 	# Floating celebratory announcement
 	var win_txt = "+%d WIN%s! (+%s Coins)" % [
 		wins_reward,

@@ -106,6 +106,9 @@ func _ready() -> void:
 	# Connect to wall signals to update top HP bar dynamically
 	_hook_wall_signals()
 
+	# Dynamic Mobile Controls integration
+	_setup_mobile_controls()
+
 	# Build and integrate Leaderboard, Leave button, and Modals
 	_setup_top_left_leave_button()
 	_setup_leaderboard()
@@ -294,15 +297,31 @@ func _update_rebirth_badge() -> void:
 			rebirth_btn.modulate = Color(0.85, 0.85, 0.85, 1.0)
 
 
+var mobile_controls_instance: Control = null
+
+func _setup_mobile_controls() -> void:
+	if ResourceLoader.exists("res://Scenes/mobile_controls.tscn"):
+		var scene = load("res://Scenes/mobile_controls.tscn")
+		if scene:
+			mobile_controls_instance = scene.instantiate()
+			add_child(mobile_controls_instance)
+
+
 func _on_upgrades_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	upgrades_toggle_requested.emit()
 
 
 func _on_hammers_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	shop_toggle_requested.emit()
 
 
 func _on_rebirth_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	rebirth_toggle_requested.emit()
 
 
@@ -332,6 +351,9 @@ func _on_return_lobby_pressed() -> void:
 	# Disabled in King of the Hill mode
 	if _is_koth_gamemode():
 		return
+
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 
 	# Explicitly release UI focus so pressing Space/ui_accept to jump doesn't re-trigger this button
 	if return_lobby_btn:

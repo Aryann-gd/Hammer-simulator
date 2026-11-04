@@ -183,6 +183,8 @@ func _hook_summit_trophy() -> void:
 
 
 func _on_summit_claimed(player: Node) -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_sfx("collect", 0.05)
 	var gs = get_node_or_null("/root/GlobalScript")
 	if gs:
 		gs.add_coins(5000)

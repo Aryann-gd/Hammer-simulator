@@ -59,11 +59,15 @@ func _input(event: InputEvent) -> void:
 
 
 func open_upgrades() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	visible = true
 	refresh_ui()
 
 
 func close_upgrades() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	visible = false
 
 

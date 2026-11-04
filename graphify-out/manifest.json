@@ -1,52 +1,4 @@
 {
-  "new-game-project/assets/sounds/generate_sounds.py": {
-    "mtime": 1791991582.2520812,
-    "seen": 1793005024.106158,
-    "ast_hash": "dec9b451d2a939d75a061d8c48379821",
-    "semantic_hash": "dec9b451d2a939d75a061d8c48379821"
-  },
-  "new-game-project/assets/sounds/break.wav": {
-    "mtime": 1791991591.5904434,
-    "seen": 1793005024.106158,
-    "ast_hash": "4f954f67dd44530345276a518410654c",
-    "semantic_hash": "4f954f67dd44530345276a518410654c"
-  },
-  "new-game-project/assets/sounds/hit.wav": {
-    "mtime": 1791991591.4485328,
-    "seen": 1793005024.106158,
-    "ast_hash": "6357178881d267684d8d14f02787d112",
-    "semantic_hash": "6357178881d267684d8d14f02787d112"
-  },
-  "new-game-project/assets/sounds/pickup.wav": {
-    "mtime": 1785825155.5151675,
-    "seen": 1793005024.106158,
-    "ast_hash": "2632bfc9a1380b9a6cde27de6eae5cde",
-    "semantic_hash": "2632bfc9a1380b9a6cde27de6eae5cde"
-  },
-  "new-game-project/assets/sounds/relaxing_ambient.wav": {
-    "mtime": 1791991600.9882314,
-    "seen": 1793005024.106158,
-    "ast_hash": "9a31f4901fb7c39524b18f40a1b7143e",
-    "semantic_hash": "9a31f4901fb7c39524b18f40a1b7143e"
-  },
-  "new-game-project/assets/sounds/swing.wav": {
-    "mtime": 1791991591.30362,
-    "seen": 1793005024.106158,
-    "ast_hash": "5bed6f84bdb6db47fad48abd4bb6ee78",
-    "semantic_hash": "5bed6f84bdb6db47fad48abd4bb6ee78"
-  },
-  "new-game-project/assets/sounds/walking.wav": {
-    "mtime": 1785825151.9144502,
-    "seen": 1793005024.106158,
-    "ast_hash": "71a82632549f86fd11d1c35ac26d4eb6",
-    "semantic_hash": "71a82632549f86fd11d1c35ac26d4eb6"
-  },
-  "new-game-project/assets/sounds/win.wav": {
-    "mtime": 1791991593.4687536,
-    "seen": 1793005024.106158,
-    "ast_hash": "dcafc389380b044a4d33d0a0a8d074b6",
-    "semantic_hash": "dcafc389380b044a4d33d0a0a8d074b6"
-  },
   "README.md": {
     "mtime": 1792941099.0227423,
     "seen": 1793007687.2095373,
@@ -341,18 +293,6 @@
     "ast_hash": "70b65d1b64c4d0b204aa34187d255c70",
     "semantic_hash": ""
   },
-  "new-game-project/assets/sounds/hit_bonk.wav": {
-    "mtime": 1793160613.1711934,
-    "seen": 1793161626.5905685,
-    "ast_hash": "d70a48956b43b7c1a6bcbe37779fa95b",
-    "semantic_hash": ""
-  },
-  "new-game-project/assets/sounds/swing_whoosh.wav": {
-    "mtime": 1793160613.0745862,
-    "seen": 1793161626.5905685,
-    "ast_hash": "bca5c7274e5e5ba125abec494171cec7",
-    "semantic_hash": ""
-  },
   "new-game-project/assets/models/textures/Image_0.001.png": {
     "mtime": 1793165131.9428766,
     "seen": 1793165249.9504957,
@@ -426,9 +366,63 @@
     "semantic_hash": ""
   },
   "ROBLOX_GAME_DESIGN_DOCUMENT.md": {
-    "mtime": 1793723248.4638271,
-    "seen": 1793723377.0946226,
+    "mtime": 1793723469.4140334,
+    "seen": 1793767368.0666327,
     "ast_hash": "d390f78f81da72b254c2f1e3fee9de7c",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/sounds/bat_hit.wav": {
+    "mtime": 1793761400.9339614,
+    "seen": 1793767368.06763,
+    "ast_hash": "ae4fdb86b47aeb3665947d683d60d37a",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/sounds/bat_swing.wav": {
+    "mtime": 1793761644.0386255,
+    "seen": 1793767368.06763,
+    "ast_hash": "df29e00f3e164ff698e82a7037a1685c",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/sounds/bgm1.wav": {
+    "mtime": 1793764291.371751,
+    "seen": 1793767368.06763,
+    "ast_hash": "2c2cdd13a3077a88be3dbe818ad9cbca",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/sounds/bgm2.mp3": {
+    "mtime": 1793764290.3193562,
+    "seen": 1793767368.06763,
+    "ast_hash": "1fe2c5e369a95b4454327d5518f2827e",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/sounds/boing_sound.wav": {
+    "mtime": 1793761955.4765773,
+    "seen": 1793767368.06763,
+    "ast_hash": "889c7030b43a1c24076a8a9fa8bad0bb",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/sounds/collect.wav": {
+    "mtime": 1793762526.4628005,
+    "seen": 1793767368.06763,
+    "ast_hash": "4c020ebd78be37e9bb5408f045e71991",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/sounds/hammering_sound.wav": {
+    "mtime": 1793760481.4309223,
+    "seen": 1793767368.06763,
+    "ast_hash": "28002c680a11475c5bfeb96c5285e990",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/sounds/levelup.wav": {
+    "mtime": 1793762338.2098367,
+    "seen": 1793767368.06763,
+    "ast_hash": "5065b12118f430c35dcc23dfc960b5a0",
+    "semantic_hash": ""
+  },
+  "new-game-project/assets/sounds/ui_click.wav": {
+    "mtime": 1793762244.4387782,
+    "seen": 1793767368.06763,
+    "ast_hash": "9943c288e76a6536b328f0455fa26cd0",
     "semantic_hash": ""
   }
 }

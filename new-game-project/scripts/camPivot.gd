@@ -87,6 +87,9 @@ func _input(event):
 
 	# Touch swipe start (Mobile rotation)
 	if event is InputEventScreenTouch and event.pressed:
+		var sm = get_node_or_null("/root/SoundManager")
+		if sm and sm.is_touch_in_control_zones(event.position):
+			return
 		last_touch_pos = event.position
 		rotating = true
 	elif event is InputEventScreenTouch and not event.pressed:
@@ -94,6 +97,9 @@ func _input(event):
 
 	# Touch swipe motion (Mobile rotation)
 	if event is InputEventScreenDrag and rotating:
+		var sm = get_node_or_null("/root/SoundManager")
+		if sm and sm.is_touch_in_control_zones(event.position):
+			return
 		var touch_delta = event.position - last_touch_pos
 		last_touch_pos = event.position
 

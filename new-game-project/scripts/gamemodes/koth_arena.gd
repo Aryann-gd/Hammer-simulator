@@ -173,6 +173,8 @@ func _tick_hill_score() -> void:
 
 
 func _on_round_won(winner: Node, comp_name: String) -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_sfx("collect", 0.05)
 	var gs = get_node_or_null("/root/GlobalScript")
 	if gs:
 		var win_banner = "%s WON KING OF THE HILL! (+3,000 Coins)" % comp_name

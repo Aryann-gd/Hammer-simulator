@@ -238,6 +238,9 @@ func take_damage(dmg: int) -> void:
 	_update_health_bar()
 	wall_damaged.emit(self, dmg)
 
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_sfx("hammer", 0.08)
+
 	# Spawn floating damage number
 	_spawn_floating_text("-%d" % dmg, Color(1.0, 0.25, 0.25))
 
@@ -266,6 +269,9 @@ func break_wall() -> void:
 
 	# Give rewards (Coins only). Player strength is only upgraded via money purchases in the Upgrades menu.
 	GlobalScript.add_coins(coin_reward)
+
+	var sm_b = get_node_or_null("/root/SoundManager")
+	if sm_b: sm_b.play_sfx("collect", 0.05)
 
 	# Spawn reward floating text
 	_spawn_floating_text("+%d Coins!" % coin_reward, Color(1.0, 0.85, 0.1))

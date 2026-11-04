@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dir5tqsdu4ixy"
-path="res://.godot/imported/hit.wav-b122da9ae3f69dfbe7a6d1bf9e1b423e.sample"
+uid="uid://cfxw2popanbgf"
+path="res://.godot/imported/levelup.wav-d237e83a811af597e71500872be438db.sample"
 
 [deps]
 
-source_file="res://assets/sounds/hit.wav"
-dest_files=["res://.godot/imported/hit.wav-b122da9ae3f69dfbe7a6d1bf9e1b423e.sample"]
+source_file="res://assets/sounds/levelup.wav"
+dest_files=["res://.godot/imported/levelup.wav-d237e83a811af597e71500872be438db.sample"]
 
 [params]
 

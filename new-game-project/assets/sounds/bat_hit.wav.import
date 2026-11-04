@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://c1t2pdbr6ls5i"
-path="res://.godot/imported/swing.wav-a80cafcb45f4e22620b8de3319159d54.sample"
+uid="uid://st26fvs3uyor"
+path="res://.godot/imported/bat_hit.wav-a87b58903dba91b7792bbb95da74a98a.sample"
 
 [deps]
 
-source_file="res://assets/sounds/swing.wav"
-dest_files=["res://.godot/imported/swing.wav-a80cafcb45f4e22620b8de3319159d54.sample"]
+source_file="res://assets/sounds/bat_hit.wav"
+dest_files=["res://.godot/imported/bat_hit.wav-a87b58903dba91b7792bbb95da74a98a.sample"]
 
 [params]
 

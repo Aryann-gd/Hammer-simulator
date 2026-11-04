@@ -116,6 +116,9 @@ func apply_knockback(impulse: Vector3, attacker: Node = null) -> void:
 	# Play launched animation
 	_play_anim("hit_launched")
 
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_sfx("bat_hit", 0.08)
+
 	emit_signal("got_hit", attacker, final_impulse)
 	emit_signal("launched", final_impulse)
 

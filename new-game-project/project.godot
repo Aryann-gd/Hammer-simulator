@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+SoundManager="*res://scripts/sound_manager.gd"
 NetworkManager="*res://scripts/network_manager.gd"
 GlobalScript="*res://scripts/Global_script.gd"
 GameStats="*res://scripts/game_stats.gd"
@@ -59,6 +60,7 @@ camReset={
 
 pointing/android/enable_pan_and_scale_gestures=true
 pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
 
 [physics]
 

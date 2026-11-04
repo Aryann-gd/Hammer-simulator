@@ -157,6 +157,8 @@ func buy_hammer_upgrade(tier: int) -> bool:
 		hammer_changed.emit(hammer_tier)
 		stats_updated.emit()
 		save_game()
+		var sm_h = get_node_or_null("/root/SoundManager")
+		if sm_h: sm_h.play_sfx("levelup", 0.04)
 		return true
 	return false
 
@@ -181,6 +183,8 @@ func buy_strength_upgrade(amount: int, custom_cost: int = -1) -> bool:
 		strength_changed.emit(strength)
 		stats_updated.emit()
 		save_game()
+		var sm_str = get_node_or_null("/root/SoundManager")
+		if sm_str: sm_str.play_sfx("levelup", 0.04)
 		return true
 	return false
 
@@ -205,6 +209,8 @@ func buy_speed_upgrade() -> bool:
 		speed_changed.emit(get_walk_speed())
 		stats_updated.emit()
 		save_game()
+		var sm_spd = get_node_or_null("/root/SoundManager")
+		if sm_spd: sm_spd.play_sfx("levelup", 0.04)
 		return true
 	return false
 
@@ -236,6 +242,8 @@ func perform_rebirth() -> bool:
 	speed_changed.emit(get_walk_speed())
 	stats_updated.emit()
 	save_game()
+	var sm_reb = get_node_or_null("/root/SoundManager")
+	if sm_reb: sm_reb.play_sfx("levelup", 0.06, 2.0)
 	return true
 
 

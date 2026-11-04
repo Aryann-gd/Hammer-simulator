@@ -327,6 +327,31 @@ text = "MULTIPLAYER"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="SettingsBtn" type="TextureButton" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/PlayButtonsVBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+texture_normal = ExtResource("11_btn_peri")
+texture_pressed = ExtResource("12_btn_peri_p")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/PlayButtonsVBox/SettingsBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("6_roblox_font")
+theme_override_font_sizes/font_size = 24
+text = "SETTINGS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="MultiplayerPanel" type="NinePatchRect" parent="UI/MainContainer/HBox/RightColumn"]
 visible = false
 layout_mode = 1
@@ -655,6 +680,7 @@ vertical_alignment = 1
 
 [connection signal="pressed" from="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/PlayButtonsVBox/SingleplayerBtn" to="." method="_on_singleplayer_pressed"]
 [connection signal="pressed" from="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/PlayButtonsVBox/MultiplayerBtn" to="." method="_on_multiplayer_pressed"]
+[connection signal="pressed" from="UI/MainContainer/HBox/RightColumn/MainPanel/VBox/PlayButtonsVBox/SettingsBtn" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HeaderHBox/BackBtn" to="." method="_on_multiplayer_back_pressed"]
 [connection signal="pressed" from="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/HostCard/VBox/HostCreateBtn" to="." method="_on_host_create_pressed"]
 [connection signal="pressed" from="UI/MainContainer/HBox/RightColumn/MultiplayerPanel/VBox/JoinCard/VBox/JoinConnectBtn" to="." method="_on_join_connect_pressed"]

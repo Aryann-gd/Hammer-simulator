@@ -467,6 +467,9 @@ func try_slash() -> void:
 		animPlayer.stop()
 		_play_anim(anim_to_play, false, 0.05)
 
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_sfx("bat_swing", 0.08)
+
 	# Steal a Brainrot duel momentum: forward step/lunge on swing
 	# Only boost lunge when stationary or moving slowly
 	if velocity.length() < SPEED * 0.5:
@@ -494,6 +497,8 @@ func perform_slash_impact() -> void:
 			gs.request_floating_text(txt, hit_pos, Color(1.0, 0.25, 0.25))
 		if target_player.has_method("take_damage"):
 			target_player.take_damage(dmg)
+			var sm_hit = get_node_or_null("/root/SoundManager")
+			if sm_hit: sm_hit.play_sfx("bat_hit", 0.08)
 		# Remove knockback when using hammer
 		if equipped_weapon != "hammer" and target_player is CharacterBody3D:
 			var knockback = (target_player.global_position - global_position).normalized() * 9.5

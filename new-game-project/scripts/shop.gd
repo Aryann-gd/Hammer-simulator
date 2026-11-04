@@ -57,12 +57,16 @@ func _input(event: InputEvent) -> void:
 
 
 func open_shop() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	visible = true
 	_update_coins()
 	_refresh_items()
 
 
 func close_shop() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	visible = false
 
 
@@ -237,6 +241,8 @@ func _create_shop_card(tier: int, item_name: String, rarity: String, mult: int, 
 		btn.texture_pressed = btn_green_press
 		btn_lbl.text = "Equip"
 		btn.pressed.connect(func():
+			var sm = get_node_or_null("/root/SoundManager")
+			if sm: sm.play_ui_click()
 			GlobalScript.equip_hammer(tier)
 			_refresh_items()
 		)

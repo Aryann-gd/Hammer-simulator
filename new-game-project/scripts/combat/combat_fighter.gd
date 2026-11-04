@@ -108,6 +108,8 @@ func _try_execute_buffered_swing() -> void:
 	var anim_name = "bat_swing"
 
 	_play_swing(anim_name)
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_sfx("bat_swing", 0.08)
 	emit_signal("swing_started", anim_name)
 
 	# Impact window occurs at frame 9 of 30 fps (~0.30s)

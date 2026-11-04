@@ -184,6 +184,8 @@ func _award_boss_prize_and_announce(winner_peer_id: int, winner_name: String, ma
 
 	if local_id == winner_peer_id or not multiplayer.has_multiplayer_peer():
 		# WINNER: Award the Jackpot prize (+2,500 Coins & +50 Strength)
+		var sm_w = get_node_or_null("/root/SoundManager")
+		if sm_w: sm_w.play_sfx("collect", 0.05)
 		if gs:
 			gs.add_coins(2500)
 			gs.add_strength(50) # Reduced to 50 Strength as requested
@@ -212,6 +214,9 @@ func take_damage(dmg: int, attacker_name: String = "", peer_id: int = 1) -> void
 func _apply_damage_internal(dmg: int, attacker_name: String, peer_id: int) -> void:
 	current_boss_hp = max(0, current_boss_hp - dmg)
 	_update_hp_bar()
+
+	var sm_dmg = get_node_or_null("/root/SoundManager")
+	if sm_dmg: sm_dmg.play_sfx("hammer", 0.08)
 
 	# Track player damage contribution
 	var effective_name = attacker_name if attacker_name != "" else "Player %d" % peer_id

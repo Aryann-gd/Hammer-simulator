@@ -18,6 +18,12 @@ extends Node3D
 var gamemode_panel: NinePatchRect = null
 var gamemode_selection_context: String = "singleplayer" # "singleplayer", "host", or "host_in_waiting"
 
+# Settings Panel (Created dynamically)
+var settings_panel: NinePatchRect = null
+var bgm_toggle_btn: Button = null
+var sfx_toggle_btn: Button = null
+var mobile_toggle_btn: Button = null
+
 # Main Panel inputs
 @onready var name_input: LineEdit = $UI/MainContainer/HBox/RightColumn/MainPanel/VBox/CustomizationCard/VBox/NameHBox/NameInput
 @onready var color_picker_btn: ColorPickerButton = $UI/MainContainer/HBox/RightColumn/MainPanel/VBox/CustomizationCard/VBox/SkinHBox/ColorPickerButton
@@ -78,6 +84,7 @@ func _ready() -> void:
 	_update_preview_character(initial_name, initial_color)
 
 	_setup_gamemode_panel()
+	_setup_settings_panel()
 	_setup_waiting_gamemode_indicator()
 
 	_show_panel(main_panel)
@@ -190,6 +197,8 @@ func _show_panel(active_panel: Control) -> void:
 	waiting_panel.visible = (active_panel == waiting_panel)
 	if gamemode_panel:
 		gamemode_panel.visible = (active_panel == gamemode_panel)
+	if settings_panel:
+		settings_panel.visible = (active_panel == settings_panel)
 	if multi_error_label:
 		multi_error_label.visible = false
 
@@ -430,6 +439,8 @@ func _setup_waiting_gamemode_indicator() -> void:
 
 
 func _on_gamemode_card_selected(mode: int) -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	var cur_name = name_input.text.strip_edges() if name_input else "Robloxian"
 	if cur_name.is_empty():
 		cur_name = "Robloxian"
@@ -461,6 +472,8 @@ func _on_gamemode_card_selected(mode: int) -> void:
 
 
 func _on_gamemode_back_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	if gamemode_selection_context == "singleplayer":
 		_show_panel(main_panel)
 	elif gamemode_selection_context == "host":
@@ -480,29 +493,286 @@ func _on_gamemode_changed(mode: int) -> void:
 
 
 # ==========================================
+# Settings Menu System
+# ==========================================
+
+func _setup_settings_panel() -> void:
+	if not right_column:
+		return
+
+	settings_panel = NinePatchRect.new()
+	settings_panel.name = "SettingsPanel"
+	settings_panel.anchors_preset = Control.PRESET_FULL_RECT
+	settings_panel.anchor_right = 1.0
+	settings_panel.anchor_bottom = 1.0
+	settings_panel.visible = false
+
+	var modal_tex = load("res://assets/ui/modal_charcoal.png")
+	if modal_tex:
+		settings_panel.texture = modal_tex
+		settings_panel.patch_margin_left = 16
+		settings_panel.patch_margin_top = 16
+		settings_panel.patch_margin_right = 16
+		settings_panel.patch_margin_bottom = 16
+
+	var vbox = VBoxContainer.new()
+	vbox.anchors_preset = Control.PRESET_FULL_RECT
+	vbox.anchor_right = 1.0
+	vbox.anchor_bottom = 1.0
+	vbox.offset_left = 22
+	vbox.offset_top = 18
+	vbox.offset_right = -22
+	vbox.offset_bottom = -18
+	vbox.add_theme_constant_override("separation", 14)
+
+	# Header with Back button and Title
+	var header_hbox = HBoxContainer.new()
+	header_hbox.add_theme_constant_override("separation", 12)
+
+	var back_btn = Button.new()
+	back_btn.text = "◀ BACK"
+	back_btn.custom_minimum_size = Vector2(90, 38)
+	back_btn.focus_mode = Control.FOCUS_NONE
+	back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var b_box = StyleBoxFlat.new()
+	b_box.bg_color = Color(0.85, 0.22, 0.22, 1.0)
+	b_box.set_corner_radius_all(6)
+	back_btn.add_theme_stylebox_override("normal", b_box)
+	var b_box_h = StyleBoxFlat.new()
+	b_box_h.bg_color = Color(0.95, 0.3, 0.3, 1.0)
+	b_box_h.set_corner_radius_all(6)
+	back_btn.add_theme_stylebox_override("hover", b_box_h)
+	back_btn.pressed.connect(_on_settings_back_pressed)
+	header_hbox.add_child(back_btn)
+
+	var title_lbl = Label.new()
+	title_lbl.text = "GAME SETTINGS"
+	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.2, 1.0))
+	title_lbl.add_theme_font_size_override("font_size", 24)
+	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
+		if GlobalScript.roblox_font:
+			title_lbl.add_theme_font_override("font", GlobalScript.roblox_font)
+			back_btn.add_theme_font_override("font", GlobalScript.roblox_font)
+	header_hbox.add_child(title_lbl)
+	vbox.add_child(header_hbox)
+
+	var sep = HSeparator.new()
+	vbox.add_child(sep)
+
+	# 1. Background Music (BGM) Row
+	var sm = get_node_or_null("/root/SoundManager")
+	var is_bgm_on = sm.bgm_enabled if sm else true
+	var bgm_card = _create_setting_row(
+		"BACKGROUND MUSIC (BGM)",
+		"Play continuous loop of BGM 1 & BGM 2",
+		is_bgm_on
+	)
+	bgm_toggle_btn = bgm_card.get_node("HBox/ToggleBtn")
+	bgm_toggle_btn.pressed.connect(_on_bgm_toggle_pressed)
+	vbox.add_child(bgm_card)
+
+	# 2. Sound Effects (SFX) Row
+	var is_sfx_on = sm.sfx_enabled if sm else true
+	var sfx_card = _create_setting_row(
+		"SOUND EFFECTS (SFX)",
+		"Hammer strikes, bat bonks, coin pickups & level-ups",
+		is_sfx_on
+	)
+	sfx_toggle_btn = sfx_card.get_node("HBox/ToggleBtn")
+	sfx_toggle_btn.pressed.connect(_on_sfx_toggle_pressed)
+	vbox.add_child(sfx_card)
+
+	# 3. Mobile Touch Controls Row
+	var is_mobile_on = sm.mobile_controls_enabled if sm else false
+	var mobile_card = _create_setting_row(
+		"MOBILE TOUCH CONTROLS",
+		"On-screen virtual joystick and touch attack/jump buttons",
+		is_mobile_on
+	)
+	mobile_toggle_btn = mobile_card.get_node("HBox/ToggleBtn")
+	mobile_toggle_btn.pressed.connect(_on_mobile_toggle_pressed)
+	vbox.add_child(mobile_card)
+
+	# Spacer & Hint
+	var spacer = Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(spacer)
+
+	var hint_lbl = Label.new()
+	hint_lbl.text = "All preferences are saved automatically on this device."
+	hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_lbl.add_theme_color_override("font_color", Color(0.65, 0.72, 0.85, 0.8))
+	hint_lbl.add_theme_font_size_override("font_size", 13)
+	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
+		if GlobalScript.roblox_font:
+			hint_lbl.add_theme_font_override("font", GlobalScript.roblox_font)
+	vbox.add_child(hint_lbl)
+
+	settings_panel.add_child(vbox)
+	right_column.add_child(settings_panel)
+
+
+func _create_setting_row(title_text: String, desc_text: String, is_on: bool) -> PanelContainer:
+	var pc = PanelContainer.new()
+	var pc_sb = StyleBoxFlat.new()
+	pc_sb.bg_color = Color(0.12, 0.16, 0.22, 0.9)
+	pc_sb.set_corner_radius_all(8)
+	pc_sb.set_border_width_all(1)
+	pc_sb.border_color = Color(0.3, 0.35, 0.45, 0.5)
+	pc_sb.content_margin_left = 16
+	pc_sb.content_margin_top = 12
+	pc_sb.content_margin_right = 16
+	pc_sb.content_margin_bottom = 12
+	pc.add_theme_stylebox_override("panel", pc_sb)
+
+	var hbox = HBoxContainer.new()
+	hbox.name = "HBox"
+	hbox.add_theme_constant_override("separation", 16)
+
+	var text_vbox = VBoxContainer.new()
+	text_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_vbox.add_theme_constant_override("separation", 4)
+
+	var t_lbl = Label.new()
+	t_lbl.text = title_text
+	t_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+	t_lbl.add_theme_font_size_override("font_size", 16)
+
+	var d_lbl = Label.new()
+	d_lbl.text = desc_text
+	d_lbl.add_theme_color_override("font_color", Color(0.7, 0.75, 0.85, 0.8))
+	d_lbl.add_theme_font_size_override("font_size", 12)
+
+	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
+		if GlobalScript.roblox_font:
+			t_lbl.add_theme_font_override("font", GlobalScript.roblox_font)
+			d_lbl.add_theme_font_override("font", GlobalScript.roblox_font)
+
+	text_vbox.add_child(t_lbl)
+	text_vbox.add_child(d_lbl)
+	hbox.add_child(text_vbox)
+
+	var toggle_btn = Button.new()
+	toggle_btn.name = "ToggleBtn"
+	toggle_btn.custom_minimum_size = Vector2(90, 36)
+	toggle_btn.focus_mode = Control.FOCUS_NONE
+	toggle_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	toggle_btn.add_theme_font_size_override("font_size", 16)
+	if Engine.has_singleton("GlobalScript") or get_node_or_null("/root/GlobalScript"):
+		if GlobalScript.roblox_font:
+			toggle_btn.add_theme_font_override("font", GlobalScript.roblox_font)
+
+	_update_toggle_btn_visuals(toggle_btn, is_on)
+
+	hbox.add_child(toggle_btn)
+	pc.add_child(hbox)
+	return pc
+
+
+func _update_toggle_btn_visuals(btn: Button, is_on: bool) -> void:
+	btn.text = "ON" if is_on else "OFF"
+	var sb = StyleBoxFlat.new()
+	sb.set_corner_radius_all(6)
+	sb.set_border_width_all(2)
+	if is_on:
+		sb.bg_color = Color(0.18, 0.65, 0.32, 1.0)
+		sb.border_color = Color(0.4, 0.9, 0.5, 1.0)
+		btn.add_theme_color_override("font_color", Color.WHITE)
+	else:
+		sb.bg_color = Color(0.65, 0.2, 0.2, 1.0)
+		sb.border_color = Color(0.9, 0.4, 0.4, 1.0)
+		btn.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9, 0.8))
+	btn.add_theme_stylebox_override("normal", sb)
+
+	var sb_h = sb.duplicate()
+	sb_h.bg_color = sb.bg_color.lightened(0.15)
+	btn.add_theme_stylebox_override("hover", sb_h)
+	btn.add_theme_stylebox_override("pressed", sb)
+
+
+func _on_settings_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm:
+		sm.play_ui_click()
+		if bgm_toggle_btn:
+			_update_toggle_btn_visuals(bgm_toggle_btn, sm.bgm_enabled)
+		if sfx_toggle_btn:
+			_update_toggle_btn_visuals(sfx_toggle_btn, sm.sfx_enabled)
+		if mobile_toggle_btn:
+			_update_toggle_btn_visuals(mobile_toggle_btn, sm.mobile_controls_enabled)
+	_show_panel(settings_panel)
+
+
+func _on_settings_back_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm:
+		sm.play_ui_click()
+	_show_panel(main_panel)
+
+
+func _on_bgm_toggle_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm:
+		var new_state = sm.toggle_bgm()
+		sm.play_ui_click()
+		if bgm_toggle_btn:
+			_update_toggle_btn_visuals(bgm_toggle_btn, new_state)
+
+
+func _on_sfx_toggle_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm:
+		var new_state = sm.toggle_sfx()
+		sm.play_ui_click()
+		if sfx_toggle_btn:
+			_update_toggle_btn_visuals(sfx_toggle_btn, new_state)
+
+
+func _on_mobile_toggle_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm:
+		var new_state = sm.toggle_mobile_controls()
+		sm.play_ui_click()
+		if mobile_toggle_btn:
+			_update_toggle_btn_visuals(mobile_toggle_btn, new_state)
+
+
+# ==========================================
 # Button Handlers
 # ==========================================
 
 func _on_singleplayer_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	gamemode_selection_context = "singleplayer"
 	_show_panel(gamemode_panel)
 
 
 func _on_multiplayer_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	_show_panel(multiplayer_panel)
 
 
 func _on_multiplayer_back_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	_show_panel(main_panel)
 
 
 func _on_host_create_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	# Prompts host to choose gamemode before hosting room
 	gamemode_selection_context = "host"
 	_show_panel(gamemode_panel)
 
 
 func _on_join_connect_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	var ip = join_ip_input.text.strip_edges() if join_ip_input else "127.0.0.1"
 	if ip.is_empty():
 		ip = "127.0.0.1"
@@ -528,11 +798,15 @@ func _on_join_connect_pressed() -> void:
 
 
 func _on_leave_waiting_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	NetworkManager.leave_lobby()
 	_show_panel(multiplayer_panel)
 
 
 func _on_host_start_game_pressed() -> void:
+	var sm = get_node_or_null("/root/SoundManager")
+	if sm: sm.play_ui_click()
 	if NetworkManager.is_host:
 		NetworkManager.start_game_as_host()
 
