@@ -12,3 +12,4 @@ builds/
 *.env
 !*.env.example
 itch_banner.jpg
+itch_background.jpg
